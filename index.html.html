@@ -175,6 +175,10 @@
           <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
           דשבורד הבית
         </button>
+        <button type="button" onclick="navigateTo('summary')" data-nav="summary" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+          <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i>
+          סיכום מלאי והשלמות
+        </button>
         <button type="button" onclick="navigateTo('community')" data-nav="community" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
           <i data-lucide="users" class="w-3.5 h-3.5"></i>
           הקהילה שלי
@@ -223,6 +227,27 @@
         </div>
         <button type="button" onclick="navigateTo('reminders')" class="text-xs font-extrabold text-ziply-700 bg-ziply-50 border border-ziply-200 hover:bg-ziply-100 px-3 py-1.5 rounded-xl shrink-0 transition">
           לכל ההתראות
+        </button>
+      </div>
+
+      <!-- Compact Collapsible Inventory Summary Teaser on Main Dashboard -->
+      <div class="bg-warmcard border border-warmborder rounded-2xl p-3.5 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-ziply-100 text-ziply-700 flex items-center justify-center shrink-0 border border-ziply-200">
+            <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-black text-warmtext">תמונת מצב מלאי והשלמות</span>
+              <span id="dash-summary-items-pill" class="text-[11px] font-extrabold bg-ziply-50 text-ziply-800 border border-ziply-200 px-2 py-0.5 rounded-lg">0 פריטים באחסון</span>
+              <span id="dash-summary-gaps-pill" class="text-[11px] font-bold bg-terracotta-50 text-terracotta-700 border border-terracotta-200 px-2 py-0.5 rounded-lg">0 קטגוריות להשלמה</span>
+            </div>
+            <p id="dash-summary-subtext" class="text-[11px] text-warmmuted truncate mt-0.5">צפו בפילוח פריטים לפי קטגוריות, זהו חוסרים והכינו רשימת קניות חכמה</p>
+          </div>
+        </div>
+        <button type="button" onclick="navigateTo('summary')" class="bg-warmsubtle hover:bg-warmborder/70 text-warmtext border border-warmborder text-xs font-extrabold px-3.5 py-2 rounded-xl flex items-center justify-center gap-1.5 shrink-0 transition">
+          <span>לסיכום המלאי</span>
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
         </button>
       </div>
 
@@ -292,6 +317,177 @@
 
       <!-- Clean Bags Grid -->
       <div id="bags-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ==================== VIEW 1B: INVENTORY SUMMARY & REPLENISHMENT DASHBOARD ==================== -->
+    <section id="view-summary" class="no-print hidden max-w-5xl mx-auto space-y-5">
+
+      <!-- Header & Season / Size Context Filters -->
+      <div class="bg-warmcard border border-warmborder rounded-3xl p-5 shadow-card flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg font-black text-warmtext flex items-center gap-2">
+              <i data-lucide="bar-chart-3" class="w-5 h-5 text-ziply-700"></i>
+              סיכום מלאי והשלמות
+            </h1>
+            <span class="text-[11px] font-bold bg-ziply-100 text-ziply-800 px-2.5 py-0.5 rounded-full border border-ziply-200">מבט-על חכם</span>
+          </div>
+          <p class="text-xs text-warmmuted mt-1 leading-relaxed">
+            פילוח כלל הפריטים המאוחסנים בבית לפי קטגוריות, זיהוי חוסרים לפי עונה או מידה, והצעות להשלמה חכמה לפני קניות.
+          </p>
+        </div>
+
+        <!-- Summary Filter Controls -->
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <div class="flex items-center gap-1.5 bg-warmbg border border-warmborder rounded-xl px-2.5 py-1.5">
+            <span class="text-[11px] font-bold text-warmmuted">עונה:</span>
+            <select id="summary-season-filter" onchange="renderSummaryView()" class="bg-transparent text-xs font-extrabold text-warmtext focus:outline-none">
+              <option value="">כל העונות</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-1.5 bg-warmbg border border-warmborder rounded-xl px-2.5 py-1.5">
+            <span class="text-[11px] font-bold text-warmmuted">מידה:</span>
+            <select id="summary-size-filter" onchange="renderSummaryView()" class="bg-transparent text-xs font-extrabold text-warmtext focus:outline-none">
+              <option value="">כל המידות</option>
+            </select>
+          </div>
+          <button type="button" id="summary-reset-filter-btn" onclick="resetSummaryFilters()" class="hidden text-xs font-bold text-terracotta-700 hover:underline px-2">
+            איפוס
+          </button>
+        </div>
+      </div>
+
+      <!-- High-Level KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-warmcard border border-warmborder rounded-3xl p-4 shadow-card space-y-1">
+          <div class="flex items-center justify-between text-warmmuted">
+            <span class="text-xs font-bold">סך פריטים באחסון</span>
+            <div class="w-8 h-8 rounded-xl bg-ziply-50 text-ziply-700 flex items-center justify-center">
+              <i data-lucide="shirt" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div id="kpi-total-items" class="text-2xl font-black text-warmtext">0</div>
+          <p id="kpi-total-items-sub" class="text-[11px] text-warmmuted">בכל השקיות המאוחסנות</p>
+        </div>
+
+        <div class="bg-warmcard border border-warmborder rounded-3xl p-4 shadow-card space-y-1">
+          <div class="flex items-center justify-between text-warmmuted">
+            <span class="text-xs font-bold">שקיות פעילות בבית</span>
+            <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+              <i data-lucide="package-check" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div id="kpi-active-bags" class="text-2xl font-black text-warmtext">0</div>
+          <p id="kpi-active-bags-sub" class="text-[11px] text-warmmuted">מאוחסנות וזמינות</p>
+        </div>
+
+        <div class="bg-warmcard border border-warmborder rounded-3xl p-4 shadow-card space-y-1">
+          <div class="flex items-center justify-between text-warmmuted">
+            <span class="text-xs font-bold">קטגוריות מכוסות</span>
+            <div class="w-8 h-8 rounded-xl bg-warmsubtle text-warmtext flex items-center justify-center">
+              <i data-lucide="layers" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div id="kpi-covered-cats" class="text-2xl font-black text-warmtext">0 / 0</div>
+          <p class="text-[11px] text-warmmuted">קטגוריות עם מלאי קיים</p>
+        </div>
+
+        <div class="bg-warmcard border border-terracotta-200 rounded-3xl p-4 shadow-card space-y-1">
+          <div class="flex items-center justify-between text-terracotta-700">
+            <span class="text-xs font-extrabold">דורש השלמה</span>
+            <div class="w-8 h-8 rounded-xl bg-terracotta-50 text-terracotta-600 flex items-center justify-center">
+              <i data-lucide="alert-circle" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div id="kpi-gap-cats" class="text-2xl font-black text-terracotta-700">0</div>
+          <p class="text-[11px] text-warmmuted">קטגוריות חסרות או במלאי נמוך</p>
+        </div>
+      </div>
+
+      <!-- Visual Category Breakdown (פילוח פריטים לפי קטגוריות) -->
+      <div class="bg-warmcard border border-warmborder rounded-3xl p-5 shadow-card space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-warmborder pb-3">
+          <div>
+            <h2 class="text-sm font-black text-warmtext flex items-center gap-2">
+              <i data-lucide="pie-chart" class="w-4 h-4 text-ziply-700"></i>
+              פילוח פריטים לפי קטגוריות ביגוד ואחסון
+            </h2>
+            <p class="text-[11px] text-warmmuted mt-0.5">
+              לחצו על כל קטגוריה כדי לצפות בשקיות המכילות אותה, או סמנו פריטים שחסרים להשלמה.
+            </p>
+          </div>
+          <div class="flex items-center gap-2 text-[11px] font-bold">
+            <span class="inline-flex items-center gap-1 text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-lg">● מלאי תקין</span>
+            <span class="inline-flex items-center gap-1 text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-lg">● מלאי נמוך (1–2)</span>
+            <span class="inline-flex items-center gap-1 text-terracotta-700 bg-terracotta-50 border border-terracotta-200 px-2 py-0.5 rounded-lg">● חסר (0)</span>
+          </div>
+        </div>
+
+        <div id="summary-categories-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- Two-Column Row: Gap Detection & Shopping Replenishment Checklist -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+        <!-- Automatic Gap Detection -->
+        <div class="bg-warmcard border border-warmborder rounded-3xl p-5 shadow-card space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-black text-warmtext flex items-center gap-2">
+              <i data-lucide="search-check" class="w-4 h-4 text-terracotta-600"></i>
+              זיהוי חוסרים אוטומטי במלאי
+            </h2>
+            <span id="summary-gaps-badge" class="text-[11px] font-extrabold bg-terracotta-50 text-terracotta-700 border border-terracotta-200 px-2.5 py-0.5 rounded-full">0 חוסרים</span>
+          </div>
+          <p class="text-[11px] text-warmmuted">
+            קטגוריות עם 0 פריטים או כמות נמוכה בחתך הנבחר — לחיצה מוסיפה ישירות לרשימת הקניות.
+          </p>
+          <div id="summary-gaps-list" class="space-y-2"></div>
+        </div>
+
+        <!-- Personal Shopping Replenishment Checklist -->
+        <div class="bg-warmcard border border-warmborder rounded-3xl p-5 shadow-card space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-black text-warmtext flex items-center gap-2">
+              <i data-lucide="shopping-bag" class="w-4 h-4 text-ziply-700"></i>
+              רשימת השלמות לקניות (<span id="shopping-list-count">0</span>)
+            </h2>
+            <button type="button" onclick="shareShoppingListWhatsApp()" class="text-[11px] font-bold text-emerald-700 hover:underline flex items-center gap-1">
+              <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+              שתף רשימה
+            </button>
+          </div>
+
+          <form onsubmit="addShoppingReplenishmentItem(event)" class="flex gap-1.5">
+            <input type="text" id="shopping-item-input" required placeholder="מה צריך להשלים? (לדוגמה: מעיל חורף מידה 6)..." class="flex-1 bg-warmbg border border-warmborder rounded-xl px-3 py-2 text-xs text-warmtext focus:outline-none focus:ring-2 focus:ring-ziply-500 focus:bg-white" />
+            <button type="submit" class="bg-ziply-700 hover:bg-ziply-800 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl shrink-0 transition">
+              + הוסף
+            </button>
+          </form>
+
+          <ul id="shopping-replenishment-list" class="space-y-1.5 max-h-60 overflow-y-auto"></ul>
+        </div>
+      </div>
+
+      <!-- Modular Smart Replenishment & Deals Feed (Commercial Hook) -->
+      <div class="bg-warmcard border border-ziply-200 rounded-3xl p-5 shadow-card space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-sm font-black text-warmtext flex items-center gap-2">
+                <i data-lucide="sparkles" class="w-4 h-4 text-ziply-700"></i>
+                הצעות להשלמה ומבצעים חכמים
+              </h2>
+              <span class="text-[10px] font-extrabold bg-ziply-100 text-ziply-800 px-2 py-0.5 rounded-full border border-ziply-200">מותאם לחוסרים שלך</span>
+            </div>
+            <p class="text-[11px] text-warmmuted mt-0.5">
+              המלצות ממוקדות המבוססות על הקטגוריות החסרות במלאי שלך (מוכן לחיבור עתידי להטבות רשתות ושותפים).
+            </p>
+          </div>
+        </div>
+
+        <div id="smart-deals-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+
     </section>
 
     <!-- ==================== VIEW 2: MY CLOSED COMMUNITY ==================== -->
@@ -877,9 +1073,9 @@
       <i data-lucide="layout-grid" class="w-5 h-5"></i>
       <span>דשבורד</span>
     </button>
-    <button type="button" onclick="navigateTo('community')" data-nav="community" class="nav-btn-mobile flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-warmmuted flex-1 py-1">
-      <i data-lucide="users" class="w-5 h-5"></i>
-      <span>קהילה</span>
+    <button type="button" onclick="navigateTo('summary')" data-nav="summary" class="nav-btn-mobile flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-warmmuted flex-1 py-1">
+      <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+      <span>סיכום מלאי</span>
     </button>
     <button type="button" onclick="openQuickSelectModal()" class="flex flex-col items-center justify-center -mt-5">
       <div class="w-12 h-12 rounded-2xl bg-ziply-700 text-white shadow-soft flex items-center justify-center">
@@ -887,13 +1083,13 @@
       </div>
       <span class="text-[10px] font-extrabold text-ziply-700 mt-0.5">קליטה</span>
     </button>
+    <button type="button" onclick="navigateTo('community')" data-nav="community" class="nav-btn-mobile flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-warmmuted flex-1 py-1">
+      <i data-lucide="users" class="w-5 h-5"></i>
+      <span>קהילה</span>
+    </button>
     <button type="button" onclick="navigateTo('reminders')" data-nav="reminders" class="nav-btn-mobile flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-warmmuted flex-1 py-1">
       <i data-lucide="bell-ring" class="w-5 h-5"></i>
       <span>תזכורות</span>
-    </button>
-    <button type="button" onclick="navigateTo('settings')" data-nav="settings" class="nav-btn-mobile flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-warmmuted flex-1 py-1">
-      <i data-lucide="settings" class="w-5 h-5"></i>
-      <span>הגדרות</span>
     </button>
   </nav>
 
@@ -906,6 +1102,7 @@
     const DISMISSED_ALERTS_KEY = 'ziply_dismissed_alerts_v3';
     const COMMUNITY_KEY = 'ziply_community_v3';
     const COMMUNITY_PIN_KEY = 'ziply_community_pin_v3';
+    const SHOPPING_LIST_KEY = 'ziply_shopping_list_v1';
 
     // Default Taxonomy Options
     const DEFAULT_SIZES = ['0-6m', '6-12m', '12-18m', '2', '4', '6', '8', '10', 'מבוגרים'];
@@ -913,12 +1110,25 @@
     const DEFAULT_CATEGORIES = ['בנים', 'בנות', 'יוניסקס', 'מצעים ומגבות'];
     const DEFAULT_LOCATIONS = ['מחסן', 'ארון עליון', 'מתחת למיטה', 'בוידעם'];
 
+    // Item-Level Garment Categories for Inventory Summary & Gap Analysis
+    const ITEM_GARMENT_CATEGORIES = [
+      { id: 'shirts', label: 'חולצות וסווטשירטים', icon: 'shirt', keywords: ['חולצ', 'סווטשירט', 'טישירט', 'טי שירט', 'פוטר', 'סוודר', 'בגדי גוף', 'בגד גוף', 'גופי'], dealTitle: 'מארז חולצות בייסיק עונתיות (3+1)', dealPartner: 'הצעת השלמה חכמה', dealTag: 'מבצע עונתי' },
+      { id: 'pants', label: 'מכנסיים וטייצים', icon: 'scissors', keywords: ['מכנס', 'טייץ', 'ג׳ינס', 'גינס', 'טרנינג', 'שורט'], dealTitle: 'מארז מכנסי פוטר ויום-יום לילדים', dealPartner: 'הצעת השלמה חכמה', dealTag: 'מלאי נמוך' },
+      { id: 'coats', label: 'מעילים וג׳קטים', icon: 'cloud-snow', keywords: ['מעיל', 'ג׳קט', 'גקט', 'ז׳קט', 'זקט', 'חרמונית', 'ווסט', 'קרדיגן'], dealTitle: 'הטבת טרום-חורף על מעילים מחממים', dealPartner: 'הצעת השלמה חכמה', dealTag: 'המלצה עונתית' },
+      { id: 'pajamas', label: 'פיג׳מות ובגדי בית', icon: 'moon', keywords: ['פיג׳מ', 'פיגמ', 'אוברול שינה', 'בגדי בית'], dealTitle: 'מארז זוג פיג׳מות 100% כותנה', dealPartner: 'הצעת השלמה חכמה', dealTag: 'השלמה מומלצת' },
+      { id: 'dresses', label: 'שמלות וחצאיות', icon: 'sparkles', keywords: ['שמל', 'חצאית', 'חליפת חג'], dealTitle: 'קולקציית שמלות חג ויום-יום', dealPartner: 'הצעת השלמה חכמה', dealTag: 'מבצע רשת' },
+      { id: 'shoes', label: 'נעליים וגרביים', icon: 'footprints', keywords: ['נעל', 'סנדל', 'מגפ', 'גרב', 'נעלי בית'], dealTitle: 'מארז גרביים + זוג שני ב-50%', dealPartner: 'הצעת השלמה חכמה', dealTag: 'הטבת שותפים' },
+      { id: 'accessories', label: 'אקססוריז וכובעים', icon: 'crown', keywords: ['כובע', 'צעיף', 'כפפ', 'תיק', 'סיכ', 'קשת', 'חגור'], dealTitle: 'סט כובע, צעיף וכפפות לעונה הקרה', dealPartner: 'הצעת השלמה חכמה', dealTag: 'השלמת פריטים' },
+      { id: 'bedding', label: 'מצעים ומגבות', icon: 'bed-double', keywords: ['מצע', 'מגבת', 'מגבות', 'שמיכ', 'סדין', 'ציפה', 'כרית'], dealTitle: 'סט מצעים רך למיטת ילדים/נוער', dealPartner: 'הצעת השלמה חכמה', dealTag: 'מבצע לבית' }
+    ];
+
     // Application State
     let bags = [];
     let customOptions = { size: [], season: [], category: [], location: [] };
     let customReminders = [];
     let dismissedAlertIds = [];
     let communityMembers = [];
+    let shoppingReplenishmentList = [];
     let communityPin = '1234';
     let isCommunityUnlocked = false;
 
@@ -1072,6 +1282,12 @@
         const rawPin = localStorage.getItem(COMMUNITY_PIN_KEY) || localStorage.getItem('ziply_community_pin_v1');
         if (rawPin) communityPin = rawPin;
 
+        const rawShopping = localStorage.getItem(SHOPPING_LIST_KEY);
+        shoppingReplenishmentList = rawShopping ? JSON.parse(rawShopping) : [
+          { id: 'shop-1', text: 'פיג׳מות חורף מידה 4', done: false },
+          { id: 'shop-2', text: 'גרביים חמות לעונה הקרובה', done: false }
+        ];
+
         saveState();
       } catch (err) {
         console.error('Error loading Ziply state:', err);
@@ -1089,8 +1305,10 @@
         localStorage.setItem(DISMISSED_ALERTS_KEY, JSON.stringify(dismissedAlertIds));
         localStorage.setItem(COMMUNITY_KEY, JSON.stringify(communityMembers));
         localStorage.setItem(COMMUNITY_PIN_KEY, communityPin);
+        localStorage.setItem(SHOPPING_LIST_KEY, JSON.stringify(shoppingReplenishmentList));
         updateHeaderStats();
         refreshAlertsIndicators();
+        updateDashboardSummaryTeaser();
       } catch (err) {
         showToast('שגיאה בשמירה (זיכרון הדפדפן מלא)', true);
       }
@@ -1114,7 +1332,7 @@
     // Navigation
     function navigateTo(view) {
       activeView = view;
-      ['dashboard', 'community', 'reminders', 'print', 'settings'].forEach(v => {
+      ['dashboard', 'summary', 'community', 'reminders', 'print', 'settings'].forEach(v => {
         const el = document.getElementById(`view-${v}`);
         if (el) el.classList.toggle('hidden', v !== view);
       });
@@ -1133,6 +1351,7 @@
       });
 
       if (view === 'dashboard') renderDashboard();
+      if (view === 'summary') renderSummaryView();
       if (view === 'community') renderCommunityView();
       if (view === 'reminders') renderRemindersView();
       if (view === 'print') renderPrintSheet();
@@ -1468,1055 +1687,397 @@
       renderDashboard();
     }
 
-    // ==================== DASHBOARD CARDS ====================
-    function renderDashboard() {
-      updateFilterTriggersUI();
-      renderActiveFilterPills();
-      refreshAlertsIndicators();
+    // ==================== INVENTORY SUMMARY & REPLENISHMENT ENGINE ====================
+    function parseItemQuantityAndLabel(rawLine) {
+      const cleaned = String(rawLine || '').trim();
+      const match = cleaned.match(/^(\d+)\s*[-–]?\s*(.+)$/);
+      if (match) {
+        const qty = Math.min(99, Math.max(1, parseInt(match[1], 10)));
+        return { qty, label: match[2].trim() };
+      }
+      return { qty: 1, label: cleaned };
+    }
 
-      const query = document.getElementById('search-input').value.trim().toLowerCase();
-      document.getElementById('clear-search-btn').classList.toggle('hidden', query.length === 0);
-
-      const hasFilters = query.length > 0
-        || filterState.status.length > 0
-        || filterState.season.length > 0
-        || filterState.category.length > 0
-        || filterState.size.length > 0;
-      document.getElementById('reset-filters-btn').classList.toggle('hidden', !hasFilters);
-
-      const filtered = bags.filter(bag => {
-        if (filterState.status.length > 0 && !filterState.status.includes(bag.status)) return false;
-        if (filterState.season.length > 0 && !filterState.season.includes(bag.tags.season)) return false;
-        if (filterState.category.length > 0 && !filterState.category.includes(bag.tags.category)) return false;
-        if (filterState.size.length > 0 && !filterState.size.includes(bag.tags.size)) return false;
-
-        if (query) {
-          const hay = [
-            bag.bag_id,
-            bag.status,
-            bag.voice_note,
-            bag.location_or_holder,
-            bag.tags.size,
-            bag.tags.season,
-            bag.tags.category,
-            ...(bag.items_list || [])
-          ].join(' ').toLowerCase();
-          return query.split(/\s+/).filter(Boolean).every(tok => hay.includes(tok));
+    function classifyItemToGarmentCategory(itemText, bagCategoryTag) {
+      const lower = String(itemText || '').toLowerCase();
+      for (const cat of ITEM_GARMENT_CATEGORIES) {
+        if (cat.keywords.some(kw => lower.includes(kw))) {
+          return cat.id;
         }
+      }
+      if (bagCategoryTag === 'מצעים ומגבות') return 'bedding';
+      const customCats = customOptions.category || [];
+      for (const cCat of customCats) {
+        if (lower.includes(cCat.toLowerCase()) || bagCategoryTag === cCat) {
+          return `custom:${cCat}`;
+        }
+      }
+      return 'other';
+    }
+
+    function computeInventoryBreakdown(seasonFilter = '', sizeFilter = '') {
+      const storedBags = bags.filter(b => {
+        if (b.status !== 'מאוחסנת בבית') return false;
+        if (seasonFilter && b.tags.season !== seasonFilter) return false;
+        if (sizeFilter && b.tags.size !== sizeFilter) return false;
         return true;
       });
 
-      document.getElementById('dashboard-results-count').textContent = `מציג ${filtered.length} מתוך ${bags.length} שקיות`;
+      const allCategories = [
+        ...ITEM_GARMENT_CATEGORIES,
+        ...(customOptions.category || []).map(c => ({
+          id: `custom:${c}`,
+          label: c,
+          icon: 'tag',
+          keywords: [c.toLowerCase()],
+          dealTitle: `השלמת פריטים בקטגוריית ${c}`,
+          dealPartner: 'הצעת השלמה חכמה',
+          dealTag: 'קטגוריה אישית'
+        })),
+        {
+          id: 'other',
+          label: 'פריטים כלליים ושונות',
+          icon: 'package',
+          keywords: [],
+          dealTitle: 'מארז ארגון והשלמת פריטים לבית',
+          dealPartner: 'הצעת השלמה חכמה',
+          dealTag: 'כללי'
+        }
+      ];
 
-      const grid = document.getElementById('bags-grid');
-      if (filtered.length === 0) {
-        grid.innerHTML = `
-          <div class="col-span-full bg-warmcard border border-warmborder rounded-3xl p-10 text-center space-y-2 shadow-card">
-            <p class="text-base font-extrabold text-warmtext">לא נמצאו שקיות התואמות לסינון</p>
-            <p class="text-xs text-warmmuted">נסו לשנות מילות חיפוש או לנקות את הסינונים הפעילים</p>
-            <button type="button" onclick="resetAllFilters()" class="mt-2 inline-block bg-ziply-700 text-white text-xs font-bold px-4 py-2 rounded-xl">נקה סינונים</button>
-          </div>
-        `;
-        return;
-      }
-
-      grid.innerHTML = filtered.map(bag => {
-        const isEmpty = bag.status === 'ריקה';
-        const isLent = bag.status === 'הועברה/מושאלת';
-        const photos = bag.images || [];
-        const itemsCount = (bag.items_list || []).length;
-
-        let statusBadgeClass = 'bg-warmsubtle text-warmmuted border border-warmborder';
-        if (bag.status === 'מאוחסנת בבית') statusBadgeClass = 'bg-emerald-50 text-emerald-800 border border-emerald-200';
-        if (isLent) statusBadgeClass = 'bg-terracotta-50 text-terracotta-700 border border-terracotta-200';
-
-        const dateStr = bag.updated_at
-          ? new Date(bag.updated_at).toLocaleDateString('he-IL', { day: '2-digit', month: '2-digit', year: '2-digit' })
-          : '';
-
-        return `
-          <div onclick="openBagModal('${bag.bag_id}')" class="group bg-warmcard rounded-3xl border border-warmborder shadow-card hover:shadow-soft hover:border-ziply-400 transition cursor-pointer overflow-hidden flex flex-col">
-            <!-- Visual Thumbnail Area -->
-            <div class="relative h-32 bg-warmsubtle overflow-hidden flex items-center justify-center">
-              ${photos.length > 0
-                ? `<img src="${photos[0]}" alt="${bag.bag_id}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />`
-                : `<div class="text-center p-3">
-                    <div class="w-10 h-10 rounded-2xl ${isEmpty ? 'bg-white text-warmmuted border border-warmborder' : 'bg-ziply-100 text-ziply-700 border border-ziply-200'} flex items-center justify-center mx-auto mb-1">
-                      <i data-lucide="${isEmpty ? 'plus' : 'package'}" class="w-5 h-5"></i>
-                    </div>
-                    <span class="text-xs font-bold ${isEmpty ? 'text-warmmuted' : 'text-warmtext'}">${isEmpty ? 'שקית ריקה — מוכנה לקליטה' : 'ללא תמונה'}</span>
-                  </div>`
-              }
-
-              <span class="absolute top-2.5 right-2.5 bg-warmtext text-white font-black text-xs px-2.5 py-1 rounded-xl shadow-xs">
-                ${bag.bag_id}
-              </span>
-
-              <span class="absolute top-2.5 left-2.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full shadow-xs ${statusBadgeClass}">
-                ${bag.status}
-              </span>
-
-              ${photos.length > 0 ? `
-                <span class="absolute bottom-2 left-2 bg-warmtext/85 text-white text-[10px] font-bold px-2 py-0.5 rounded-lg">
-                  📷 ${photos.length}
-                </span>
-              ` : ''}
-            </div>
-
-            <!-- Card Footer Metadata Only (No raw unorganized text block) -->
-            <div class="p-3.5 flex-1 flex flex-col justify-between space-y-3">
-              ${isEmpty ? `
-                <p class="text-xs text-warmmuted text-center py-1">לחצו לקליטה מהירה תוך 60 שניות</p>
-              ` : `
-                <div class="flex flex-wrap gap-1.5">
-                  ${bag.tags.size ? `<span class="text-[11px] font-extrabold bg-ziply-50 text-ziply-800 border border-ziply-200 px-2.5 py-0.5 rounded-lg">מידה ${bag.tags.size}</span>` : ''}
-                  ${bag.tags.season ? `<span class="text-[11px] font-bold bg-warmsubtle text-warmtext border border-warmborder px-2.5 py-0.5 rounded-lg">${bag.tags.season}</span>` : ''}
-                  ${bag.tags.category ? `<span class="text-[11px] font-bold bg-warmsubtle text-warmtext border border-warmborder px-2.5 py-0.5 rounded-lg">${bag.tags.category}</span>` : ''}
-                  ${itemsCount > 0 ? `<span class="text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-lg">${itemsCount} פריטים</span>` : ''}
-                </div>
-
-                <div class="pt-2 border-t border-warmborder/70 flex items-center justify-between text-[11px] text-warmmuted">
-                  <span class="font-bold ${isLent ? 'text-terracotta-700' : 'text-warmtext'} flex items-center gap-1 truncate">
-                    <i data-lucide="${isLent ? 'user-check' : 'map-pin'}" class="w-3.5 h-3.5 shrink-0"></i>
-                    ${isLent ? `אצל: ${bag.location_or_holder}` : (bag.location_or_holder || 'לא צוין מיקום')}
-                  </span>
-                  <span class="shrink-0">${dateStr}</span>
-                </div>
-              `}
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      lucide.createIcons();
-    }
-
-    // ==================== BAG MODAL, STRUCTURED LIST & GALLERY ====================
-    function openBagModal(bagId) {
-      const bag = bags.find(b => b.bag_id === bagId);
-      if (!bag) return;
-
-      currentBagId = bagId;
-      isEditingBag = false;
-      document.getElementById('bag-modal').classList.remove('hidden');
-      document.body.style.overflow = 'hidden';
-
-      const url = new URL(window.location);
-      url.searchParams.set('bag', bagId);
-      window.history.replaceState({}, '', url);
-
-      renderBagModalContent();
-    }
-
-    function closeBagModal() {
-      stopVoiceRecognition();
-      document.getElementById('bag-modal').classList.add('hidden');
-      document.body.style.overflow = '';
-      currentBagId = null;
-      isEditingBag = false;
-
-      const url = new URL(window.location);
-      url.searchParams.delete('bag');
-      window.history.replaceState({}, '', url);
-
-      renderDashboard();
-    }
-
-    function renderBagModalContent() {
-      const bag = bags.find(b => b.bag_id === currentBagId);
-      if (!bag) return;
-
-      document.getElementById('modal-bag-id').textContent = bag.bag_id;
-      const statusEl = document.getElementById('modal-bag-status');
-      statusEl.textContent = bag.status;
-      statusEl.className = bag.status === 'מאוחסנת בבית'
-        ? 'inline-block text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200'
-        : bag.status === 'הועברה/מושאלת'
-        ? 'inline-block text-xs font-bold px-2.5 py-0.5 rounded-full bg-terracotta-200/25 text-terracotta-200'
-        : 'inline-block text-xs font-bold px-2.5 py-0.5 rounded-full bg-white/15 text-white/80';
-
-      document.getElementById('modal-bag-updated').textContent = bag.updated_at
-        ? `עודכן: ${new Date(bag.updated_at).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' })}`
-        : 'שקית ריקה — מוכנה לקליטה';
-
-      if (bag.status === 'ריקה' || isEditingBag) {
-        document.getElementById('bag-edit-view').classList.remove('hidden');
-        document.getElementById('bag-read-view').classList.add('hidden');
-        document.getElementById('cancel-edit-btn').classList.toggle('hidden', bag.status === 'ריקה');
-
-        tempPhotos = [...(bag.images || [])];
-        tempItemsList = [...(bag.items_list || [])];
-        tempTags = {
-          size: (bag.tags && bag.tags.size) || '',
-          season: (bag.tags && bag.tags.season) || '',
-          category: (bag.tags && bag.tags.category) || ''
+      const statsMap = {};
+      allCategories.forEach(c => {
+        statsMap[c.id] = {
+          ...c,
+          count: 0,
+          bags: new Set(),
+          sizes: new Set(),
+          sampleItems: []
         };
-        tempLocation = (bag.status === 'מאוחסנת בבית' && bag.location_or_holder) ? bag.location_or_holder : 'מחסן';
+      });
 
-        document.getElementById('edit-voice-note').value = bag.voice_note || '';
-        updateEditPhotosPreview();
-        renderEditItemsList();
-        renderTagSelectionChips();
-      } else {
-        document.getElementById('bag-edit-view').classList.add('hidden');
-        document.getElementById('bag-read-view').classList.remove('hidden');
-        document.getElementById('pass-it-on-panel').classList.add('hidden');
+      let totalItems = 0;
 
-        const isLent = bag.status === 'הועברה/מושאלת';
-        document.getElementById('read-location-text').textContent = isLent
-          ? `מושאלת ל: ${bag.location_or_holder}${bag.lent_date ? ` (${bag.lent_date})` : ''}`
-          : `${bag.location_or_holder || 'מחסן'}`;
-
-        const tagBadges = [];
-        if (bag.tags.size) tagBadges.push(`<span class="text-xs font-extrabold bg-ziply-100 text-ziply-900 border border-ziply-200 px-3 py-1 rounded-xl">מידה ${bag.tags.size}</span>`);
-        if (bag.tags.season) tagBadges.push(`<span class="text-xs font-bold bg-white border border-warmborder text-warmtext px-3 py-1 rounded-xl">${bag.tags.season}</span>`);
-        if (bag.tags.category) tagBadges.push(`<span class="text-xs font-bold bg-white border border-warmborder text-warmtext px-3 py-1 rounded-xl">${bag.tags.category}</span>`);
-        document.getElementById('read-tags-container').innerHTML = tagBadges.join('');
-
-        const items = (bag.items_list && bag.items_list.length > 0)
+      storedBags.forEach(bag => {
+        const rawItems = (bag.items_list && bag.items_list.length > 0)
           ? bag.items_list
           : (bag.voice_note ? bag.voice_note.split(/[,،\n]+/).map(s => s.trim()).filter(Boolean) : []);
 
-        document.getElementById('read-items-badge').textContent = `${items.length} פריטים`;
-        const listEl = document.getElementById('read-structured-list');
-        if (items.length === 0) {
-          listEl.innerHTML = `<li class="text-xs text-warmmuted">לא נוספו פריטים לרשימה.</li>`;
-        } else {
-          listEl.innerHTML = items.map((item, idx) => `
-            <li class="flex items-center gap-2.5 text-sm font-medium text-warmtext bg-warmbg border border-warmborder/70 rounded-xl px-3 py-2">
-              <span class="w-5 h-5 rounded-full bg-ziply-100 text-ziply-800 text-[11px] font-black flex items-center justify-center shrink-0">${idx + 1}</span>
-              <span>${item}</span>
-            </li>
-          `).join('');
-        }
-
-        const subNote = document.getElementById('read-voice-note-sub');
-        if (bag.voice_note) {
-          subNote.textContent = `תמלול / הערה: "${bag.voice_note}"`;
-          subNote.classList.remove('hidden');
-        } else {
-          subNote.classList.add('hidden');
-        }
-
-        const photos = bag.images || [];
-        const gallerySection = document.getElementById('read-gallery-section');
-        const galleryGrid = document.getElementById('read-gallery-grid');
-        if (photos.length > 0) {
-          gallerySection.classList.remove('hidden');
-          document.getElementById('read-gallery-count').textContent = photos.length;
-          galleryGrid.innerHTML = photos.map((src, i) => `
-            <div class="rounded-2xl overflow-hidden border border-warmborder bg-warmsubtle aspect-video">
-              <img src="${src}" alt="תמונה ${i + 1}" class="w-full h-full object-cover" />
-            </div>
-          `).join('');
-        } else {
-          gallerySection.classList.add('hidden');
-        }
-
-        document.getElementById('btn-open-lend').classList.toggle('hidden', isLent);
-        document.getElementById('btn-return-home').classList.toggle('hidden', !isLent);
-
-        renderSingleBagQRCode(bag.bag_id);
-      }
-
-      lucide.createIcons();
-    }
-
-    function enterEditMode() {
-      isEditingBag = true;
-      renderBagModalContent();
-    }
-
-    function cancelEditMode() {
-      isEditingBag = false;
-      renderBagModalContent();
-    }
-
-    // Photo Upload + Client-Side Compression
-    function handlePhotoUpload(event) {
-      const files = Array.from(event.target.files || []);
-      if (!files.length) return;
-
-      files.forEach(file => {
-        const reader = new FileReader();
-        reader.onload = function(e) {
-          const img = new Image();
-          img.onload = function() {
-            const canvas = document.createElement('canvas');
-            const MAX_W = 720;
-            const scale = Math.min(1, MAX_W / img.width);
-            canvas.width = img.width * scale;
-            canvas.height = img.height * scale;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            tempPhotos.push(canvas.toDataURL('image/jpeg', 0.68));
-            updateEditPhotosPreview();
-            showToast('התמונה נוספה לגלריה');
-          };
-          img.src = e.target.result;
-        };
-        reader.readAsDataURL(file);
-      });
-      event.target.value = '';
-    }
-
-    function removePhotoAtIndex(idx) {
-      tempPhotos.splice(idx, 1);
-      updateEditPhotosPreview();
-    }
-
-    function updateEditPhotosPreview() {
-      document.getElementById('edit-photos-count').textContent = `${tempPhotos.length} תמונות`;
-      const grid = document.getElementById('edit-photos-grid');
-      if (tempPhotos.length === 0) {
-        grid.classList.add('hidden');
-        grid.innerHTML = '';
-        return;
-      }
-      grid.classList.remove('hidden');
-      grid.innerHTML = tempPhotos.map((src, idx) => `
-        <div class="relative rounded-xl overflow-hidden border border-warmborder aspect-square bg-warmsubtle">
-          <img src="${src}" alt="תמונה ${idx + 1}" class="w-full h-full object-cover" />
-          <button type="button" onclick="removePhotoAtIndex(${idx})" class="absolute top-1 left-1 w-6 h-6 rounded-full bg-terracotta-600 text-white text-xs font-bold flex items-center justify-center shadow" title="הסר תמונה">✕</button>
-        </div>
-      `).join('');
-    }
-
-    // Structured Items List
-    function renderEditItemsList() {
-      document.getElementById('edit-items-count').textContent = `${tempItemsList.length} פריטים`;
-      const listEl = document.getElementById('edit-structured-items-list');
-      if (tempItemsList.length === 0) {
-        listEl.innerHTML = `<li class="text-[11px] text-warmmuted py-1">הרשימה תתמלא אוטומטית מהקלטה/טקסט מופרד בפסיקים או בהוספה ידנית.</li>`;
-        return;
-      }
-      listEl.innerHTML = tempItemsList.map((item, idx) => `
-        <li class="flex items-center justify-between gap-2 bg-white border border-warmborder rounded-xl px-3 py-1.5 text-xs font-bold text-warmtext">
-          <span class="truncate">${idx + 1}. ${item}</span>
-          <button type="button" onclick="removeItemFromList(${idx})" class="text-warmmuted hover:text-terracotta-700 shrink-0" title="הסר פריט">✕</button>
-        </li>
-      `).join('');
-    }
-
-    function addManualItemToList() {
-      const input = document.getElementById('new-item-input');
-      const val = input.value.trim();
-      if (!val) return;
-      if (!tempItemsList.includes(val)) tempItemsList.push(val);
-      input.value = '';
-      renderEditItemsList();
-    }
-
-    function removeItemFromList(idx) {
-      tempItemsList.splice(idx, 1);
-      renderEditItemsList();
-    }
-
-    // Hebrew Voice-to-Text (Web Speech API he-IL) + Manual Typing Sync
-    function initSpeechRecognition() {
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) return null;
-
-      const rec = new SpeechRec();
-      rec.lang = 'he-IL';
-      rec.continuous = true;
-      rec.interimResults = true;
-
-      rec.onstart = () => {
-        isRecording = true;
-        document.getElementById('mic-btn').classList.add('mic-recording');
-        document.getElementById('voice-status-label').textContent = 'מקשיב בעברית...';
-        document.getElementById('voice-live-banner').classList.remove('hidden');
-        document.getElementById('voice-live-interim').textContent = 'דברו עכשיו...';
-      };
-
-      rec.onresult = (event) => {
-        let interim = '';
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          const transcript = event.results[i][0].transcript;
-          if (event.results[i].isFinal) {
-            voiceFinalTranscript += (voiceFinalTranscript ? ' ' : '') + transcript.trim();
-          } else {
-            interim += transcript;
-          }
-        }
-
-        const combined = [voiceBaseText, voiceFinalTranscript].filter(Boolean).join(', ');
-        const textarea = document.getElementById('edit-voice-note');
-        textarea.value = combined;
-        document.getElementById('voice-live-interim').textContent = interim ? `שומע: "${interim}"` : 'מתמלל...';
-        runSmartNLPParser(combined);
-      };
-
-      rec.onerror = (err) => {
-        console.warn('Speech recognition error:', err);
-        stopVoiceRecognition();
-        showToast('לא ניתן להפעיל זיהוי קולי בדפדפן זה — ניתן להקליד ידנית', true);
-      };
-
-      rec.onend = () => {
-        if (isRecording) stopVoiceRecognition();
-      };
-
-      return rec;
-    }
-
-    function toggleVoiceRecognition() {
-      if (isRecording) {
-        stopVoiceRecognition();
-        return;
-      }
-      if (!recognition) recognition = initSpeechRecognition();
-      if (!recognition) {
-        showToast('הדפדפן אינו תומך בהקראה קולית — ניתן להקליד ידנית', true);
-        return;
-      }
-      voiceBaseText = document.getElementById('edit-voice-note').value.trim();
-      voiceFinalTranscript = '';
-      try {
-        recognition.start();
-      } catch (e) {
-        stopVoiceRecognition();
-      }
-    }
-
-    function stopVoiceRecognition() {
-      isRecording = false;
-      if (recognition) {
-        try { recognition.stop(); } catch (e) {}
-      }
-      document.getElementById('mic-btn').classList.remove('mic-recording');
-      document.getElementById('voice-status-label').textContent = 'הקראה קולית (he-IL) מוכנה';
-      document.getElementById('voice-live-banner').classList.add('hidden');
-    }
-
-    function handleManualOrVoiceNoteChange(text) {
-      if (!isRecording) {
-        voiceBaseText = text;
-        voiceFinalTranscript = '';
-      }
-      runSmartNLPParser(text);
-    }
-
-    // Auto-Tagger & Item Extractor
-    function runSmartNLPParser(text) {
-      if (!text) return;
-      const t = text.toLowerCase();
-
-      if (/0[\s-]*6|עד חצי שנה|ניו בורן/.test(t)) tempTags.size = '0-6m';
-      else if (/6[\s-]*12|חצי שנה עד שנה/.test(t)) tempTags.size = '6-12m';
-      else if (/12[\s-]*18|שנה עד שנה וחצי/.test(t)) tempTags.size = '12-18m';
-      else if (/מבוגר|מבוגרים/.test(t)) tempTags.size = 'מבוגרים';
-      else {
-        for (const sz of getAllOptions('size')) {
-          const esc = sz.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-          const rx = new RegExp(`(?:מידה\\s*|גיל\\s*|^|\\s)${esc}(?:\\s|$|,|\\.)`, 'i');
-          if (rx.test(t)) {
-            tempTags.size = sz;
-            break;
-          }
-        }
-      }
-
-      if (/חורף|חורפי|פוטר|מעיל|סוודר|חרמונית/.test(t)) tempTags.season = 'חורף';
-      else if (/קיץ|קיצי|קצר|קצרות|בגד ים/.test(t)) tempTags.season = 'קיץ';
-      else if (/מעבר|דק|דקות/.test(t)) tempTags.season = 'מעבר';
-      else if (/רב[\s-]*עונתי/.test(t)) tempTags.season = 'רב-עונתי';
-
-      if (/מצעים|מגבות|שמיכ|סדין|ציפה/.test(t)) tempTags.category = 'מצעים ומגבות';
-      else if (/בנים|לבן|של הבן/.test(t)) tempTags.category = 'בנים';
-      else if (/בנות|לבת|של הבת|שמלה|שמלות/.test(t)) tempTags.category = 'בנות';
-      else if (/יוניסקס|משותף/.test(t)) tempTags.category = 'יוניסקס';
-
-      if (/מחסן/.test(t)) tempLocation = 'מחסן';
-      else if (/ארון עליון|בארון/.test(t)) tempLocation = 'ארון עליון';
-      else if (/מתחת למיטה|ארגז מצעים/.test(t)) tempLocation = 'מתחת למיטה';
-      else if (/בוידעם/.test(t)) tempLocation = 'בוידעם';
-
-      const parts = text.split(/[,،\n]+/).map(s => s.trim()).filter(Boolean);
-      const extracted = [];
-      parts.forEach(part => {
-        const cleaned = part.replace(/^(במחסן|בארון עליון|מתחת למיטה|בבוידעם)$/i, '').trim();
-        if (cleaned.length >= 2 && !/^(מידה\s*\S+|חורף|קיץ|מעבר|בנים|בנות|יוניסקס)$/i.test(cleaned)) {
-          extracted.push(cleaned);
-        }
+        rawItems.forEach(raw => {
+          const { qty, label } = parseItemQuantityAndLabel(raw);
+          const catId = classifyItemToGarmentCategory(label, bag.tags.category);
+          const bucket = statsMap[catId] || statsMap.other;
+          bucket.count += qty;
+          bucket.bags.add(bag.bag_id);
+          if (bag.tags.size) bucket.sizes.add(bag.tags.size);
+          if (bucket.sampleItems.length < 4) bucket.sampleItems.push(raw);
+          totalItems += qty;
+        });
       });
 
-      if (extracted.length > 0) {
-        tempItemsList = [...new Set(extracted)];
-        renderEditItemsList();
-      }
+      const list = Object.values(statsMap).filter(c => c.id !== 'other' || c.count > 0);
+      const coveredCount = list.filter(c => c.count > 0).length;
+      const gapsList = list.filter(c => c.id !== 'other' && c.count <= 2);
 
-      renderTagSelectionChips();
-    }
-
-    function renderTagSelectionChips() {
-      document.getElementById('chips-size').innerHTML = getAllOptions('size').map(s => `
-        <button type="button" onclick="selectTempTag('size', '${s.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-xl text-xs font-bold transition ${tempTags.size === s ? 'bg-ziply-700 text-white shadow-xs' : 'bg-white border border-warmborder text-warmmuted hover:text-warmtext'}">
-          ${s}
-        </button>
-      `).join('');
-
-      document.getElementById('chips-season').innerHTML = getAllOptions('season').map(s => `
-        <button type="button" onclick="selectTempTag('season', '${s.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-xl text-xs font-bold transition ${tempTags.season === s ? 'bg-ziply-700 text-white shadow-xs' : 'bg-white border border-warmborder text-warmmuted hover:text-warmtext'}">
-          ${s}
-        </button>
-      `).join('');
-
-      document.getElementById('chips-category').innerHTML = getAllOptions('category').map(c => `
-        <button type="button" onclick="selectTempTag('category', '${c.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-xl text-xs font-bold transition ${tempTags.category === c ? 'bg-ziply-700 text-white shadow-xs' : 'bg-white border border-warmborder text-warmmuted hover:text-warmtext'}">
-          ${c}
-        </button>
-      `).join('');
-
-      document.getElementById('chips-location').innerHTML = getAllOptions('location').map(loc => `
-        <button type="button" onclick="selectTempLocation('${loc.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-xl text-xs font-bold transition ${tempLocation === loc ? 'bg-warmtext text-white shadow-xs' : 'bg-white border border-warmborder text-warmmuted hover:text-warmtext'}">
-          ${loc}
-        </button>
-      `).join('');
-    }
-
-    function addCustomFieldOption(type) {
-      const input = document.getElementById(`custom-input-${type}`);
-      if (!input) return;
-      const val = input.value.trim();
-      if (!val) return;
-
-      if (!getAllOptions(type).includes(val)) {
-        customOptions[type] = [...(customOptions[type] || []), val];
-        saveState();
-      }
-
-      if (type === 'location') tempLocation = val;
-      else tempTags[type] = val;
-
-      input.value = '';
-      renderTagSelectionChips();
-      showToast(`"${val}" נוסף ונבחר`);
-    }
-
-    function selectTempTag(key, val) {
-      tempTags[key] = tempTags[key] === val ? '' : val;
-      renderTagSelectionChips();
-    }
-
-    function selectTempLocation(loc) {
-      tempLocation = loc;
-      renderTagSelectionChips();
-    }
-
-    function saveBagForm() {
-      stopVoiceRecognition();
-      const idx = bags.findIndex(b => b.bag_id === currentBagId);
-      if (idx === -1) return;
-
-      const noteText = document.getElementById('edit-voice-note').value.trim();
-      const wasLent = bags[idx].status === 'הועברה/מושאלת';
-
-      let finalItems = [...tempItemsList];
-      if (finalItems.length === 0 && noteText) {
-        finalItems = noteText.split(/[,،\n]+/).map(s => s.trim()).filter(Boolean);
-      }
-
-      bags[idx] = {
-        ...bags[idx],
-        status: wasLent ? 'הועברה/מושאלת' : 'מאוחסנת בבית',
-        images: [...tempPhotos],
-        voice_note: noteText,
-        items_list: finalItems,
-        tags: { ...tempTags },
-        location_or_holder: wasLent ? bags[idx].location_or_holder : (tempLocation || 'מחסן'),
-        updated_at: new Date().toISOString()
+      return {
+        storedBagsCount: storedBags.length,
+        totalItems,
+        categories: list,
+        coveredCount,
+        totalTrackedCategories: list.filter(c => c.id !== 'other').length,
+        gaps: gapsList
       };
-
-      isEditingBag = false;
-      saveState();
-      renderBagModalContent();
-      showToast(`שקית ${currentBagId} נשמרה`);
     }
 
-    // ==================== LENDING & WHATSAPP SHARE ====================
-    function togglePassItOnPanel(show) {
-      const panel = document.getElementById('pass-it-on-panel');
-      panel.classList.toggle('hidden', !show);
-      if (show) {
-        const select = document.getElementById('lend-member-select');
-        const options = ['<option value="">בחרו חבר מהקהילה או הקלידו שם...</option>']
-          .concat(communityMembers.map(m => `<option value="${m.name.replace(/"/g, '&quot;')}">${m.name} (${m.relation})</option>`));
-        select.innerHTML = options.join('');
-        document.getElementById('lend-recipient-input').focus();
+    function updateDashboardSummaryTeaser() {
+      const itemsPill = document.getElementById('dash-summary-items-pill');
+      const gapsPill = document.getElementById('dash-summary-gaps-pill');
+      const subText = document.getElementById('dash-summary-subtext');
+      if (!itemsPill || !gapsPill) return;
+
+      const data = computeInventoryBreakdown();
+      itemsPill.textContent = `${data.totalItems} פריטים באחסון`;
+      gapsPill.textContent = `${data.gaps.length} קטגוריות להשלמה`;
+
+      if (subText) {
+        const topCats = [...data.categories]
+          .filter(c => c.count > 0)
+          .sort((a, b) => b.count - a.count)
+          .slice(0, 3)
+          .map(c => `${c.label} (${c.count})`);
+        subText.textContent = topCats.length > 0
+          ? `מובילים במלאי: ${topCats.join(' • ')}`
+          : 'הוסיפו פריטים לשקיות כדי לראות פילוח מלאי והמלצות להשלמה';
       }
     }
 
-    function onSelectCommunityMemberForLend() {
-      const selVal = document.getElementById('lend-member-select').value;
-      if (selVal) {
-        document.getElementById('lend-recipient-input').value = selVal;
-      }
+    function populateSummaryFilterDropdowns() {
+      const seasonSel = document.getElementById('summary-season-filter');
+      const sizeSel = document.getElementById('summary-size-filter');
+      if (!seasonSel || !sizeSel) return;
+
+      const prevSeason = seasonSel.value;
+      const prevSize = sizeSel.value;
+
+      seasonSel.innerHTML = ['<option value="">כל העונות</option>']
+        .concat(getAllOptions('season').map(s => `<option value="${s}">${s}</option>`)).join('');
+      sizeSel.innerHTML = ['<option value="">כל המידות</option>']
+        .concat(getAllOptions('size').map(sz => `<option value="${sz}">מידה ${sz}</option>`)).join('');
+
+      seasonSel.value = prevSeason;
+      sizeSel.value = prevSize;
     }
 
-    function confirmLendBag() {
-      const recipient = document.getElementById('lend-recipient-input').value.trim();
-      if (!recipient) {
-        showToast('נא להזין או לבחור את שם המקבל', true);
-        return;
-      }
-      const idx = bags.findIndex(b => b.bag_id === currentBagId);
-      if (idx === -1) return;
-
-      bags[idx].status = 'הועברה/מושאלת';
-      bags[idx].location_or_holder = recipient;
-      bags[idx].lent_date = new Date().toISOString().split('T')[0];
-      bags[idx].updated_at = new Date().toISOString();
-
-      saveState();
-      document.getElementById('lend-recipient-input').value = '';
-      renderBagModalContent();
-      showToast(`שקית ${currentBagId} סומנה כמושאלת ל-${recipient}`);
+    function resetSummaryFilters() {
+      const seasonSel = document.getElementById('summary-season-filter');
+      const sizeSel = document.getElementById('summary-size-filter');
+      if (seasonSel) seasonSel.value = '';
+      if (sizeSel) sizeSel.value = '';
+      renderSummaryView();
     }
 
-    function returnBagToHome() {
-      const idx = bags.findIndex(b => b.bag_id === currentBagId);
-      if (idx === -1) return;
+    function renderSummaryView() {
+      populateSummaryFilterDropdowns();
+      const seasonVal = document.getElementById('summary-season-filter')?.value || '';
+      const sizeVal = document.getElementById('summary-size-filter')?.value || '';
 
-      bags[idx].status = 'מאוחסנת בבית';
-      bags[idx].location_or_holder = 'מחסן';
-      bags[idx].lent_date = '';
-      bags[idx].updated_at = new Date().toISOString();
+      const resetBtn = document.getElementById('summary-reset-filter-btn');
+      if (resetBtn) resetBtn.classList.toggle('hidden', !seasonVal && !sizeVal);
 
-      saveState();
-      renderBagModalContent();
-      showToast(`שקית ${currentBagId} הוחזרה למלאי הבית`);
-    }
+      const data = computeInventoryBreakdown(seasonVal, sizeVal);
 
-    function shareBagWhatsApp() {
-      const bag = bags.find(b => b.bag_id === currentBagId);
-      if (!bag) return;
+      document.getElementById('kpi-total-items').textContent = data.totalItems;
+      document.getElementById('kpi-total-items-sub').textContent = (seasonVal || sizeVal)
+        ? `בחתך: ${[seasonVal, sizeVal ? `מידה ${sizeVal}` : ''].filter(Boolean).join(' • ')}`
+        : 'בכל השקיות המאוחסנות בבית';
 
-      const itemsText = (bag.items_list && bag.items_list.length > 0)
-        ? bag.items_list.map(i => `• ${i}`).join('\n')
-        : (bag.voice_note || 'פריטי ביגוד ואחסון');
+      document.getElementById('kpi-active-bags').textContent = data.storedBagsCount;
+      document.getElementById('kpi-covered-cats').textContent = `${data.coveredCount} / ${data.totalTrackedCategories}`;
+      document.getElementById('kpi-gap-cats').textContent = data.gaps.length;
 
-      const tagSummary = [
-        bag.tags.size ? `מידה ${bag.tags.size}` : '',
-        bag.tags.season,
-        bag.tags.category
-      ].filter(Boolean).join(' | ');
+      const maxCatCount = Math.max(1, ...data.categories.map(c => c.count));
 
-      const lines = [
-        `📦 *Ziply — פרטי שקית ${bag.bag_id}*`,
-        `סטטוס: ${bag.status}`,
-        tagSummary ? `תגיות: ${tagSummary}` : '',
-        `תכולה:\n${itemsText}`,
-        bag.status === 'הועברה/מושאלת' ? `נמסר/הושאל ל: ${bag.location_or_holder}` : `מיקום: ${bag.location_or_holder || 'מחסן'}`,
-        `קישור ישיר: ${getBagDeepLink(bag.bag_id)}`
-      ].filter(Boolean).join('\n');
+      // Visual Category Breakdown Grid
+      const catsGrid = document.getElementById('summary-categories-grid');
+      catsGrid.innerHTML = data.categories.map(cat => {
+        const pctOfTotal = data.totalItems > 0 ? Math.round((cat.count / data.totalItems) * 100) : 0;
+        const barWidth = cat.count > 0 ? Math.max(8, Math.round((cat.count / maxCatCount) * 100)) : 0;
 
-      const waUrl = `https://wa.me/?text=${encodeURIComponent(lines)}`;
-      window.open(waUrl, '_blank', 'noopener,noreferrer');
-    }
+        let statusBadge = `<span class="text-[10px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-lg">מלאי תקין</span>`;
+        let barColor = 'bg-ziply-600';
+        let cardBorder = 'border-warmborder';
 
-    function emptyBagWithConfirm() {
-      openConfirmDialog(
-        `ריקון שקית ${currentBagId}`,
-        'פעולה זו תאפס את תכולת השקית ותסמן אותה כריקה.',
-        () => {
-          const idx = bags.findIndex(b => b.bag_id === currentBagId);
-          if (idx !== -1) {
-            bags[idx] = {
-              bag_id: currentBagId,
-              status: 'ריקה',
-              images: [],
-              voice_note: '',
-              items_list: [],
-              tags: { size: '', season: '', category: '' },
-              location_or_holder: '',
-              lent_date: '',
-              updated_at: ''
-            };
-            isEditingBag = false;
-            saveState();
-            renderBagModalContent();
-            showToast(`שקית ${currentBagId} אופסה למצב ריקה`);
-          }
+        if (cat.count === 0) {
+          statusBadge = `<span class="text-[10px] font-extrabold bg-terracotta-50 text-terracotta-700 border border-terracotta-200 px-2 py-0.5 rounded-lg">חסר במלאי</span>`;
+          barColor = 'bg-terracotta-600';
+          cardBorder = 'border-terracotta-200/80';
+        } else if (cat.count <= 2) {
+          statusBadge = `<span class="text-[10px] font-extrabold bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 rounded-lg">מלאי נמוך</span>`;
+          barColor = 'bg-amber-500';
         }
-      );
-    }
 
-    // ==================== QUICK BAG SELECTOR MODAL ====================
-    function openQuickSelectModal() {
-      const container = document.getElementById('quick-bags-list');
-      container.innerHTML = bags.map(b => {
-        const isEmpty = b.status === 'ריקה';
+        const bagsArr = Array.from(cat.bags);
+        const sizesArr = Array.from(cat.sizes);
+
         return `
-          <button type="button" onclick="closeQuickSelectModal(); openBagModal('${b.bag_id}');" class="p-2.5 rounded-2xl border text-center transition ${isEmpty ? 'bg-ziply-50 border-ziply-200 hover:border-ziply-500 text-ziply-900' : 'bg-warmbg border-warmborder hover:border-warmtext text-warmtext'}">
-            <div class="text-xs font-black">${b.bag_id}</div>
-            <div class="text-[10px] font-bold mt-0.5 ${isEmpty ? 'text-ziply-700' : 'text-warmmuted'}">${isEmpty ? 'פנויה' : b.status}</div>
-          </button>
+          <div class="bg-warmbg border ${cardBorder} rounded-2xl p-4 space-y-2.5 flex flex-col justify-between transition hover:border-ziply-400">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <div class="w-8 h-8 rounded-xl bg-white border border-warmborder text-ziply-700 flex items-center justify-center shrink-0">
+                    <i data-lucide="${cat.icon}" class="w-4 h-4"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <h3 class="text-xs font-black text-warmtext truncate">${cat.label}</h3>
+                    <p class="text-[11px] text-warmmuted">
+                      ${cat.count} פריטים (${pctOfTotal}% מהמלאי)
+                    </p>
+                  </div>
+                </div>
+                ${statusBadge}
+              </div>
+
+              <!-- Horizontal Progress Bar -->
+              <div class="w-full h-2.5 bg-white border border-warmborder/80 rounded-full overflow-hidden">
+                <div class="${barColor} h-full rounded-full transition-all duration-300" style="width: ${barWidth}%"></div>
+              </div>
+
+              <!-- Bags & Sizes Pills -->
+              <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                ${bagsArr.length > 0
+                  ? bagsArr.map(bId => `<button type="button" onclick="openBagModal('${bId}')" class="bg-white hover:bg-ziply-50 text-warmtext border border-warmborder font-bold px-2 py-0.5 rounded-lg transition">${bId}</button>`).join('')
+                  : `<span class="text-warmmuted text-[11px]">אין שקיות משויכות בחתך זה</span>`
+                }
+                ${sizesArr.length > 0
+                  ? `<span class="text-ziply-800 bg-ziply-50 border border-ziply-200 font-bold px-2 py-0.5 rounded-lg">מידות: ${sizesArr.join(', ')}</span>`
+                  : ''
+                }
+              </div>
+            </div>
+
+            <!-- Action Footer -->
+            <div class="pt-2 border-t border-warmborder/70 flex items-center justify-between gap-2">
+              ${bagsArr.length > 0
+                ? `<button type="button" onclick="filterDashboardByGarmentCategory('${cat.id}')" class="text-[11px] font-extrabold text-ziply-700 hover:underline flex items-center gap-1">
+                    <span>הצג שקיות בדשבורד</span>
+                    <i data-lucide="arrow-left" class="w-3 h-3"></i>
+                  </button>`
+                : `<span class="text-[11px] text-warmmuted">מומלץ להוסיף לרשימת ההשלמות</span>`
+              }
+              <button type="button" onclick="quickAddGapToShoppingList('${cat.label.replace(/'/g, "\\'")}', '${seasonVal}', '${sizeVal}')" class="text-[11px] font-bold text-terracotta-700 bg-white hover:bg-terracotta-50 border border-terracotta-200 px-2.5 py-1 rounded-lg transition">
+                + הוסף להשלמות
+              </button>
+            </div>
+          </div>
         `;
       }).join('');
-      document.getElementById('quick-select-modal').classList.remove('hidden');
-    }
 
-    function closeQuickSelectModal() {
-      document.getElementById('quick-select-modal').classList.add('hidden');
-    }
-
-    // ==================== MY CLOSED COMMUNITY (PIN LOCK & MEMBERS) ====================
-    function renderCommunityView() {
-      const lockCard = document.getElementById('community-lock-card');
-      const contentEl = document.getElementById('community-unlocked-content');
-
-      if (!isCommunityUnlocked) {
-        lockCard.classList.remove('hidden');
-        contentEl.classList.add('hidden');
-        document.getElementById('community-pin-input').value = '';
-        document.getElementById('community-pin-error').classList.add('hidden');
-        lucide.createIcons();
-        return;
-      }
-
-      lockCard.classList.add('hidden');
-      contentEl.classList.remove('hidden');
-
-      document.getElementById('community-members-count').textContent = communityMembers.length;
-      const membersEl = document.getElementById('community-members-list');
-      if (communityMembers.length === 0) {
-        membersEl.innerHTML = `<p class="col-span-full text-xs text-warmmuted text-center py-3">אין עדיין חברים במעגל.</p>`;
+      // Automatic Gap Detection List
+      document.getElementById('summary-gaps-badge').textContent = `${data.gaps.length} חוסרים`;
+      const gapsEl = document.getElementById('summary-gaps-list');
+      if (data.gaps.length === 0) {
+        gapsEl.innerHTML = `<div class="bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-2xl p-3.5 text-xs font-bold text-center">כל הקטגוריות מכוסות היטב בחתך הנבחר!</div>`;
       } else {
-        membersEl.innerHTML = communityMembers.map(m => {
-          const activeCount = bags.filter(b => b.status === 'הועברה/מושאלת' && b.location_or_holder === m.name).length;
+        gapsEl.innerHTML = data.gaps.map(g => {
+          const contextTag = [seasonVal, sizeVal ? `מידה ${sizeVal}` : ''].filter(Boolean).join(' • ');
+          const statusText = g.count === 0 ? 'חסרים לגמרי (0 פריטים)' : `מלאי נמוך (${g.count} פריטים בלבד)`;
           return `
-            <div class="bg-warmbg border border-warmborder rounded-2xl p-3.5 flex items-center justify-between gap-2">
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="text-sm font-extrabold text-warmtext">${m.name}</span>
-                  <span class="text-[11px] font-bold bg-ziply-100 text-ziply-800 px-2 py-0.5 rounded-lg">${m.relation}</span>
-                </div>
-                <p class="text-[11px] text-warmmuted mt-0.5">
-                  ${m.phone ? `📞 ${m.phone} • ` : ''}סטטוס: ${m.status} • שקיות אצלו/ה: <strong>${activeCount}</strong>
-                </p>
+            <div class="bg-warmbg border border-warmborder rounded-2xl p-3 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-xs font-extrabold text-warmtext truncate">${g.label}${contextTag ? ` (${contextTag})` : ''}</p>
+                <p class="text-[11px] text-terracotta-700 font-semibold">${statusText}</p>
               </div>
-              <button type="button" onclick="removeCommunityMember('${m.id}')" class="text-warmmuted hover:text-terracotta-700 p-1.5 rounded-lg" title="הסר חבר">
-                <i data-lucide="user-minus" class="w-4 h-4"></i>
+              <button type="button" onclick="quickAddGapToShoppingList('${g.label.replace(/'/g, "\\'")}', '${seasonVal}', '${sizeVal}')" class="bg-white hover:bg-ziply-50 text-ziply-800 border border-ziply-200 text-[11px] font-extrabold px-3 py-1.5 rounded-xl shrink-0 transition">
+                + לרשימת קניות
               </button>
             </div>
           `;
         }).join('');
       }
 
-      const lentBags = bags.filter(b => b.status === 'הועברה/מושאלת');
-      document.getElementById('community-lent-count').textContent = lentBags.length;
-      const lentEl = document.getElementById('community-lent-bags-list');
-      if (lentBags.length === 0) {
-        lentEl.innerHTML = `<p class="text-xs text-warmmuted text-center py-3">אין כרגע שקיות מושאלות.</p>`;
-      } else {
-        lentEl.innerHTML = lentBags.map(b => `
-          <div class="bg-warmbg border border-warmborder rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <div class="flex items-center gap-2">
-                <span class="text-xs font-black bg-warmtext text-white px-2.5 py-0.5 rounded-lg">${b.bag_id}</span>
-                <span class="text-sm font-extrabold text-warmtext">אצל: ${b.location_or_holder}</span>
-                ${b.lent_date ? `<span class="text-[11px] text-warmmuted">(${b.lent_date})</span>` : ''}
+      // Personal Shopping Replenishment Checklist
+      renderShoppingReplenishmentList();
+
+      // Smart Replenishment & Deals Feed
+      const dealTargets = data.gaps.length > 0 ? data.gaps.slice(0, 3) : data.categories.slice(0, 3);
+      const dealsGrid = document.getElementById('smart-deals-grid');
+      dealsGrid.innerHTML = dealTargets.map(target => {
+        const contextLabel = [seasonVal, sizeVal ? `מידה ${sizeVal}` : ''].filter(Boolean).join(' • ');
+        const reasonText = target.count === 0
+          ? `זיהינו שאין כרגע פריטים בקטגוריית ${target.label}${contextLabel ? ` (${contextLabel})` : ''}.`
+          : `נותרו רק ${target.count} פריטים בקטגוריית ${target.label} — כדאי להשלים לפני העונה.`;
+
+        return `
+          <div class="bg-warmbg border border-warmborder rounded-2xl p-4 flex flex-col justify-between space-y-3">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-extrabold bg-terracotta-100 text-terracotta-700 px-2.5 py-0.5 rounded-full">${target.dealTag}</span>
+                <span class="text-[10px] font-bold text-warmmuted">${target.dealPartner}</span>
               </div>
-              <p class="text-xs text-warmmuted mt-1">
-                ${(b.items_list && b.items_list.length) ? b.items_list.join(', ') : [b.tags.size ? `מידה ${b.tags.size}` : '', b.tags.season, b.tags.category].filter(Boolean).join(' • ')}
-              </p>
+              <h3 class="text-xs font-black text-warmtext leading-snug">${target.dealTitle}</h3>
+              <p class="text-[11px] text-warmmuted leading-relaxed">${reasonText}</p>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <button type="button" onclick="openBagModal('${b.bag_id}')" class="bg-white hover:bg-warmsubtle text-warmtext border border-warmborder text-xs font-bold px-3 py-1.5 rounded-xl transition">
-                פרטי שקית
+            <div class="flex items-center gap-2 pt-2 border-t border-warmborder/70">
+              <button type="button" onclick="quickAddGapToShoppingList('${target.label.replace(/'/g, "\\'")}', '${seasonVal}', '${sizeVal}')" class="flex-1 bg-ziply-700 hover:bg-ziply-800 text-white text-[11px] font-extrabold py-2 px-3 rounded-xl transition">
+                שמור ברשימת ההשלמות
               </button>
-              <button type="button" onclick="quickReturnFromCommunity('${b.bag_id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition">
-                החזרה לבית
+              <button type="button" onclick="showToast('ערוץ מבצעי שותפים יחובר בגרסה הבאה')" class="bg-white hover:bg-warmsubtle text-warmtext border border-warmborder text-[11px] font-bold py-2 px-2.5 rounded-xl transition" title="פרטי הטבה">
+                פרטים
               </button>
             </div>
           </div>
-        `).join('');
-      }
+        `;
+      }).join('');
 
       lucide.createIcons();
     }
 
-    function unlockCommunity(event) {
-      event.preventDefault();
-      const entered = document.getElementById('community-pin-input').value.trim();
-      if (entered === communityPin) {
-        isCommunityUnlocked = true;
-        document.getElementById('community-pin-error').classList.add('hidden');
-        renderCommunityView();
-        showToast('הקהילה נפתחה');
-      } else {
-        document.getElementById('community-pin-error').classList.remove('hidden');
+    function filterDashboardByGarmentCategory(catId) {
+      const cat = ITEM_GARMENT_CATEGORIES.find(c => c.id === catId);
+      resetAllFilters();
+      if (cat && cat.keywords.length > 0) {
+        document.getElementById('search-input').value = cat.keywords[0];
+      } else if (catId.startsWith('custom:')) {
+        const rawCat = catId.replace('custom:', '');
+        filterState.category = [rawCat];
       }
+      navigateTo('dashboard');
     }
 
-    function lockCommunity() {
-      isCommunityUnlocked = false;
-      document.getElementById('change-pin-panel').classList.add('hidden');
-      renderCommunityView();
-      showToast('הקהילה ננעלה');
-    }
+    function renderShoppingReplenishmentList() {
+      const countEl = document.getElementById('shopping-list-count');
+      const listEl = document.getElementById('shopping-replenishment-list');
+      if (!countEl || !listEl) return;
 
-    function toggleChangePinPanel() {
-      document.getElementById('change-pin-panel').classList.toggle('hidden');
-    }
-
-    function saveNewCommunityPin() {
-      const nextPin = document.getElementById('new-pin-input').value.trim();
-      if (nextPin.length < 4) {
-        showToast('קוד PIN חייב להכיל לפחות 4 ספרות', true);
+      countEl.textContent = shoppingReplenishmentList.length;
+      if (shoppingReplenishmentList.length === 0) {
+        listEl.innerHTML = `<li class="text-xs text-warmmuted text-center py-4">רשימת ההשלמות ריקה. הוסיפו פריטים חסרים מלמעלה או מזיהוי החוסרים.</li>`;
         return;
       }
-      communityPin = nextPin;
-      saveState();
-      document.getElementById('new-pin-input').value = '';
-      document.getElementById('change-pin-panel').classList.add('hidden');
-      showToast('קוד ה-PIN של הקהילה עודכן');
-    }
 
-    function addCommunityMember(event) {
-      event.preventDefault();
-      const name = document.getElementById('member-name-input').value.trim();
-      const relation = document.getElementById('member-relation-input').value.trim();
-      const phone = document.getElementById('member-phone-input').value.trim();
-      if (!name || !relation) return;
-
-      communityMembers.push({
-        id: 'mem-' + Date.now(),
-        name,
-        relation,
-        phone,
-        status: 'פעיל',
-        joined_at: new Date().toISOString().split('T')[0]
-      });
-      saveState();
-
-      document.getElementById('member-name-input').value = '';
-      document.getElementById('member-relation-input').value = '';
-      document.getElementById('member-phone-input').value = '';
-      renderCommunityView();
-      showToast(`${name} נוסף למעגל הקהילה`);
-    }
-
-    function removeCommunityMember(id) {
-      communityMembers = communityMembers.filter(m => m.id !== id);
-      saveState();
-      renderCommunityView();
-      showToast('החבר הוסר מהרשימה');
-    }
-
-    function quickReturnFromCommunity(bagId) {
-      const idx = bags.findIndex(b => b.bag_id === bagId);
-      if (idx === -1) return;
-      bags[idx].status = 'מאוחסנת בבית';
-      bags[idx].location_or_holder = 'מחסן';
-      bags[idx].lent_date = '';
-      bags[idx].updated_at = new Date().toISOString();
-      saveState();
-      renderCommunityView();
-      showToast(`${bagId} הוחזרה למלאי הבית`);
-    }
-
-    // ==================== QR CODES & A4 PRINT SHEET ====================
-    function getBagDeepLink(bagId) {
-      const base = window.location.origin && window.location.origin !== 'null'
-        ? `${window.location.origin}${window.location.pathname}`
-        : 'https://ziply-two.vercel.app/';
-      return `${base}?bag=${encodeURIComponent(bagId)}`;
-    }
-
-    function renderSingleBagQRCode(bagId) {
-      const url = getBagDeepLink(bagId);
-      document.getElementById('modal-qr-url').textContent = url;
-      const qrBox = document.getElementById('modal-single-qr');
-      qrBox.innerHTML = '';
-      if (typeof QRCode !== 'undefined') {
-        new QRCode(qrBox, {
-          text: url,
-          width: 72,
-          height: 72,
-          correctLevel: QRCode.CorrectLevel.M
-        });
-      }
-    }
-
-    function renderPrintSheet() {
-      const grid = document.getElementById('printable-stickers-grid');
-      grid.innerHTML = bags.map((bag, idx) => `
-        <div class="sticker-item p-3 flex flex-col items-center justify-between text-center gap-2">
-          <div class="w-full flex items-center justify-between text-[10px] font-extrabold text-warmmuted">
-            <span>ZIPLY</span>
-            <span class="bg-warmsubtle text-warmtext px-1.5 py-0.5 rounded border border-warmborder">${bag.bag_id}</span>
-          </div>
-          <div id="print-qr-${idx}" class="bg-white p-1.5 rounded-xl border border-warmborder/70 flex items-center justify-center"></div>
-          <div class="text-[10px] font-bold text-warmmuted">סרוק לקליטה / צפייה</div>
-        </div>
+      listEl.innerHTML = shoppingReplenishmentList.map(item => `
+        <li class="flex items-center justify-between gap-2 bg-warmbg border border-warmborder rounded-xl px-3 py-2">
+          <label class="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0">
+            <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleShoppingItemDone('${item.id}')" class="w-4 h-4 rounded accent-ziply-700 shrink-0" />
+            <span class="text-xs font-bold truncate ${item.done ? 'line-through text-warmmuted' : 'text-warmtext'}">${item.text}</span>
+          </label>
+          <button type="button" onclick="deleteShoppingItem('${item.id}')" class="text-warmmuted hover:text-terracotta-700 p-1 rounded-lg shrink-0" title="הסר">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </li>
       `).join('');
-
-      if (typeof QRCode !== 'undefined') {
-        bags.forEach((bag, idx) => {
-          const el = document.getElementById(`print-qr-${idx}`);
-          if (el) {
-            new QRCode(el, {
-              text: getBagDeepLink(bag.bag_id),
-              width: 84,
-              height: 84,
-              correctLevel: QRCode.CorrectLevel.M
-            });
-          }
-        });
-      }
+      lucide.createIcons();
     }
 
-    // ==================== SETTINGS, CUSTOM OPTIONS & BACKUP ====================
-    function renderSettings() {
-      ['size', 'season', 'category', 'location'].forEach(type => {
-        const container = document.getElementById(`settings-list-${type}`);
-        if (!container) return;
-        const list = customOptions[type] || [];
-        if (list.length === 0) {
-          container.innerHTML = `<span class="text-[11px] text-warmmuted">אין ערכים מותאמים אישית</span>`;
-        } else {
-          container.innerHTML = list.map(val => `
-            <span class="inline-flex items-center gap-1 bg-white border border-warmborder text-warmtext text-[11px] font-bold px-2.5 py-0.5 rounded-lg">
-              ${val}
-              <button type="button" onclick="removeCustomOption('${type}', '${val.replace(/'/g, "\\'")}')" class="text-terracotta-600 hover:text-terracotta-700">✕</button>
-            </span>
-          `).join('');
-        }
-      });
-    }
-
-    function addCustomOptionFromSettings(type, inputId) {
-      const input = document.getElementById(inputId);
-      if (!input) return;
+    function addShoppingReplenishmentItem(event) {
+      event.preventDefault();
+      const input = document.getElementById('shopping-item-input');
       const val = input.value.trim();
       if (!val) return;
-      if (!getAllOptions(type).includes(val)) {
-        customOptions[type] = [...(customOptions[type] || []), val];
-        saveState();
-        renderSettings();
-        showToast(`"${val}" נוסף בהצלחה`);
-      }
+      shoppingReplenishmentList.unshift({ id: 'shop-' + Date.now(), text: val, done: false });
       input.value = '';
-    }
-
-    function removeCustomOption(type, val) {
-      customOptions[type] = (customOptions[type] || []).filter(item => item !== val);
       saveState();
-      renderSettings();
-      showToast(`"${val}" הוסר`);
+      renderShoppingReplenishmentList();
+      showToast('נוסף לרשימת ההשלמות');
     }
 
-    function exportBackupJSON() {
-      const payload = {
-        app: 'Ziply',
-        exported_at: new Date().toISOString(),
-        customOptions,
-        customReminders,
-        communityMembers,
-        bags
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `ziply-backup-${new Date().toISOString().split('T')[0]}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('קובץ הגיבוי הורד בהצלחה');
-    }
-
-    function importBackupJSON(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          if (Array.isArray(parsed.bags)) {
-            bags = parsed.bags.map(b => ({
-              ...b,
-              images: Array.isArray(b.images) ? b.images : (b.image_url ? [b.image_url] : []),
-              items_list: Array.isArray(b.items_list) ? b.items_list : []
-            }));
-            if (parsed.customOptions) customOptions = { size: [], season: [], category: [], location: [], ...parsed.customOptions };
-            if (Array.isArray(parsed.customReminders)) customReminders = parsed.customReminders;
-            if (Array.isArray(parsed.communityMembers)) communityMembers = parsed.communityMembers;
-            saveState();
-            renderSettings();
-            showToast('הנתונים שוחזרו בהצלחה!');
-          } else {
-            showToast('פורמט קובץ גיבוי לא תקין', true);
-          }
-        } catch (err) {
-          showToast('שגיאה בקריאת קובץ ה-JSON', true);
-        }
-      };
-      reader.readAsText(file);
-      event.target.value = '';
-    }
-
-    function confirmClearAllData() {
-      openConfirmDialog(
-        'איפוס כל השקיות',
-        'האם לנקות את כל הנתונים ולאפס את 20 השקיות למצב ריק?',
-        () => {
-          bags = bags.map(b => ({
-            bag_id: b.bag_id,
-            status: 'ריקה',
-            images: [],
-            voice_note: '',
-            items_list: [],
-            tags: { size: '', season: '', category: '' },
-            location_or_holder: '',
-            lent_date: '',
-            updated_at: ''
-          }));
-          saveState();
-          navigateTo('dashboard');
-          showToast('כל השקיות אופסו לריק');
-        }
-      );
-    }
-
-    // Custom Confirmation Dialog
-    let pendingConfirmCallback = null;
-    function openConfirmDialog(title, desc, onConfirm) {
-      document.getElementById('confirm-title').textContent = title;
-      document.getElementById('confirm-desc').textContent = desc;
-      pendingConfirmCallback = onConfirm;
-      document.getElementById('confirm-modal').classList.remove('hidden');
-    }
-
-    function closeConfirmModal() {
-      document.getElementById('confirm-modal').classList.add('hidden');
-      pendingConfirmCallback = null;
-    }
-
-    document.getElementById('confirm-yes-btn').addEventListener('click', () => {
-      if (pendingConfirmCallback) pendingConfirmCallback();
-      closeConfirmModal();
-    });
-
-    // Boot App & Handle QR Deep Link (?bag=BAG-XX)
-    window.addEventListener('DOMContentLoaded', () => {
-      loadState();
-      updateHeaderStats();
-      refreshAlertsIndicators();
-      navigateTo('dashboard');
-      lucide.createIcons();
-
-      const params = new URLSearchParams(window.location.search);
-      const scannedBag = params.get('bag');
-      if (scannedBag) {
-        const normalized = scannedBag.toUpperCase();
-        if (bags.some(b => b.bag_id === normalized)) {
-          openBagModal(normalized);
-        }
+    function quickAddGapToShoppingList(catLabel, seasonVal = '', sizeVal = '') {
+      const suffix = [seasonVal, sizeVal ? `מידה ${sizeVal}` : ''].filter(Boolean).join(' ');
+      const fullText = suffix ? `${catLabel} (${suffix})` : catLabel;
+      if (shoppingReplenishmentList.some(i => i.text === fullText && !i.done)) {
+        showToast('הפריט כבר מופיע ברשימת ההשלמות');
+        return;
       }
-    });
-  </script>
-</body>
-</html>
+      shoppingReplenishmentList.unshift({ id: 'shop-' + Date.now(), text: fullText, done: false });
+      saveState();
+      renderShoppingReplenishmentList();
+      showToast(`"${fullText}" נוסף לרשימת ההשלמות`);
+    }
+
+    function toggleShoppingItemDone(id) {
+      const item = shoppingReplenishmentList.find(i => i.id === id);
+      if (item) {
+        item.done = !item.done;
+        saveState();
+        renderShoppingReplenishmentList();
+      }
+    }
+
+    function deleteShoppingItem(id) {
+      shoppingReplenishmentList = shoppingReplenishmentList.filter(i => i.id !== id);
+      saveState();
+      renderShoppingReplenishmentList();
+    }
+
+    function shareShoppingListWhatsApp() {
+      const openItems = shoppingReplenishmentList.filter(i => !i.done);
+      if (openItems.length === 0) {
+        showToast('אין פריטים פתוחים ברשימת ההשלמות', true);
+        return;
+      }
+      const text = [
+        '🛍️ *Ziply — רשימת השלמות לקניות:*',
+        ...openItems.map(i => `• ${i.text}`)
+      ].join('\n');
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+    }
