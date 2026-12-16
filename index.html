@@ -105,6 +105,7 @@ nav.tabbar a b .bi{width:21px;height:21px;vertical-align:0}
 .ftab.set{border-color:var(--brand);background:var(--brand-soft);color:var(--brand)}
 .ftab.set small{color:var(--brand)}
 .ftab.open{box-shadow:0 0 0 2px var(--brand) inset}
+.ftitle{font-size:14px;font-weight:700;color:var(--muted);margin:0 2px 8px}
 .fopts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .resline{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 10px;font-size:14px;color:var(--muted)}
 
@@ -208,6 +209,30 @@ nav.tabbar a b .bi{width:21px;height:21px;vertical-align:0}
 .shareview{max-width:520px;margin:0 auto}
 
 @media(max-width:560px){.stats{gap:6px}.stat{padding:6px 4px}.stat b{font-size:19px}.stat span{font-size:12px}.hbtn{padding:6px 9px;font-size:13px}.bar{grid-template-columns:72px 1fr 24px}}
+/* ===== Layout modes: body[data-layout=mobile|desktop] ===== */
+.dnav{display:none}
+.lsw{display:flex;gap:6px;flex-wrap:wrap}
+/* mobile forced on a wide screen: centered phone-width column */
+html:has(body[data-layout=mobile]){background:#e6e2d9}
+body[data-layout=mobile]{max-width:480px;margin:0 auto;min-height:100vh;box-shadow:0 0 0 1px var(--line),0 10px 40px rgba(0,0,0,.08)}
+body[data-layout=mobile] nav.tabbar{left:50%;right:auto;transform:translateX(-50%);width:100%;max-width:480px}
+body[data-layout=mobile] .modal .sheet{max-width:480px}
+body[data-layout=mobile] .stats{gap:6px} body[data-layout=mobile] .stat b{font-size:19px}
+/* desktop: top navigation instead of the bottom tab bar, wider content */
+body[data-layout=desktop].inner{padding-bottom:0}
+body[data-layout=desktop] nav.tabbar{display:none !important}
+body[data-layout=desktop] header.top{padding:0 24px;gap:12px}
+body[data-layout=desktop] header.top .ttl{flex:0 1 auto;text-align:start;font-size:19px}
+body[data-layout=desktop] .dnav{display:flex;gap:4px;flex:1;justify-content:center}
+body[data-layout=desktop] .dnav a{color:#fff;text-decoration:none;padding:7px 13px;border-radius:999px;font-size:15px;opacity:.85;display:inline-flex;align-items:center;gap:6px}
+body[data-layout=desktop] .dnav a:hover{opacity:1;background:rgba(255,255,255,.12)}
+body[data-layout=desktop] .dnav a.on{background:#fff;color:var(--brand);opacity:1;font-weight:700}
+body[data-layout=desktop] main{max-width:1200px;padding:24px}
+body[data-layout=desktop] .tiles{max-width:1100px;margin:0 auto;gap:18px;padding:20px}
+body[data-layout=desktop] .grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+body[data-layout=desktop] .ftabs{max-width:640px}
+body[data-layout=desktop] .toast{bottom:28px}
+body[data-layout=desktop] .modal{align-items:center} body[data-layout=desktop] .modal .sheet{border-radius:18px}
 @media print{
   header.top,nav.tabbar,.noprint{display:none !important}
   body,main{background:#fff;padding:0;margin:0;max-width:none}
@@ -236,7 +261,7 @@ const ME = 'me';
 
 /* ================= State ================= */
 function defaultState(){
-  return { bagCount:20, baseUrl:'', myName:'אילון', locations:['מחסן','ארון עליון','מתחת למיטה','בוידעם'],
+  return { bagCount:20, baseUrl:'', myName:'אילון', viewMode:'auto', locations:['מחסן','ארון עליון','מתחת למיטה','בוידעם'],
     household:[], bags:{}, communities:[], reminders:[], dismissed:[] };
 }
 let S = load();
@@ -419,15 +444,27 @@ function shell(title, tab){
   const isHome = tab==='home';
   document.body.classList.toggle('homepage', isHome);
   document.body.classList.toggle('inner', !isHome);
+  applyLayout();
+  const alerts = buildAlerts().filter(a=>a.level!=='info').length;
+  const items = [['home','#/','🏠','ראשי'],['bags','#/bags',bagIcon(),'שקיות'],['summary','#/summary','📊','מלאי'],['community','#/community','🤝','קהילה'],['reminders','#/reminders','🔔','תזכורות'+(alerts?` (${alerts})`:'')]];
+  const dnav = `<nav class="dnav">${items.map(([k,h,i,l])=>`<a href="${h}" class="${tab===k?'on':''}">${i} ${l}</a>`).join('')}</nav>`;
+  const lbtn = `<button class="hbtn" onclick="cycleLayout()" title="תצוגה: ${LAYOUT_LABEL[S.viewMode]} (לחץ להחלפה)">${layoutNow()==='desktop'?'🖥':'📱'}</button>`;
   $('#hdr').innerHTML = isHome
-    ? `<span class="logo">${bagIcon()} Ziply</span><a class="hbtn" href="#/scan">📷 סריקת QR</a><a class="hbtn" href="#/settings" title="הגדרות">⚙️</a>`
-    : `<a class="hbtn home" href="#/">🏠 מסך ראשי</a><span class="ttl">${esc(title)}</span><a class="hbtn" href="#/scan">📷 סריקה</a>`;
+    ? `<span class="logo">${bagIcon()} Ziply</span>${dnav}${lbtn}<a class="hbtn" href="#/scan">📷 סריקת QR</a><a class="hbtn" href="#/settings" title="הגדרות">⚙️</a>`
+    : `<a class="hbtn home" href="#/">🏠 מסך ראשי</a><span class="ttl">${esc(title)}</span>${dnav}${lbtn}<a class="hbtn" href="#/scan">📷 סריקה</a>`;
   const tb = $('#tabbar');
   tb.style.display = isHome ? 'none' : '';
-  const alerts = buildAlerts().filter(a=>a.level!=='info').length;
-  tb.innerHTML = [['home','#/','🏠','ראשי'],['bags','#/bags',bagIcon(),'שקיות'],['summary','#/summary','📊','מלאי'],['community','#/community','🤝','קהילה'],['reminders','#/reminders','🔔','תזכורות'+(alerts?` (${alerts})`:'')]]
-    .map(([k,h,i,l])=>`<a href="${h}" class="${tab===k?'on':''}"><b>${i}</b>${l}</a>`).join('');
+  tb.innerHTML = items.map(([k,h,i,l])=>`<a href="${h}" class="${tab===k?'on':''}"><b>${i}</b>${l}</a>`).join('');
 }
+
+/* ================= Layout: mobile / desktop / auto ================= */
+const LAYOUT_LABEL = { auto:'אוטומטי', mobile:'מובייל', desktop:'מחשב' };
+function layoutNow(){ const m=S.viewMode||'auto'; return m==='auto' ? (window.innerWidth>=900?'desktop':'mobile') : m; }
+function applyLayout(){ document.body.dataset.layout = layoutNow(); }
+function setLayout(m){ S.viewMode=m; save(); route(); toast('תצוגה: '+LAYOUT_LABEL[m]+(m==='auto'?' (לפי גודל המסך)':'')); }
+function cycleLayout(){ const order=['auto','mobile','desktop']; setLayout(order[(order.indexOf(S.viewMode||'auto')+1)%3]); }
+let _lastLayout=null;
+window.addEventListener('resize', ()=>{ if((S.viewMode||'auto')!=='auto') return; const l=layoutNow(); if(l!==_lastLayout){ _lastLayout=l; route(); } });
 
 /* ================= Router ================= */
 let F = { size:'הכל', season:null, cat:null, status:null, q:'' };
@@ -480,6 +517,7 @@ function renderBags(){
 
   $('#app').innerHTML = `${stats}${search}
     <div class="filters">
+      <div class="ftitle">אפשרויות סינון</div>
       <div class="ftabs">${FILTERS.map(f=>{ const v=F[f.key]; const set = f.key==='size' ? v!=='הכל' : !!v;
         return `<button class="ftab ${set?'set':''} ${F.open===f.key?'open':''}" onclick="toggleFilter('${f.key}')">${f.label} ${F.open===f.key?'▴':'▾'}<small>${set?esc(f.show(v)):'הכל'}</small></button>`; }).join('')}</div>
       ${F.open ? `<div class="fopts">${(()=>{ const f=FILTERS.find(x=>x.key===F.open); return pills(f.key, f.opts, f.show); })()}</div>` : ''}
@@ -1094,6 +1132,9 @@ function renderQR(){
 function renderSettings(){
   shell('הגדרות', '');
   $('#app').innerHTML = `<h2>⚙️ הגדרות</h2><div class="stack">
+    <div class="panel stack"><h3>🖥 תצוגה</h3>
+      <div class="lsw">${['auto','mobile','desktop'].map(m=>`<button class="pill ${(S.viewMode||'auto')===m?'on':''}" onclick="setLayout('${m}')">${m==='auto'?'🔄':m==='mobile'?'📱':'🖥'} ${LAYOUT_LABEL[m]}</button>`).join('')}</div>
+      <span class="muted">אוטומטי = לפי גודל המסך. מובייל = עמודה צרה וסרגל ניווט תחתון. מחשב = תצוגה רחבה עם ניווט עליון. אפשר להחליף גם מכפתור 📱/🖥 בראש המסך.</span></div>
     <div class="panel stack"><h3>🙋 השם שלי</h3><div class="row"><input type="text" id="myn" value="${esc(S.myName)}" style="flex:1"><button class="btn soft" onclick="S.myName=$('#myn').value.trim()||S.myName;save();toast('נשמר ✓')">שמור</button></div></div>
     <div class="panel stack">
       <h3>👨‍👩‍👧 בני הבית (למידות, הדגשות וחוסרים)</h3>
