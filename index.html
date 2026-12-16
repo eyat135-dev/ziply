@@ -222,12 +222,15 @@ body[data-layout=mobile] .stats{gap:6px} body[data-layout=mobile] .stat b{font-s
 body[data-layout=desktop].inner{padding-bottom:0}
 body[data-layout=desktop] nav.tabbar{display:none !important}
 body[data-layout=desktop] header.top{padding:0 24px;gap:12px}
-body[data-layout=desktop] header.top .ttl{flex:0 1 auto;text-align:start;font-size:19px}
-body[data-layout=desktop] .dnav{display:flex;gap:4px;flex:1;justify-content:center}
-body[data-layout=desktop] .dnav a{color:#fff;text-decoration:none;padding:7px 13px;border-radius:999px;font-size:15px;opacity:.85;display:inline-flex;align-items:center;gap:6px}
+body[data-layout=desktop] header.top .ttl{flex:0 0 auto;text-align:start;font-size:19px}
+body[data-layout=desktop] header.top .logo{flex:0 0 auto}
+body[data-layout=desktop] header.top .hbtn{flex-shrink:0}
+body[data-layout=desktop] .dnav{display:flex;gap:4px;flex:1 1 auto;min-width:0;justify-content:center;align-items:center;overflow-x:auto;scrollbar-width:none}
+body[data-layout=desktop] .dnav a{color:#fff;text-decoration:none;padding:6px 13px;border-radius:999px;font-size:15px;line-height:1.2;opacity:.85;display:inline-flex;flex-direction:row;align-items:center;gap:6px;white-space:nowrap;flex-shrink:0}
 body[data-layout=desktop] .dnav a:hover{opacity:1;background:rgba(255,255,255,.12)}
 body[data-layout=desktop] .dnav a.on{background:#fff;color:var(--brand);opacity:1;font-weight:700}
 body[data-layout=desktop] main{max-width:1200px;padding:24px}
+body.homepage[data-layout=desktop] main{max-width:none;padding:0}
 body[data-layout=desktop] .tiles{max-width:1100px;margin:0 auto;gap:18px;padding:20px}
 body[data-layout=desktop] .grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
 body[data-layout=desktop] .ftabs{max-width:640px}
@@ -448,7 +451,7 @@ function shell(title, tab){
   const alerts = buildAlerts().filter(a=>a.level!=='info').length;
   const items = [['home','#/','🏠','ראשי'],['bags','#/bags',bagIcon(),'שקיות'],['summary','#/summary','📊','מלאי'],['community','#/community','🤝','קהילה'],['reminders','#/reminders','🔔','תזכורות'+(alerts?` (${alerts})`:'')]];
   const dnav = `<nav class="dnav">${items.map(([k,h,i,l])=>`<a href="${h}" class="${tab===k?'on':''}">${i} ${l}</a>`).join('')}</nav>`;
-  const lbtn = `<button class="hbtn" onclick="cycleLayout()" title="תצוגה: ${LAYOUT_LABEL[S.viewMode]} (לחץ להחלפה)">${layoutNow()==='desktop'?'🖥':'📱'}</button>`;
+  const lbtn = `<button class="hbtn" onclick="cycleLayout()" title="תצוגה: ${LAYOUT_LABEL[S.viewMode]} (לחץ להחלפה)">${layoutNow()==='desktop'?'💻 מחשב':'📱 מובייל'}</button>`;
   $('#hdr').innerHTML = isHome
     ? `<span class="logo">${bagIcon()} Ziply</span>${dnav}${lbtn}<a class="hbtn" href="#/scan">📷 סריקת QR</a><a class="hbtn" href="#/settings" title="הגדרות">⚙️</a>`
     : `<a class="hbtn home" href="#/">🏠 מסך ראשי</a><span class="ttl">${esc(title)}</span>${dnav}${lbtn}<a class="hbtn" href="#/scan">📷 סריקה</a>`;
@@ -1132,9 +1135,9 @@ function renderQR(){
 function renderSettings(){
   shell('הגדרות', '');
   $('#app').innerHTML = `<h2>⚙️ הגדרות</h2><div class="stack">
-    <div class="panel stack"><h3>🖥 תצוגה</h3>
-      <div class="lsw">${['auto','mobile','desktop'].map(m=>`<button class="pill ${(S.viewMode||'auto')===m?'on':''}" onclick="setLayout('${m}')">${m==='auto'?'🔄':m==='mobile'?'📱':'🖥'} ${LAYOUT_LABEL[m]}</button>`).join('')}</div>
-      <span class="muted">אוטומטי = לפי גודל המסך. מובייל = עמודה צרה וסרגל ניווט תחתון. מחשב = תצוגה רחבה עם ניווט עליון. אפשר להחליף גם מכפתור 📱/🖥 בראש המסך.</span></div>
+    <div class="panel stack"><h3>💻 תצוגה</h3>
+      <div class="lsw">${['auto','mobile','desktop'].map(m=>`<button class="pill ${(S.viewMode||'auto')===m?'on':''}" onclick="setLayout('${m}')">${m==='auto'?'🔄':m==='mobile'?'📱':'💻'} ${LAYOUT_LABEL[m]}</button>`).join('')}</div>
+      <span class="muted">אוטומטי = לפי גודל המסך. מובייל = עמודה צרה וסרגל ניווט תחתון. מחשב = תצוגה רחבה עם ניווט עליון. אפשר להחליף גם מהכפתור בראש המסך.</span></div>
     <div class="panel stack"><h3>🙋 השם שלי</h3><div class="row"><input type="text" id="myn" value="${esc(S.myName)}" style="flex:1"><button class="btn soft" onclick="S.myName=$('#myn').value.trim()||S.myName;save();toast('נשמר ✓')">שמור</button></div></div>
     <div class="panel stack">
       <h3>👨‍👩‍👧 בני הבית (למידות, הדגשות וחוסרים)</h3>
