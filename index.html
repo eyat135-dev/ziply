@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f5d50">
+<title>Ziply – ניהול שקיות ואקום ביתי</title>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<style>
+:root{
+  --bg:#f6f4ef; --card:#fff; --ink:#1f2a27; --muted:#6b756f; --line:#e3dfd6;
+  --brand:#2f5d50; --brand-soft:#e4efe9; --home:#2f7d4f; --home-bg:#e3f3e8;
+  --lent:#b5651d; --lent-bg:#fbeedd; --empty:#7a7f86; --empty-bg:#eceef0;
+  --hl:#f2c14e; --bad:#c0392b; --bad-bg:#fbe5e2; --radius:14px;
+  --t1:#dcefe4; --t1i:#2f6b4f; --t2:#dde8f7; --t2i:#2f5590; --t3:#fbe6d4; --t3i:#9a5a24; --t4:#ebe3f6; --t4i:#6a4a95;
+  --hdr:56px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI","Heebo","Assistant",Arial,sans-serif;font-size:16px;line-height:1.45}
+body.inner{padding-bottom:70px}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--brand)}
+header.top{position:sticky;top:0;z-index:10;height:var(--hdr);background:var(--brand);color:#fff;padding:0 10px;display:flex;align-items:center;gap:8px;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+header.top .ttl{font-size:18px;font-weight:700;flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.top .logo{font-size:21px;font-weight:800;letter-spacing:.5px;flex:1}
+.hbtn{border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:999px;padding:7px 12px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+.hbtn.home{background:#fff;color:var(--brand)}
+main{max-width:1100px;margin:0 auto;padding:14px}
+body.homepage main{max-width:none;padding:0}
+nav.tabbar{position:fixed;bottom:0;left:0;right:0;z-index:10;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav.tabbar a{flex:1;text-align:center;text-decoration:none;color:var(--muted);font-size:11.5px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:2px 0;border-radius:10px}
+nav.tabbar a b{font-size:19px;font-weight:400}
+nav.tabbar a.on{color:var(--brand);font-weight:700;background:var(--brand-soft)}
+
+.btn{border:0;border-radius:10px;padding:10px 14px;background:var(--brand);color:#fff;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:6px;justify-content:center;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--brand);border:1.5px solid var(--brand)}
+.btn.soft{background:var(--brand-soft);color:var(--brand)}
+.btn.warn{background:var(--lent)}
+.btn.danger{background:transparent;color:var(--bad);border:1.5px solid var(--bad)}
+.btn.wa{background:#25a35a}
+.btn.big{padding:15px;font-size:17px;width:100%}
+.btn.sm{padding:5px 10px;font-size:13px;border-radius:8px}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stack{display:flex;flex-direction:column;gap:10px}
+.muted{color:var(--muted);font-size:14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+h2{font-size:20px;margin:4px 0 10px}
+h3{font-size:16px;margin:0 0 8px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+input[type=text],input[type=date],input[type=search],input[type=url],select,textarea{border:1.5px solid var(--line);border-radius:10px;padding:10px;background:#fff;width:100%}
+textarea{min-height:70px;resize:vertical}
+.chk{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer}
+.chk input{width:18px;height:18px}
+
+/* ===== Home 2x2 ===== */
+.tiles{height:calc(100dvh - var(--hdr));display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:12px;padding:12px}
+.tile{border:0;border-radius:22px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px;text-align:center;position:relative;transition:transform .1s, box-shadow .1s;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.tile:hover{box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.tile:active{transform:scale(.97)}
+.tile .ic{font-size:clamp(44px,11vmin,84px);line-height:1}
+.tile .tt{font-size:clamp(19px,4.6vmin,30px);font-weight:800}
+.tile .tt{margin-top:4px}
+.bi{width:1.15em;height:1.15em;vertical-align:-.22em;display:inline-block}
+nav.tabbar a b .bi{width:21px;height:21px;vertical-align:0}
+.tile .icsvg{width:clamp(64px,17vmin,120px);height:auto;display:block}
+/* compact side action in intake steps */
+.stepHead{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%}
+.sideBtn{border:1.5px solid var(--brand);background:var(--brand-soft);color:var(--brand);border-radius:999px;padding:7px 14px;font-weight:700;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex-shrink:0}
+.sideBtn.rec{background:var(--bad) !important;color:#fff;border-color:var(--bad)}
+/* contents */
+.secTitle{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.3px;margin:0 0 6px}
+.contents{display:flex;flex-direction:column}
+.crow{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
+.crow:last-child{border-bottom:0}
+.crow .nm{flex:1}
+.crow .q{font-weight:800;min-width:34px;text-align:center;background:var(--brand-soft);color:var(--brand);border-radius:8px;padding:2px 6px;font-variant-numeric:tabular-nums}
+.qty{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
+.qty button{border:0;background:#fff;width:30px;height:30px;cursor:pointer;font-size:17px}
+.qty span{min-width:26px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.tile .bdg{position:absolute;top:12px;inset-inline-end:12px;min-width:26px;height:26px;border-radius:13px;background:var(--bad);color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 7px}
+.tile.t1{background:var(--t1);color:var(--t1i)} .tile.t2{background:var(--t2);color:var(--t2i)}
+.tile.t3{background:var(--t3);color:var(--t3i)} .tile.t4{background:var(--t4);color:var(--t4i)}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:22px}
+.stat span{font-size:13px;color:var(--muted)}
+
+/* search + filters */
+.search{position:relative;margin-bottom:10px}
+.search input{padding-inline-start:38px;font-size:16px}
+.search::before{content:"🔍";position:absolute;inset-inline-start:12px;top:50%;transform:translateY(-50%);font-size:15px}
+.fgroup{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:3px 0;scrollbar-width:none}
+.fgroup::-webkit-scrollbar{display:none}
+.fgroup .lbl{font-size:13px;color:var(--muted);min-width:62px;flex-shrink:0}
+.pill{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:14px;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.pill.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.pill.kid{border-color:var(--hl)}
+.filters{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:10px;margin-bottom:12px}
+.ftabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.ftab{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:8px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:14px;font-weight:700;line-height:1.2}
+.ftab small{font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ftab.set{border-color:var(--brand);background:var(--brand-soft);color:var(--brand)}
+.ftab.set small{color:var(--brand)}
+.ftab.open{box-shadow:0 0 0 2px var(--brand) inset}
+.fopts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.resline{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 10px;font-size:14px;color:var(--muted)}
+
+/* grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:transform .08s}
+.card:active{transform:scale(.98)}
+.card.match{box-shadow:0 0 0 3px var(--hl)}
+.thumb{aspect-ratio:4/3;background:#ddd center/cover no-repeat;position:relative;display:flex;align-items:center;justify-content:center;font-size:38px;color:#b7b2a6}
+.thumb.none{background:repeating-linear-gradient(45deg,#efece5,#efece5 10px,#e8e4db 10px,#e8e4db 20px)}
+.thumb .id{position:absolute;top:6px;inset-inline-start:6px;background:rgba(0,0,0,.65);color:#fff;font-size:12px;font-weight:700;padding:2px 7px;border-radius:6px;letter-spacing:.5px}
+.cbody{padding:8px 10px 10px;display:flex;flex-direction:column;gap:6px;flex:1}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px}
+.badge.home{background:var(--home-bg);color:var(--home)}
+.badge.lent{background:var(--lent-bg);color:var(--lent)}
+.badge.empty{background:var(--empty-bg);color:var(--empty)}
+.badge.admin{background:#fff3cf;color:#8a6100}
+.badge.member{background:var(--t2);color:var(--t2i)}
+.badge.pending{background:var(--empty-bg);color:var(--empty)}
+.badge.bad{background:var(--bad-bg);color:var(--bad)}
+.tags{display:flex;flex-wrap:wrap;gap:4px}
+.tag{font-size:12px;background:#f1efe9;border-radius:6px;padding:1px 7px}
+.tag.size{background:#e6eefc;color:#2b4f9a}
+.tag.season{background:#fdf1d8;color:#8a5a00}
+.tag.cat{background:#f3e6f6;color:#7a3790}
+.tag.com{background:var(--t1);color:var(--t1i)}
+.loc{font-size:13px;color:var(--muted)}
+
+/* bag card */
+.bagHead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.bagHead .bid{font-size:24px;font-weight:800;letter-spacing:1px}
+.photo{width:100%;border-radius:12px;max-height:420px;object-fit:cover;background:#ddd}
+.step{display:flex;gap:10px;align-items:flex-start}
+.step .n{flex-shrink:0;width:28px;height:28px;border-radius:50%;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.step .n.done{background:var(--home)}
+.locs{display:flex;flex-wrap:wrap;gap:6px}
+.timer{font-variant-numeric:tabular-nums;font-weight:700;color:var(--brand)}
+.rec{background:var(--bad) !important}
+.rec::before{content:"";width:9px;height:9px;border-radius:50%;background:#fff;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.tagEdit{display:flex;flex-direction:column;gap:8px}
+.tagEdit .fgroup{flex-wrap:wrap;overflow:visible}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0}
+.hist{font-size:13px;color:var(--muted);margin:0;padding-inline-start:18px}
+
+/* summary */
+.bars{display:flex;flex-direction:column;gap:6px}
+.bar{display:grid;grid-template-columns:90px 1fr 28px;align-items:center;gap:8px;font-size:14px}
+.bar .tr{height:14px;background:#efece5;border-radius:7px;overflow:hidden}
+.bar .fl{height:100%;background:var(--brand);border-radius:7px}
+.bar .v{font-variant-numeric:tabular-nums;font-weight:700;text-align:end}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.person{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff}
+.gap{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:10px;font-size:14px}
+.gap.miss{background:var(--bad-bg);color:#7d2419}
+.gap.plan{background:var(--lent-bg);color:#7a4313}
+.gap.ok{background:var(--home-bg);color:var(--home)}
+.chip{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px;background:var(--brand-soft);color:var(--brand);cursor:pointer;margin:2px}
+
+/* community */
+.switcher{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;scrollbar-width:thin}
+.ctab{flex-shrink:0;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:9px 13px;cursor:pointer;text-align:start;min-width:150px}
+.ctab b{display:block;font-size:15px}
+.ctab.on{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand) inset;background:var(--brand-soft)}
+.lst{display:flex;flex-direction:column}
+.li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.li:last-child{border-bottom:0}
+.li .av{width:36px;height:36px;border-radius:50%;background:var(--t2);color:var(--t2i);display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0}
+.li .grow{flex:1;min-width:0}
+.li .sub{font-size:13px;color:var(--muted)}
+.lock{font-size:13px;color:var(--muted);background:#f1efe9;border-radius:10px;padding:8px 10px}
+
+/* alerts */
+.alert{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:12px;border:1px solid var(--line);background:#fff}
+.alert .ai{font-size:22px;line-height:1}
+.alert.red{border-color:#f0c2bc;background:var(--bad-bg)}
+.alert.amber{border-color:#f1d3b0;background:var(--lent-bg)}
+.alert.done{opacity:.55}
+.alert.done b{text-decoration:line-through}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.modal .sheet{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:16px;max-height:92vh;overflow:auto}
+@media(min-width:700px){.modal{align-items:center}.modal .sheet{border-radius:18px}}
+.sharebox{background:#f6f8f7;border:1px dashed var(--line);border-radius:10px;padding:10px;white-space:pre-wrap;font-size:14px}
+.toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:#1f2a27;color:#fff;padding:10px 16px;border-radius:999px;z-index:99;font-size:14px;max-width:90vw;text-align:center}
+
+/* scanner */
+.scanbox{position:relative;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:3/4;max-height:65vh;margin:0 auto;width:100%;max-width:480px}
+.scanbox video{width:100%;height:100%;object-fit:cover;display:block}
+.scanbox .frame{position:absolute;inset:18%;border:3px solid rgba(255,255,255,.9);border-radius:18px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+
+/* QR sheet */
+.qrsheet{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:#fff;padding:10px;border-radius:10px}
+.qrcell{border:1px dashed #999;border-radius:8px;padding:6px;text-align:center;break-inside:avoid}
+.qrcell svg{width:100%;height:auto;display:block}
+.qrcell .lab{font-weight:800;font-size:15px;letter-spacing:1px;margin-top:2px}
+.qrcell .sub{font-size:10px;color:#666}
+.shareview{max-width:520px;margin:0 auto}
+
+@media(max-width:560px){.stats{gap:6px}.stat{padding:6px 4px}.stat b{font-size:19px}.stat span{font-size:12px}.hbtn{padding:6px 9px;font-size:13px}.bar{grid-template-columns:72px 1fr 24px}}
+@media print{
+  header.top,nav.tabbar,.noprint{display:none !important}
+  body,main{background:#fff;padding:0;margin:0;max-width:none}
+  .qrsheet{padding:0;gap:4mm}
+  @page{size:A4;margin:10mm}
+}
+</style>
+</head>
+<body>
+<header class="top" id="hdr"></header>
+<main id="app"></main>
+<nav class="tabbar" id="tabbar" style="display:none"></nav>
+
+<script>
+/* ================= Constants ================= */
+const bagIcon = (cls="bi") => `<svg class="${cls}" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14h40v38a6 6 0 0 1-6 6H18a6 6 0 0 1-6-6z" fill="currentColor" fill-opacity=".10"/><path d="M12 14h40" /><path d="M12 20h40" stroke-dasharray="3 3" stroke-width="2"/><rect x="19" y="27" width="26" height="6" rx="2.5" fill="currentColor" fill-opacity=".35"/><rect x="17" y="36" width="30" height="6" rx="2.5" fill="currentColor" fill-opacity=".25"/><rect x="19" y="45" width="26" height="6" rx="2.5" fill="currentColor" fill-opacity=".35"/><circle cx="32" cy="9" r="5" fill="#fff"/><circle cx="32" cy="9" r="1.8" fill="currentColor"/></svg>`;
+const STATUS = { EMPTY:'ריקה', HOME:'מאוחסנת בבית', LENT:'הועברה/מושאלת' };
+const STATUS_SHORT = { [STATUS.HOME]:'בבית', [STATUS.LENT]:'מושאל', [STATUS.EMPTY]:'ריק' };
+const STATUS_CLASS = { [STATUS.HOME]:'home', [STATUS.LENT]:'lent', [STATUS.EMPTY]:'empty' };
+const SIZES = ['0-6m','6-12m','12-18m','2','4','6','8','10','מבוגרים'];
+const SEASONS = ['חורף','קיץ','מעבר','רב-עונתי'];
+const CATS = ['בנים','בנות','יוניסקס','מצעים ומגבות'];
+const ROLE_LABEL = { admin:'מנהל/ת הקהילה', member:'חבר/ה בקהילה', pending:'ממתין לאישור' };
+const STORE_KEY = 'vacuumBags.v1';
+const ME = 'me';
+
+/* ================= State ================= */
+function defaultState(){
+  return { bagCount:20, baseUrl:'', myName:'אילון', locations:['מחסן','ארון עליון','מתחת למיטה','בוידעם'],
+    household:[], bags:{}, communities:[], reminders:[], dismissed:[] };
+}
+let S = load();
+function load(){
+  let s = null;
+  try{ s = JSON.parse(localStorage.getItem(STORE_KEY)); }catch(e){}
+  if(!s || !s.bags) s = defaultState(); else s = Object.assign(defaultState(), s);
+  // migrate v1 "kids" -> household
+  if(s.kids && s.kids.length && !s.household.length) s.household = s.kids.map(k=>({id:uid(), name:k.name, size:k.size, cat:'', role:'ילד/ה'}));
+  delete s.kids;
+  if(!s._seeded){ seedSample(s); s._seeded = true; }
+  return s;
+}
+function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(S)); }catch(e){ toast('⚠️ אין מספיק מקום בדפדפן – כדאי לייצא גיבוי'); } }
+function uid(){ return Math.random().toString(36).slice(2,9); }
+const pad = n => String(n).padStart(2,'0');
+const bagIds = () => Array.from({length:S.bagCount},(_,i)=>'BAG-'+pad(i+1));
+function blankBag(id){ return { bag_id:id, status:STATUS.EMPTY, image_url:'', voice_note:'', notes:'', tags:{sizes:[],seasons:[],categories:[],items:[]}, contents:[], location_or_holder:'', holder:null, communities:[], updated_at:null, history:[] }; }
+function getBag(id){
+  const b = S.bags[id] || blankBag(id); if(!b.communities) b.communities=[];
+  if(!b.contents) b.contents = (b.tags.items||[]).map(n=>({name:n, qty:null}));   // migrate old item list
+  return b;
+}
+const contentsLabel = c => (c.qty ? c.qty+' ' : '') + c.name;
+const totalQty = b => b.contents.reduce((s,c)=>s+(c.qty||0),0);
+function putBag(b, action){
+  b.updated_at = new Date().toISOString(); b.history = b.history || [];
+  if(action) b.history.unshift({at:b.updated_at, action}); b.history = b.history.slice(0,30);
+  S.bags[b.bag_id] = b; save();
+}
+const comm = id => S.communities.find(c=>c.id===id);
+const activeComms = () => S.communities.filter(c=>c.myRole!=='pending');
+
+/* ================= Sample data (clearly marked, removable in settings) ================= */
+function addDays(d,n){ const x=new Date(d); x.setDate(x.getDate()+n); return x.toISOString().slice(0,10); }
+function seedSample(s){
+  const t = new Date().toISOString().slice(0,10);
+  if(!s.household.length) s.household = [
+    {id:'h1', name:'נועם', role:'ילד/ה', size:'4', cat:'בנים', sample:true},
+    {id:'h2', name:'מאיה', role:'ילד/ה', size:'12-18m', cat:'בנות', sample:true}
+  ];
+  const c1 = { id:'c_mine', sample:true, name:'הקהילה של אילון', desc:'המשפחה הקרובה וחברים – מעבירים בגדים בין הילדים', hubName:s.myName||'אילון', myRole:'admin', inviteCode:'ZIP-'+uid().slice(0,4).toUpperCase(),
+    members:[
+      {id:ME, name:(s.myName||'אילון')+' (אני)', relation:'מנהל', role:'admin', canBorrow:true, canShare:true},
+      {id:'m1', name:'מיכל', relation:'אחותי', role:'member', canBorrow:true, canShare:true},
+      {id:'m2', name:'דנה', relation:'גיסה', role:'member', canBorrow:true, canShare:true},
+      {id:'m3', name:'יוסי', relation:'חבר', role:'member', canBorrow:true, canShare:false}
+    ],
+    requests:[ {id:'r1', name:'רונית', relation:'שכנה', note:'יש לי בת בגיל 2, אשמח להצטרף 🙂', date:t} ],
+    items:[ {id:'i1', owner:'דנה', title:'שקית קיץ – בנות 6', sizes:['6'], seasons:['קיץ'], categories:['בנות'], items:['שמלות','גופיות'], status:'available'} ],
+    myRequests:[] };
+  const c2 = { id:'c_sister', sample:true, name:'הקהילה של מיכל', desc:'המעגל של אחותי – חברות מהגן ובנות דודות', hubName:'מיכל', myRole:'member', inviteCode:'',
+    members:[
+      {id:'s0', name:'מיכל', relation:'מנהלת', role:'admin'},
+      {id:ME, name:(s.myName||'אילון')+' (אני)', relation:'אח', role:'member'},
+      {id:'s1', name:'שירה', relation:'חברה של מיכל', role:'member'},
+      {id:'s2', name:'אורית', relation:'בת דודה', role:'member'}
+    ],
+    requests:[],
+    items:[
+      {id:'j1', owner:'מיכל', title:'MICHAL-03 · חורף בנים 6', sizes:['6'], seasons:['חורף'], categories:['בנים'], items:['מעילים','טרנינגים'], status:'available'},
+      {id:'j2', owner:'שירה', title:'SHIRA-01 · מצעים לעריסה', sizes:['0-6m'], seasons:['רב-עונתי'], categories:['מצעים ומגבות'], items:['סדינים','שמיכה'], status:'lent', holder:'אורית'},
+      {id:'j3', owner:'מיכל', title:'MICHAL-07 · מעבר בנות 2', sizes:['2'], seasons:['מעבר'], categories:['בנות'], items:['קרדיגנים','ג׳ינס'], status:'available'}
+    ],
+    myRequests:[] };
+  if(!s.communities.length) s.communities = [c1, c2];
+  const hasBags = Object.values(s.bags).some(b=>b.status!==STATUS.EMPTY);
+  if(!hasBags){
+    const mk = (id, voice, tags, loc, extra={}) => Object.assign(blankBag(id), {status:STATUS.HOME, voice_note:voice, tags, location_or_holder:loc, updated_at:new Date().toISOString(), sample:true, history:[{at:new Date().toISOString(), action:'נתוני דוגמה'}]}, extra);
+    s.bags['BAG-01'] = mk('BAG-01','מעילים וסוודרים לבנים מידה 4, חורף',{sizes:['4'],seasons:['חורף'],categories:['בנים'],items:['מעיל','סוודר']},'מחסן',{communities:['c_mine'], contents:[{name:'מעילים',qty:2},{name:'סוודרים',qty:5},{name:'טרנינגים',qty:3}]});
+    s.bags['BAG-02'] = mk('BAG-02','בגדי ים וגופיות לבת גיל 2 קיץ',{sizes:['2'],seasons:['קיץ'],categories:['בנות'],items:['בגדי ים','גופיות']},'ארון עליון',{communities:['c_mine','c_sister'], contents:[{name:'בגדי ים',qty:3},{name:'גופיות',qty:8},{name:'מכנסונים',qty:4}]});
+    s.bags['BAG-03'] = mk('BAG-03','בגדי גוף ואוברולים 6-12 חודשים יוניסקס',{sizes:['6-12m'],seasons:['רב-עונתי'],categories:['יוניסקס'],items:['בגדי גוף','אוברולים']},'מיכל',
+      {contents:[{name:'בגדי גוף',qty:10},{name:'אוברולים',qty:4}], status:STATUS.LENT, communities:['c_mine'], holder:{name:'מיכל', relation:'אחותי', communityId:'c_mine', date:addDays(t,-40), due:addDays(t,-3), from:'מתחת למיטה'}});
+    s.bags['BAG-04'] = mk('BAG-04','סדינים ומגבות',{sizes:[],seasons:['רב-עונתי'],categories:['מצעים ומגבות'],items:['סדינים','מגבות']},'מתחת למיטה',{contents:[{name:'סדינים',qty:4},{name:'מגבות',qty:6}]});
+  }
+  if(!s.reminders.length) s.reminders = [{id:'rm1', title:'לבדוק נעלי חורף לנועם', date:addDays(t,5), type:'קניות', done:false, sample:true}];
+}
+function clearSample(){
+  if(!confirm('להסיר את כל נתוני הדוגמה (קהילות, שקיות, בני בית ותזכורות שסומנו כדוגמה)?')) return;
+  S.communities = S.communities.filter(c=>!c.sample);
+  Object.keys(S.bags).forEach(k=>{ if(S.bags[k].sample) delete S.bags[k]; });
+  Object.values(S.bags).forEach(b=>{ b.communities = (b.communities||[]).filter(id=>comm(id)); });
+  S.household = S.household.filter(h=>!h.sample);
+  S.reminders = S.reminders.filter(r=>!r.sample);
+  save(); toast('נתוני הדוגמה הוסרו'); route();
+}
+
+/* ================= Helpers ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate = iso => iso ? new Date(iso).toLocaleDateString('he-IL',{day:'numeric',month:'numeric',year:'2-digit'}) : '—';
+const today = () => new Date().toISOString().slice(0,10);
+const daysUntil = d => Math.round((new Date(d+'T00:00:00') - new Date(today()+'T00:00:00'))/864e5);
+function toast(msg){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),2600); }
+function go(h){ if(location.hash===h) route(); else location.hash = h; }
+function baseUrl(){ return (S.baseUrl || location.href).replace(/#.*$/,''); }
+function bagUrl(id){ return baseUrl() + '#/bag/' + id; }
+async function copyText(t){
+  try{ await navigator.clipboard.writeText(t); }
+  catch(e){ const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+  toast('הועתק ✓');
+}
+const nextSize = s => { const i=SIZES.indexOf(s); return (i>=0 && i<SIZES.length-1 && s!=='מבוגרים') ? SIZES[i+1] : null; };
+const initials = n => (n||'?').trim().charAt(0);
+
+/* ================= Smart tag extraction (local, free) ================= */
+const SIZE_WORDS = [
+  [/(0\s*[-–]\s*6\s*(חוד|m)|ניו\s*בורן|newborn|יילוד|לידה)/i,'0-6m'],
+  [/(6\s*[-–]\s*12\s*(חוד|m)|חצי\s*שנה)/i,'6-12m'],
+  [/(12\s*[-–]\s*18\s*(חוד|m)|שנה\s*וחצי)/i,'12-18m'],
+  [/(מבוגר|מבוגרים|אמא|אבא|נשים|גברים|XL)/,'מבוגרים']
+];
+const SEASON_WORDS = { 'חורף':/חורף|חורפי|מעיל|סוודר|פליז|גשם|מגפ|צמר|טרנינג/, 'קיץ':/קיץ|קייצ|גופיי|מכנסונ|בגד\s*ים|בגדי\s*ים|סנדל/, 'מעבר':/מעבר|אביב|סתיו|ג'קט\s*דק|קרדיגן/, 'רב-עונתי':/רב[-\s]?עונת|כל\s*השנה|כל\s*העונות/ };
+const HW = w => new RegExp('(^|[\\s,.;"\'])[ולה]?(' + w + ')(?=[\\s,.;"\']|$)');
+const CAT_WORDS = { 'בנים':new RegExp('בנים|'+HW('בן|ילד').source), 'בנות':new RegExp('בנות|ילדה|שמל|חצאי|'+HW('בת').source), 'יוניסקס':/יוניסקס|לשניהם|לכולם|unisex/i, 'מצעים ומגבות':/מצע|מגבת|מגבות|שמיכ|סדינ|ציפ|כרית/ };
+const ITEM_WORDS = ['מעיל','מעילים','סוודר','סוודרים','חולצה','חולצות','מכנסיים','מכנסונים','שמלה','שמלות','חצאית','חצאיות','גופייה','גופיות','פיג׳מה','פיג\'מה','פיג׳מות','בגד ים','בגדי ים','טרנינג','טרנינגים','ג׳ינס','ג\'ינס','בגד גוף','בגדי גוף','אוברול','אוברולים','כובע','כובעים','כפפות','גרביים','נעליים','מגפיים','סנדלים','פליז','קפוצ׳ון','סרבל','שמיכה','שמיכות','סדינים','מגבות','מגבת','ציפיות','חליפה','חליפות','טייץ','טייצים'];
+function extractTags(text){
+  const t = ' ' + (text||'') + ' ';
+  const out = {sizes:[],seasons:[],categories:[],items:[]};
+  [...t.matchAll(/(?:מידה|מידות|גיל|גילאי|בן|בת|לגיל|size)\s*(\d{1,2})(?:\s*[-–ו]\s*(\d{1,2}))?/gi)].forEach(m=>{
+    [m[1],m[2]].filter(Boolean).forEach(n=>{ const s=nearestSize(+n); if(s && !out.sizes.includes(s)) out.sizes.push(s); }); });
+  SIZE_WORDS.forEach(([re,s])=>{ if(re.test(t) && !out.sizes.includes(s)) out.sizes.push(s); });
+  for(const [k,re] of Object.entries(SEASON_WORDS)) if(re.test(t)) out.seasons.push(k);
+  if(out.seasons.length>1 && out.seasons.includes('רב-עונתי')) out.seasons=['רב-עונתי'];
+  for(const [k,re] of Object.entries(CAT_WORDS)) if(re.test(t)) out.categories.push(k);
+  ITEM_WORDS.forEach(w=>{ if(t.includes(w)){ const base=w.replace(/(ים|ות)$/,''); if(!out.items.some(i=>i.startsWith(base.slice(0,3)))) out.items.push(w); } });
+  return out;
+}
+/* contents with quantities: "3 מעילים", "שני סוודרים", "חמש גופיות" */
+const NUM_WORDS = {'אחד':1,'אחת':1,'שני':2,'שתי':2,'שניים':2,'שתיים':2,'זוג':2,'שלוש':3,'שלושה':3,'ארבע':4,'ארבעה':4,'חמש':5,'חמישה':5,'שש':6,'שישה':6,'שבע':7,'שבעה':7,'שמונה':8,'תשע':9,'תשעה':9,'עשר':10,'עשרה':10};
+function extractContents(text){
+  const t=' '+(text||'')+' ', out=[];
+  const words=[...ITEM_WORDS].sort((a,b)=>b.length-a.length);   // longest first ("בגדי ים" before "ים")
+  const used=[];
+  words.forEach(w=>{
+    let i=t.indexOf(w);
+    while(i>=0){
+      const overlaps = used.some(([a,b])=>i<b && i+w.length>a);
+      if(!overlaps){
+        used.push([i,i+w.length]);
+        const before=t.slice(Math.max(0,i-14),i).trim().split(/\s+/).pop()||'';
+        const bw=before.replace(/^ו/,'');
+        let qty = /^\d{1,3}$/.test(bw) ? +bw : (NUM_WORDS[bw]||null);
+        const base=w.replace(/(ים|ות|יים)$/,'').slice(0,3);
+        const ex=out.find(c=>c.name.startsWith(base));
+        if(ex){ if(qty) ex.qty=(ex.qty||0)+qty; } else out.push({name:w, qty, _p:i});
+      }
+      i=t.indexOf(w,i+1);
+    }
+  });
+  return out.sort((x,y)=>x._p-y._p).map(({name,qty})=>({name,qty}));
+}
+function nearestSize(n){
+  if(n<=1) return null; if(n>12) return 'מבוגרים';
+  const opts=[2,4,6,8,10]; let best=opts[0];
+  opts.forEach(o=>{ if(Math.abs(o-n)<Math.abs(best-n) || (Math.abs(o-n)===Math.abs(best-n) && o>best)) best=o; });
+  return String(best);
+}
+
+/* ================= Natural-language search ================= */
+function bagText(b){
+  return [b.bag_id, b.bag_id.replace('BAG-',''), b.status, b.notes, b.voice_note, b.location_or_holder, b.holder && b.holder.name, b.holder && b.holder.relation,
+    ...(b.tags.sizes||[]), ...(b.tags.seasons||[]), ...(b.tags.categories||[]), ...(b.tags.items||[]), ...(b.contents||[]).map(c=>c.name),
+    ...(b.communities||[]).map(id=>comm(id)?.name)].filter(Boolean).join(' ').toLowerCase();
+}
+function searchMatch(b, q){
+  q = q.trim().toLowerCase(); if(!q) return true;
+  const p = extractTags(q);
+  if(p.sizes.length && !p.sizes.some(s=>b.tags.sizes.includes(s))) return false;
+  if(p.seasons.length && !p.seasons.some(s=>b.tags.seasons.includes(s) || b.tags.seasons.includes('רב-עונתי')) && !p.seasons.some(s=>bagText(b).includes(s))) return false;
+  if(p.categories.length && !p.categories.some(c=>b.tags.categories.includes(c) || (c!=='מצעים ומגבות' && b.tags.categories.includes('יוניסקס')))) return false;
+  const stop = /^(אצל|מושאל|מושאלת|מידה|מידות|גיל|גילאי|בן|בת|לגיל|של|עם|ל|ה|את|איפה|יש|שקית|שקיות|ב|לילד|לילדה|הקטן|הקטנה|הגדול|הגדולה|\d+|חורף|קיץ|מעבר|בנים|בנות|יוניסקס)$/;
+  const words = q.split(/[\s,]+/).filter(w=>w && !stop.test(w));
+  const txt = bagText(b);
+  return words.every(w=>{ if(txt.includes(w)) return true; const st=w.replace(/^(ה|ב|ל|ו|מ)/,'').replace(/(ים|ות|ה)$/,''); return st.length>=2 && txt.includes(st); });
+}
+
+/* ================= Shell: header + tab bar ================= */
+function shell(title, tab){
+  const isHome = tab==='home';
+  document.body.classList.toggle('homepage', isHome);
+  document.body.classList.toggle('inner', !isHome);
+  $('#hdr').innerHTML = isHome
+    ? `<span class="logo">${bagIcon()} Ziply</span><a class="hbtn" href="#/scan">📷 סריקת QR</a><a class="hbtn" href="#/settings" title="הגדרות">⚙️</a>`
+    : `<a class="hbtn home" href="#/">🏠 מסך ראשי</a><span class="ttl">${esc(title)}</span><a class="hbtn" href="#/scan">📷 סריקה</a>`;
+  const tb = $('#tabbar');
+  tb.style.display = isHome ? 'none' : '';
+  const alerts = buildAlerts().filter(a=>a.level!=='info').length;
+  tb.innerHTML = [['home','#/','🏠','ראשי'],['bags','#/bags',bagIcon(),'שקיות'],['summary','#/summary','📊','מלאי'],['community','#/community','🤝','קהילה'],['reminders','#/reminders','🔔','תזכורות'+(alerts?` (${alerts})`:'')]]
+    .map(([k,h,i,l])=>`<a href="${h}" class="${tab===k?'on':''}"><b>${i}</b>${l}</a>`).join('');
+}
+
+/* ================= Router ================= */
+let F = { size:'הכל', season:null, cat:null, status:null, q:'' };
+function route(){
+  stopScan(); closeModal();
+  const h = location.hash || '#/'; let m;
+  if((m = h.match(/^#\/bag\/(BAG-\d+)/i))) return renderBag(m[1].toUpperCase());
+  if((m = h.match(/^#\/bag\/(\d+)/))) return renderBag('BAG-'+pad(+m[1]));
+  if((m = h.match(/^#\/share\/(.+)$/))) return renderShareView(m[1]);
+  if((m = h.match(/^#\/community(?:\/(.+))?$/))) return renderCommunity(m[1]);
+  if(h.startsWith('#/bags')) return renderBags();
+  if(h.startsWith('#/summary')) return renderSummary();
+  if(h.startsWith('#/reminders')) return renderReminders();
+  if(h.startsWith('#/scan')) return renderScan();
+  if(h.startsWith('#/qr')) return renderQR();
+  if(h.startsWith('#/settings')) return renderSettings();
+  renderHome();
+}
+window.addEventListener('hashchange', ()=>{ stopRec(); route(); window.scrollTo(0,0); });
+
+/* ================= Home: 2x2 tiles ================= */
+function renderHome(){
+  shell('', 'home');
+  const alerts = buildAlerts().filter(a=>a.level!=='info').length;
+  $('#app').innerHTML = `<div class="tiles">
+    <button class="tile t1" onclick="go('#/bags')"><span class="ic">${bagIcon("icsvg")}</span><span class="tt">שקיות הבית</span></button>
+    <button class="tile t2" onclick="go('#/summary')"><span class="ic">📊</span><span class="tt">סיכום מלאי והשלמות</span></button>
+    <button class="tile t3" onclick="go('#/community')"><span class="ic">🤝</span><span class="tt">קהילה</span></button>
+    <button class="tile t4" onclick="go('#/reminders')">${alerts?`<span class="bdg" title="${alerts} התראות">${alerts}</span>`:''}<span class="ic">🔔</span><span class="tt">תזכורות והתראות</span></button>
+  </div>`;
+}
+
+/* ================= Bags list ================= */
+function renderBags(){
+  shell('שקיות הבית', 'bags');
+  const all = bagIds().map(getBag);
+  const c = { home:all.filter(b=>b.status===STATUS.HOME).length, lent:all.filter(b=>b.status===STATUS.LENT).length, empty:all.filter(b=>b.status===STATUS.EMPTY).length };
+  const hhSizes = S.household.map(k=>k.size).filter(Boolean);
+  const pills = (key, opts, labelOf=o=>o) => opts.map(o=>{
+    const on = key==='size' ? F.size===o : F[key]===o; const kid = key==='size' && hhSizes.includes(o);
+    return `<button class="pill ${on?'on':''} ${kid?'kid':''}" onclick="setF('${key}','${o}')">${kid?'⭐ ':''}${esc(labelOf(o))}</button>`;
+  }).join('');
+  const stats = `<div class="stats">
+      <div class="stat"><b>${S.bagCount}</b><span>סה״כ</span></div>
+      <div class="stat"><b style="color:var(--home)">${c.home}</b><span>בבית</span></div>
+      <div class="stat"><b style="color:var(--lent)">${c.lent}</b><span>מושאלות</span></div>
+      <div class="stat"><b style="color:var(--empty)">${c.empty}</b><span>ריקות</span></div>
+    </div>`;
+  const search = `<div class="search"><input type="search" id="q" placeholder='חיפוש חופשי: "מעיל מידה 4", "חורף", "מחסן", "אצל אחותי"…' value="${esc(F.q)}"></div>`;
+
+  $('#app').innerHTML = `${stats}${search}
+    <div class="filters">
+      <div class="ftabs">${FILTERS.map(f=>{ const v=F[f.key]; const set = f.key==='size' ? v!=='הכל' : !!v;
+        return `<button class="ftab ${set?'set':''} ${F.open===f.key?'open':''}" onclick="toggleFilter('${f.key}')">${f.label} ${F.open===f.key?'▴':'▾'}<small>${set?esc(f.show(v)):'הכל'}</small></button>`; }).join('')}</div>
+      ${F.open ? `<div class="fopts">${(()=>{ const f=FILTERS.find(x=>x.key===F.open); return pills(f.key, f.opts, f.show); })()}</div>` : ''}
+    </div>
+    <div class="resline"><span id="rescount"></span><span class="row"><a class="btn soft sm" href="#/qr">🏷 מדבקות QR</a><button class="btn soft sm" onclick="clearF()">נקה סינון</button></span></div>
+    <div class="grid" id="grid"></div>`;
+  $('#q').addEventListener('input', e=>{ F.q=e.target.value; drawGrid(); });
+  drawGrid();
+}
+const FILTERS = [
+  {key:'size',   label:'מידה / גיל', opts:['הכל',...SIZES], show:v=>v},
+  {key:'season', label:'עונה',       opts:SEASONS,          show:v=>v},
+  {key:'cat',    label:'קטגוריה',    opts:CATS,             show:v=>v},
+  {key:'status', label:'סטטוס',      opts:[STATUS.HOME,STATUS.LENT,STATUS.EMPTY], show:v=>STATUS_SHORT[v]}
+];
+function toggleFilter(k){ F.open = F.open===k ? null : k; renderBags(); }
+function setF(k,v){ if(k==='size') F.size=(F.size===v?'הכל':v); else F[k]=(F[k]===v?null:v); F.open=null; renderBags(); }
+function clearF(){ F = {size:'הכל', season:null, cat:null, status:null, q:'', open:null}; renderBags(); }
+function drawGrid(){
+  const hh = S.household.map(k=>k.size).filter(Boolean);
+  const list = bagIds().map(getBag).filter(b=>{
+    if(F.size!=='הכל' && !b.tags.sizes.includes(F.size)) return false;
+    if(F.season && !b.tags.seasons.includes(F.season)) return false;
+    if(F.cat && !b.tags.categories.includes(F.cat)) return false;
+    if(F.status && b.status!==F.status) return false;
+    return searchMatch(b, F.q);
+  });
+  $('#rescount').textContent = `${list.length} שקיות מוצגות`;
+  $('#grid').innerHTML = list.length ? list.map(b=>cardHtml(b, hh)).join('') : `<div class="panel muted" style="grid-column:1/-1;text-align:center">לא נמצאו שקיות תואמות 🤷</div>`;
+}
+function cardHtml(b, hh){
+  const match = b.status!==STATUS.EMPTY && hh.length && b.tags.sizes.some(s=>hh.includes(s));
+  const where = b.status===STATUS.LENT ? `🤝 אצל ${esc(b.holder?.name||b.location_or_holder||'—')}` : b.status===STATUS.HOME ? `📍 ${esc(b.location_or_holder||'מיקום לא צוין')}` : 'מוכנה לאריזה';
+  const tags = [...b.tags.sizes.map(s=>`<span class="tag size">${esc(s)}</span>`), ...b.tags.seasons.map(s=>`<span class="tag season">${esc(s)}</span>`), ...b.tags.categories.map(s=>`<span class="tag cat">${esc(s)}</span>`)].join('');
+  const shared = (b.communities||[]).length ? `<span class="tag com" title="משותפת בקהילות">🤝 ${b.communities.length}</span>` : '';
+  return `<div class="card ${match?'match':''}" onclick="go('#/bag/${b.bag_id}')">
+    <div class="thumb ${b.image_url?'':'none'}" style="${b.image_url?`background-image:url('${b.image_url}')`:''}">${b.image_url?'':'📦'}<span class="id">${b.bag_id}</span></div>
+    <div class="cbody">
+      <div><span class="badge ${STATUS_CLASS[b.status]}">${esc(b.status)}</span>${match?' <span title="מתאים לבני הבית">⭐</span>':''}</div>
+      ${tags||shared?`<div class="tags">${tags}${shared}</div>`:''}
+      <div class="loc">${where}</div>
+    </div></div>`;
+}
+
+/* ================= Bag card ================= */
+let draft = null, rec = null, recTimer = null, startedAt = null;
+function renderBag(id){
+  shell(id, 'bags');
+  if(!bagIds().includes(id)){ $('#app').innerHTML = `<div class="panel">השקית ${esc(id)} לא קיימת. <a href="#/bags">לרשימת השקיות</a></div>`; return; }
+  const b = getBag(id);
+  if(b.status===STATUS.EMPTY && !b.image_url) return renderIntake(b);
+  renderDocumented(b);
+}
+function bagHead(b){ return `<div class="bagHead"><a class="btn ghost sm noprint" href="#/bags">→ לרשימה</a><span class="bid">${b.bag_id}</span><span class="badge ${STATUS_CLASS[b.status]}">${esc(b.status)}</span></div>`; }
+
+function renderIntake(b, editing){
+  draft = JSON.parse(JSON.stringify(b));
+  if(!editing) startedAt = Date.now();
+  $('#app').innerHTML = `${bagHead(b)}
+    <div class="panel stack">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">${editing?'עדכון תכולה':'קליטה מהירה'}</h2>${editing?'':'<span class="muted">⏱ <span class="timer" id="clock">0:00</span> / יעד 60 שנ׳</span>'}</div>
+      <div class="step"><span class="n" id="s1">1</span><div class="stack" style="flex:1">
+        <div class="stepHead"><b>צלם ערימה</b><label class="sideBtn" id="phBtn">📷 ${draft.image_url?'צלם מחדש':'צלם'}<input type="file" accept="image/*" capture="environment" hidden onchange="onPhoto(this)"></label></div>
+        <img id="ph" class="photo" style="${draft.image_url?'':'display:none'}" src="${draft.image_url||''}" alt=""></div></div>
+      <div class="step"><span class="n" id="s2">2</span><div class="stack" style="flex:1">
+        <div class="stepHead"><b>הקלט תיאור קולי</b><button type="button" class="sideBtn" id="recBtn" onclick="toggleRec()">🎙 הקלט</button></div>
+        <span class="muted">5–10 שניות: מידה, עונה, למי, ומה בפנים כולל כמויות. למשל: "3 מעילים וחמישה סוודרים לבנים מידה 4, חורף"</span>
+        <textarea id="voice" placeholder="התמלול יופיע כאן – אפשר גם להקליד">${esc(draft.voice_note)}</textarea>
+        <div id="tagEdit"></div>
+        <div id="contEdit"></div></div></div>
+      <div class="step"><span class="n" id="s3">3</span><div class="stack" style="flex:1"><b>מיקום בבית</b><div class="locs" id="locs"></div></div></div>
+      <label class="f">הערות (לא חובה)<input type="text" id="notes" value="${esc(draft.notes)}" placeholder="למשל: חסר כפתור במעיל הכחול"></label>
+      <button class="btn big" onclick="saveIntake(${editing?'true':'false'})">✅ שמור שקית</button>
+      ${editing?`<button class="btn ghost" onclick="renderDocumented(getBag('${b.bag_id}'))">ביטול</button>`:''}
+    </div>`;
+  $('#voice').addEventListener('input', e=>{ draft.voice_note=e.target.value; autoTags(); });
+  drawTagEdit(); drawContEdit(); drawLocs(); markSteps();
+  clearInterval(recTimer);
+  if(!editing) recTimer=setInterval(()=>{ const c=$('#clock'); if(!c){clearInterval(recTimer);return;} const s=Math.floor((Date.now()-startedAt)/1000); c.textContent=Math.floor(s/60)+':'+pad(s%60); c.style.color=s>60?'var(--bad)':''; },500);
+}
+function markSteps(){ const set=(id,ok)=>{ const e=$(id); if(e){ e.classList.toggle('done',ok); e.textContent=ok?'✓':id.slice(2);} };
+  set('#s1', !!draft.image_url); set('#s2', !!(draft.voice_note||'').trim()); set('#s3', !!draft.location_or_holder); }
+function autoTags(){
+  const t=extractTags(draft.voice_note);
+  ['sizes','seasons','categories'].forEach(k=>t[k].forEach(v=>{ if(!draft.tags[k].includes(v)) draft.tags[k].push(v); }));
+  // contents: auto-found items; a spoken quantity updates the row, manual rows stay
+  extractContents(draft.voice_note).forEach(f=>{
+    const base=f.name.replace(/(ים|ות|יים)$/,'').slice(0,3);
+    const ex=draft.contents.find(c=>c.name.startsWith(base) || c.name===f.name);
+    if(ex){ if(f.qty && !ex.manual) ex.qty=f.qty; } else draft.contents.push(f);
+  });
+  drawTagEdit(); drawContEdit(); markSteps();
+}
+function drawTagEdit(){
+  const g=(k,opts,label)=>`<div class="fgroup"><span class="lbl">${label}</span>${opts.map(o=>`<button type="button" class="pill ${draft.tags[k].includes(o)?'on':''}" onclick="togTag('${k}','${o}')">${esc(o)}</button>`).join('')}</div>`;
+  $('#tagEdit').innerHTML = `<div class="tagEdit panel" style="padding:10px"><div class="secTitle">🏷 תיאור לפי קטגוריות (זוהה אוטומטית – לחץ לתיקון)</div>
+    ${g('sizes',SIZES,'מידה')}${g('seasons',SEASONS,'עונה')}${g('categories',CATS,'קטגוריה')}</div>`;
+}
+function drawContEdit(){
+  const rows = draft.contents.map((c,i)=>`<div class="crow"><span class="nm">${esc(c.name)}</span>
+      <span class="qty"><button type="button" onclick="qtyStep(${i},-1)">−</button><span>${c.qty??'–'}</span><button type="button" onclick="qtyStep(${i},1)">+</button></span>
+      <button type="button" class="btn ghost sm" onclick="draft.contents.splice(${i},1);drawContEdit()">✕</button></div>`).join('');
+  $('#contEdit').innerHTML = `<div class="panel" style="padding:10px"><div class="secTitle">📦 תכולה – סוג וכמות פריטים</div>
+    <div class="contents">${rows || '<span class="muted">עוד לא זוהו פריטים – אפשר להוסיף ידנית</span>'}</div>
+    <div class="row" style="margin-top:8px"><input type="text" id="newItem" placeholder='פריט, לדוגמה: "פיג׳מות"' style="flex:1" list="itemList"><button type="button" class="btn soft sm" onclick="addItem()">+ הוסף</button></div>
+    <datalist id="itemList">${ITEM_WORDS.map(w=>`<option value="${esc(w)}">`).join('')}</datalist>
+    ${draft.contents.some(c=>c.qty)?`<div class="muted" style="margin-top:6px">סה״כ ${draft.contents.reduce((s,c)=>s+(c.qty||0),0)} פריטים</div>`:''}</div>`;
+  $('#newItem').addEventListener('keydown', e=>{ if(e.key==='Enter') addItem(); });
+}
+function qtyStep(i,d){ const c=draft.contents[i]; c.qty=Math.max(0,(c.qty||0)+d) || null; c.manual=true; drawContEdit(); }
+function addItem(){
+  const v=$('#newItem').value.trim(); if(!v) return;
+  const m=v.match(/^(\d+)\s+(.+)$/);
+  draft.contents.push(m ? {name:m[2], qty:+m[1], manual:true} : {name:v, qty:1, manual:true});
+  drawContEdit(); markSteps(); $('#newItem').focus();
+}
+function togTag(k,v){ const a=draft.tags[k]; const i=a.indexOf(v); i>=0?a.splice(i,1):a.push(v); drawTagEdit(); }
+function drawLocs(){
+  $('#locs').innerHTML = S.locations.map((l,i)=>`<button type="button" class="pill ${draft.location_or_holder===l?'on':''}" onclick="pickLoc(${i})">${esc(l)}</button>`).join('') + `<button type="button" class="pill" onclick="pickLoc(-1)">+ אחר</button>`;
+}
+function pickLoc(i){
+  let l = S.locations[i];
+  if(i<0){ l=prompt('איפה השקית?'); if(!l) return; l=l.trim(); if(!S.locations.includes(l)){ S.locations.push(l); save(); } }
+  draft.location_or_holder=l; drawLocs(); markSteps();
+}
+function onPhoto(input){ const f=input.files[0]; if(!f) return; compressImage(f,900,.72).then(url=>{ draft.image_url=url; const p=$('#ph'); p.src=url; p.style.display=''; markSteps(); }); }
+function compressImage(file,max,q){ return new Promise((res,rej)=>{ const img=new Image(), r=new FileReader();
+  r.onload=()=>{ img.onload=()=>{ const sc=Math.min(1,max/Math.max(img.width,img.height)), c=document.createElement('canvas'); c.width=Math.round(img.width*sc); c.height=Math.round(img.height*sc); c.getContext('2d').drawImage(img,0,0,c.width,c.height); res(c.toDataURL('image/jpeg',q)); }; img.onerror=rej; img.src=r.result; };
+  r.onerror=rej; r.readAsDataURL(file); }); }
+function saveIntake(editing){
+  stopRec();
+  draft.notes=$('#notes').value.trim();
+  draft.contents = draft.contents.filter(c=>c.name).map(({name,qty})=>({name,qty:qty||null}));
+  draft.tags.items = draft.contents.map(c=>c.name);
+  if(!(draft.image_url || (draft.voice_note||'').trim() || draft.tags.sizes.length || draft.contents.length)){ toast('צלם או תאר את התכולה לפני שמירה'); return; }
+  if(draft.status!==STATUS.LENT){ draft.status=STATUS.HOME; draft.holder=null; }
+  delete draft.sample;
+  const secs = editing ? null : Math.round((Date.now()-startedAt)/1000);
+  putBag(draft, editing ? 'תכולה עודכנה' : `נארזה ותועדה (${secs} שנ׳)`);
+  clearInterval(recTimer);
+  toast(editing ? 'נשמר ✓' : `נשמר ✓ תיעוד ב-${secs} שניות ${secs<=60?'🎯':''}`);
+  renderDocumented(getBag(draft.bag_id));
+}
+function toggleRec(){ rec ? stopRec() : startRec(); }
+function startRec(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ toast('הדפדפן לא תומך בהקלטה – אפשר להקליד (או במיקרופון של המקלדת)'); $('#voice').focus(); return; }
+  rec=new SR(); rec.lang='he-IL'; rec.interimResults=true; rec.continuous=true;
+  const base=draft.voice_note? draft.voice_note+' ' : '';
+  rec.onresult=e=>{ let txt=''; for(let i=0;i<e.results.length;i++) txt+=e.results[i][0].transcript; draft.voice_note=base+txt; $('#voice').value=draft.voice_note; autoTags(); };
+  rec.onerror=e=>{ toast('שגיאת הקלטה: '+e.error); stopRec(); };
+  rec.onend=()=>{ if(rec) stopRec(); };
+  rec.start(); const btn=$('#recBtn'); btn.classList.add('rec'); btn.textContent=' עצור';
+  setTimeout(()=>{ if(rec) stopRec(); },15000);
+}
+function stopRec(){ if(!rec) return; const r=rec; rec=null; try{ r.stop(); }catch(e){} const btn=$('#recBtn'); if(btn){ btn.classList.remove('rec'); btn.textContent='🎙 הקלט שוב'; } }
+
+function renderDocumented(b){
+  const tags = [...b.tags.sizes.map(s=>`<span class="tag size">${esc(s)}</span>`), ...b.tags.seasons.map(s=>`<span class="tag season">${esc(s)}</span>`), ...b.tags.categories.map(s=>`<span class="tag cat">${esc(s)}</span>`)].join('') || '<span class="muted">אין תגיות</span>';
+  const tot = totalQty(b);
+  const lent = b.status===STATUS.LENT, h=b.holder||{};
+  const coms = (b.communities||[]).map(id=>comm(id)).filter(Boolean);
+  const due = lent && h.due ? daysUntil(h.due) : null;
+  $('#app').innerHTML = `${bagHead(b)}
+    <div class="stack">
+      ${b.image_url?`<img class="photo" src="${b.image_url}" alt="תכולת ${b.bag_id}">`:'<div class="panel muted" style="text-align:center">📦 אין תמונה</div>'}
+      <div class="panel stack">
+        <div class="secTitle">🏷 תיאור</div>
+        <div class="tags">${tags}</div>
+        ${b.voice_note?`<div class="muted">"${esc(b.voice_note)}"</div>`:''}
+      </div>
+      <div class="panel">
+        <div class="row" style="justify-content:space-between"><div class="secTitle">📦 תכולה</div>${tot?`<span class="muted">סה״כ ${tot} פריטים</span>`:''}</div>
+        ${b.contents.length ? `<div class="contents">${b.contents.map(c=>`<div class="crow"><span class="nm">${esc(c.name)}</span><span class="q">${c.qty??'–'}</span></div>`).join('')}</div>`
+                            : '<span class="muted">לא פורטו פריטים – "עדכן תכולה" כדי להוסיף</span>'}
+      </div>
+      <div class="panel stack">
+        <dl class="kv">
+          <dt>${lent?'אצל':'מיקום'}</dt><dd><b>${esc(lent ? (h.name||b.location_or_holder)+(h.relation?` (${h.relation})`:'') : (b.location_or_holder||'—'))}</b></dd>
+          ${lent && h.communityId && comm(h.communityId)?`<dt>דרך</dt><dd>${esc(comm(h.communityId).name)}</dd>`:''}
+          ${lent && h.date?`<dt>מאז</dt><dd>${fmtDate(h.date)}</dd>`:''}
+          ${lent && h.due?`<dt>להחזרה</dt><dd>${fmtDate(h.due)} ${due<0?`<span class="badge bad">באיחור ${-due} ימים</span>`:due<=7?`<span class="badge lent">בעוד ${due} ימים</span>`:''}</dd>`:''}
+          <dt>משותפת ב</dt><dd>${coms.length?coms.map(c=>`<span class="tag com">🤝 ${esc(c.name)}</span>`).join(' '):'<span class="muted">לא משותפת (פרטית)</span>'}</dd>
+          ${b.notes?`<dt>הערות</dt><dd>${esc(b.notes)}</dd>`:''}
+          <dt>עודכן</dt><dd>${fmtDate(b.updated_at)}</dd>
+        </dl>
+      </div>
+      <button class="btn big" onclick="renderIntake(getBag('${b.bag_id}'),true)">✏️ עדכן תכולה</button>
+      ${lent ? `<button class="btn big warn" onclick="openReturn('${b.bag_id}')">↩️ סמן כהוחזרה / הועברה</button>`
+             : `<button class="btn big soft" onclick="openPass('${b.bag_id}')">🤝 שתף / השאל בקהילה</button>
+                <button class="btn ghost" onclick="openMove('${b.bag_id}')">📍 העבר מיקום בבית</button>`}
+      <button class="btn wa" onclick="openShare('${b.bag_id}')">💬 שתף שקית בוואטסאפ</button>
+      <button class="btn ghost" onclick="emptyBag('${b.bag_id}')">🗑 רוקן שקית (הבגדים הוצאו)</button>
+      ${b.history?.length?`<details class="panel"><summary>היסטוריה</summary><ul class="hist">${b.history.map(x=>`<li>${fmtDate(x.at)} – ${esc(x.action)}</li>`).join('')}</ul></details>`:''}
+    </div>`;
+}
+function emptyBag(id){
+  if(!confirm('לסמן את השקית כריקה? התמונה והתגיות יימחקו (ההיסטוריה נשמרת).')) return;
+  const n=blankBag(id); n.history=getBag(id).history; putBag(n,'השקית רוקנה'); toast('השקית סומנה כריקה'); renderBag(id);
+}
+
+/* ================= Modals ================= */
+function modal(html){ closeModal(); const m=document.createElement('div'); m.className='modal'; m.id='modal'; m.innerHTML=`<div class="sheet stack">${html}</div>`; m.addEventListener('click',e=>{ if(e.target===m) closeModal(); }); document.body.appendChild(m); }
+function closeModal(){ const m=$('#modal'); if(m) m.remove(); }
+
+/* Share / lend inside communities */
+function openPass(id){
+  const b=getBag(id), cs=activeComms();
+  modal(`<h2>🤝 שיתוף והשאלה – ${id}</h2>
+    <h3>1. באילו קהילות לשתף?</h3>
+    <span class="muted">רק חברי הקהילות שתבחר יראו את השקית. 🔒</span>
+    ${cs.length ? cs.map(c=>`<label class="chk"><input type="checkbox" class="pc" value="${c.id}" ${b.communities.includes(c.id)?'checked':''} onchange="drawLendTargets()"> <span style="flex:1">${esc(c.name)}</span><span class="badge ${c.myRole}">${ROLE_LABEL[c.myRole]}</span></label>`).join('')
+               : '<div class="muted">אין לך עדיין קהילות – <a href="#/community">צור קהילה</a></div>'}
+    <button class="btn soft" onclick="saveShareComms('${id}')">💾 שמור שיתוף בלבד</button>
+    <hr style="border:0;border-top:1px solid var(--line);width:100%">
+    <h3>2. השאלה (לא חובה)</h3>
+    <label class="f">דרך איזו קהילה?<select id="lc" onchange="drawLendMembers()"></select></label>
+    <label class="f">למי?<select id="lm" onchange="$('#lmFree').style.display=this.value==='__other'?'':'none'"></select></label>
+    <input type="text" id="lmFree" placeholder='שם או קרבה, לדוגמה: "אחותי", "גיסה", "חבר"' style="display:none">
+    <div class="row"><label class="f" style="flex:1">תאריך מסירה<input type="date" id="ld" value="${today()}"></label><label class="f" style="flex:1">להחזיר עד<input type="date" id="ldue" value="${addDays(today(),30)}"></label></div>
+    <div class="row"><button class="btn" style="flex:1" onclick="doLend('${id}')">✅ אשר השאלה</button><button class="btn ghost" onclick="closeModal()">ביטול</button></div>`);
+  drawLendTargets();
+}
+function checkedComms(){ return [...document.querySelectorAll('.pc:checked')].map(x=>x.value); }
+function drawLendTargets(){
+  const sel=$('#lc'); if(!sel) return; const ids=checkedComms();
+  sel.innerHTML = ids.map(i=>`<option value="${i}">${esc(comm(i).name)}</option>`).join('') + `<option value="">מחוץ לקהילה</option>`;
+  drawLendMembers();
+}
+function drawLendMembers(){
+  const c=comm($('#lc').value);
+  const ms = c ? c.members.filter(m=>m.id!==ME) : [];
+  $('#lm').innerHTML = ms.map(m=>`<option value="${m.id}">${esc(m.name)}${m.relation?' · '+esc(m.relation):''}${m.canBorrow===false?' (ללא הרשאת השאלה)':''}</option>`).join('') + `<option value="__other">מישהו אחר…</option>`;
+  $('#lmFree').style.display = ms.length ? 'none' : '';
+}
+function saveShareComms(id){ const b=getBag(id); b.communities=checkedComms(); putBag(b, b.communities.length?'שותפה ב: '+b.communities.map(i=>comm(i).name).join(', '):'השיתוף בוטל'); closeModal(); toast('השיתוף נשמר ✓'); renderDocumented(b); }
+function doLend(id){
+  const b=getBag(id); const cid=$('#lc').value; const c=comm(cid); const mid=$('#lm').value;
+  let name, relation='';
+  if(mid==='__other' || !c){ name=$('#lmFree').value.trim(); }
+  else { const m=c.members.find(x=>x.id===mid); name=m.name; relation=m.relation||''; if(m.canBorrow===false && !confirm(`ל${m.name} אין הרשאת השאלה בקהילה הזו. להשאיל בכל זאת?`)) return; }
+  if(!name){ toast('צריך לבחור או לכתוב למי'); return; }
+  b.communities = checkedComms(); if(cid && !b.communities.includes(cid)) b.communities.push(cid);
+  b.holder={ name, relation, communityId:cid||null, date:$('#ld').value, due:$('#ldue').value||null, from:b.location_or_holder };
+  b.status=STATUS.LENT; b.location_or_holder=name;
+  putBag(b, `הושאלה ל${name}${c?' ('+c.name+')':''}`); closeModal(); toast('השקית סומנה כמושאלת'); renderDocumented(b);
+}
+function openReturn(id){
+  const b=getBag(id);
+  modal(`<h2>↩️ ${id} חזרה הביתה</h2>
+    <span class="muted">היא הייתה אצל ${esc(b.holder?.name||b.location_or_holder)}. לאן היא חוזרת?</span>
+    <div class="locs">${S.locations.map((l,i)=>`<button class="pill ${(b.holder?.from===l)?'on':''}" onclick="doReturn('${id}',${i})">${esc(l)}</button>`).join('')}</div>
+    <hr style="border:0;border-top:1px solid var(--line);width:100%">
+    <b>או – עברה למישהו אחר</b>
+    <button class="btn soft" onclick="openPass('${id}')">🤝 השאל לאדם אחר</button>
+    <button class="btn ghost" onclick="closeModal()">ביטול</button>`);
+}
+function doReturn(id,i){ const b=getBag(id), loc=S.locations[i], who=b.holder?.name||''; b.status=STATUS.HOME; b.location_or_holder=loc; b.holder=null; putBag(b,`הוחזרה מ${who} → ${loc}`); closeModal(); toast('הוחזרה ✓'); renderDocumented(b); }
+function openMove(id){
+  const b=getBag(id);
+  modal(`<h2>📍 העבר מיקום – ${id}</h2>
+    <div class="locs">${S.locations.map((l,i)=>`<button class="pill ${b.location_or_holder===l?'on':''}" onclick="doMove('${id}',${i})">${esc(l)}</button>`).join('')}<button class="pill" onclick="doMove('${id}',-1)">+ אחר</button></div>
+    <button class="btn ghost" onclick="closeModal()">ביטול</button>`);
+}
+function doMove(id,i){ let loc=S.locations[i]; if(i<0){ loc=(prompt('מיקום חדש:')||'').trim(); if(!loc) return; if(!S.locations.includes(loc)){ S.locations.push(loc); save(); } }
+  const b=getBag(id); b.location_or_holder=loc; putBag(b,`הועברה ל${loc}`); closeModal(); toast('עודכן ✓'); renderDocumented(b); }
+
+/* WhatsApp share */
+function encodeShare(o){ return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+function decodeShare(s){ s=s.replace(/-/g,'+').replace(/_/g,'/'); while(s.length%4) s+='='; return JSON.parse(decodeURIComponent(escape(atob(s)))); }
+function openShare(id){
+  const b=getBag(id);
+  const o={ id:b.bag_id, s:b.tags.sizes, se:b.tags.seasons, c:b.tags.categories, i:b.contents.map(contentsLabel), d:(b.voice_note||'').slice(0,200), h:b.holder?.name||'', t:(b.updated_at||'').slice(0,10) };
+  const lines=[]; if(o.s.length) lines.push('מידה: '+o.s.join(', ')); if(o.se.length) lines.push('עונה: '+o.se.join(', ')); if(o.c.length) lines.push('ל: '+o.c.join(', '));
+  const link = baseUrl()+'#/share/'+encodeShare(o);
+  const text = `Ziply · שקית ${b.bag_id}\n${lines.join('\n')}${o.i.length?'\nבפנים: '+o.i.join(', '):''}${b.voice_note?'\n"'+b.voice_note.slice(0,140)+'"':''}\n\nלצפייה: ${link}`;
+  window._shareText = text;
+  modal(`<h2>💬 שיתוף ${id}</h2>
+    ${b.image_url?`<img class="photo" style="max-height:200px" src="${b.image_url}" alt=""><span class="muted">התמונה לא נכנסת לקישור – אפשר לשלוח אותה בנפרד:</span><button class="btn soft" onclick="sharePhoto('${id}')">🖼 שתף/שמור את התמונה</button>`:''}
+    <div class="sharebox">${esc(text)}</div>
+    <a class="btn wa big" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text)}">פתח בוואטסאפ</a>
+    <button class="btn ghost" onclick="copyText(window._shareText)">📋 העתק טקסט</button>
+    <button class="btn ghost" onclick="closeModal()">סגור</button>`);
+}
+async function sharePhoto(id){
+  const b=getBag(id); const blob=await (await fetch(b.image_url)).blob(); const file=new File([blob], b.bag_id+'.jpg', {type:'image/jpeg'});
+  if(navigator.canShare && navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file], title:b.bag_id}); }catch(e){} }
+  else { const a=document.createElement('a'); a.href=b.image_url; a.download=b.bag_id+'.jpg'; a.click(); }
+}
+function renderShareView(code){
+  let o; try{ o=decodeShare(code); }catch(e){ $('#app').innerHTML='<div class="panel">הקישור פגום</div>'; return; }
+  document.body.classList.remove('inner'); $('#hdr').innerHTML=`<span class="logo">${bagIcon()} Ziply</span>`; $('#tabbar').style.display='none';
+  $('#app').innerHTML = `<div class="shareview stack"><div class="panel stack">
+      <h2>${bagIcon()} שקית ${esc(o.id)}</h2>
+      <div class="tags">${(o.s||[]).map(s=>`<span class="tag size">מידה ${esc(s)}</span>`).join('')}${(o.se||[]).map(s=>`<span class="tag season">${esc(s)}</span>`).join('')}${(o.c||[]).map(s=>`<span class="tag cat">${esc(s)}</span>`).join('')}</div>
+      ${o.i?.length?`<div><b>מה בפנים:</b> ${esc(o.i.join(', '))}</div>`:''}
+      ${o.d?`<div class="muted">"${esc(o.d)}"</div>`:''}
+      ${o.h?`<div>📍 כרגע אצל: <b>${esc(o.h)}</b></div>`:''}
+      <div class="muted">עודכן: ${esc(o.t||'—')}</div></div>
+    <p class="muted" style="text-align:center">נשלח מ-Ziply ${bagIcon()}</p></div>`;
+}
+
+/* ================= Summary & gaps ================= */
+function seasonInfo(){
+  const t=new Date(), y=t.getFullYear(), m=t.getMonth()+1;
+  const now = [11,12,1,2,3].includes(m) ? 'חורף' : [6,7,8,9].includes(m) ? 'קיץ' : 'מעבר';
+  // prep dates: summer prep Apr 1, winter prep Oct 1
+  let cands=[{season:'קיץ',date:`${y}-04-01`},{season:'חורף',date:`${y}-10-01`},{season:'קיץ',date:`${y+1}-04-01`}];
+  const next = cands.find(c=>daysUntil(c.date)>=0);
+  return { now, next };
+}
+function bagFits(b, size, season, cat){
+  if(b.status===STATUS.EMPTY || !b.tags.sizes.includes(size)) return false;
+  if(season && !(b.tags.seasons.includes(season) || b.tags.seasons.includes('רב-עונתי'))) return false;
+  if(cat && b.tags.categories.length && !(b.tags.categories.includes(cat) || b.tags.categories.includes('יוניסקס'))) return false;
+  return true;
+}
+function computeGaps(){
+  const {now,next} = seasonInfo(); const all=bagIds().map(getBag); const out=[];
+  const seasonsToCheck = [...new Set([now==='מעבר'?null:now, next.season].filter(Boolean))];
+  S.household.filter(h=>h.size).forEach(h=>{
+    seasonsToCheck.forEach(se=>{
+      const cur = all.filter(b=>bagFits(b,h.size,se,h.cat));
+      out.push({ person:h.name, size:h.size, season:se, kind: cur.length?'ok':'miss', bags:cur.map(b=>b.bag_id) });
+      const ns = nextSize(h.size);
+      if(ns && se===next.season){ const nb=all.filter(b=>bagFits(b,ns,se,h.cat)); out.push({ person:h.name, size:ns, season:se, kind: nb.length?'ok':'plan', bags:nb.map(b=>b.bag_id), isNext:true }); }
+    });
+  });
+  return out;
+}
+function renderSummary(){
+  shell('סיכום מלאי', 'summary');
+  const all=bagIds().map(getBag), full=all.filter(b=>b.status!==STATUS.EMPTY);
+  const {now,next}=seasonInfo(); const gaps=computeGaps();
+  const bars=(labels, fn)=>{ const vals=labels.map(l=>[l, full.filter(b=>fn(b,l)).length]); const mx=Math.max(1,...vals.map(v=>v[1]));
+    return `<div class="bars">${vals.map(([l,v])=>`<div class="bar"><span>${esc(l)}</span><span class="tr"><span class="fl" style="width:${v/mx*100}%"></span></span><span class="v">${v}</span></div>`).join('')}</div>`; };
+  const chips = ids => ids.map(id=>`<span class="chip" onclick="go('#/bag/${id}')">${id}</span>`).join('');
+  $('#app').innerHTML = `<div class="stack">
+    <div class="stats">
+      <div class="stat"><b>${full.length}</b><span>שקיות מלאות</span></div>
+      <div class="stat"><b style="color:var(--home)">${full.filter(b=>b.status===STATUS.HOME).length}</b><span>בבית</span></div>
+      <div class="stat"><b style="color:var(--lent)">${full.filter(b=>b.status===STATUS.LENT).length}</b><span>מושאלות</span></div>
+      <div class="stat"><b style="color:var(--bad)">${gaps.filter(g=>g.kind==='miss').length}</b><span>חוסרים</span></div>
+    </div>
+    <div class="panel stack">
+      <div class="row" style="justify-content:space-between"><h3 style="margin:0">👨‍👩‍👧 לפי בני הבית</h3><a class="btn soft sm" href="#/settings">עריכת בני בית</a></div>
+      ${S.household.length ? `<div class="cols">${S.household.map(h=>{
+        const mine=gaps.filter(g=>g.person===h.name);
+        const allFor = full.filter(b=>h.size && b.tags.sizes.includes(h.size));
+        return `<div class="person stack">
+          <div class="row"><span class="li"><span class="av">${esc(initials(h.name))}</span></span><div><b>${esc(h.name)}</b><div class="muted">${esc(h.role||'')} · מידה ${esc(h.size||'—')}${h.cat?' · '+esc(h.cat):''}${nextSize(h.size)?' · הבאה: '+nextSize(h.size):''}</div></div></div>
+          <div class="muted">כל השקיות במידה הנוכחית: ${allFor.length?chips(allFor.map(b=>b.bag_id)):'אין'}</div>
+          ${mine.map(g=>`<div class="gap ${g.kind}"><span>${g.kind==='ok'?'✅':g.kind==='miss'?'❗':'🗓'}</span><span>${g.season} · מידה ${esc(g.size)}${g.isNext?' (המידה הבאה)':''}: ${g.kind==='ok'?'יש '+chips(g.bags):g.kind==='miss'?'אין שקית מתאימה – חסר':'עדיין אין – כדאי לתכנן'}</span></div>`).join('') || '<span class="muted">הגדר מידה כדי לראות חוסרים</span>'}
+        </div>`; }).join('')}</div>` : '<span class="muted">עוד לא הוגדרו בני בית. <a href="#/settings">הוסף בהגדרות</a></span>'}
+    </div>
+    <div class="cols">
+      <div class="panel"><h3>📏 לפי מידה</h3>${bars(SIZES,(b,l)=>b.tags.sizes.includes(l))}</div>
+      <div class="panel"><h3>🌦 לפי עונה</h3>${bars(SEASONS,(b,l)=>b.tags.seasons.includes(l))}</div>
+      <div class="panel"><h3>🏷 לפי קטגוריה</h3>${bars(CATS,(b,l)=>b.tags.categories.includes(l))}</div>
+    </div>
+    <div class="panel stack">
+      <h3>🛒 חוסרים להשלמה</h3>
+      ${gaps.filter(g=>g.kind!=='ok').length ? gaps.filter(g=>g.kind!=='ok').map((g,i)=>`<div class="row" style="justify-content:space-between"><span>${g.kind==='miss'?'❗':'🗓'} ${esc(g.person)}: ${g.season} מידה ${esc(g.size)}</span><button class="btn soft sm" onclick="gapReminder('${esc(g.person)}','${g.season}','${esc(g.size)}')">+ לתזכורת קניות</button></div>`).join('') : '<span class="muted">אין חוסרים – כל בני הבית מכוסים לעונה הקרובה 🎉</span>'}
+      <span class="muted">טיפ: לפני שקונים – חפשו בקהילות שלכם, אולי מישהו משאיל.</span>
+    </div>
+  </div>`;
+}
+function gapReminder(person, season, size){
+  const {next}=seasonInfo();
+  S.reminders.push({id:uid(), title:`להשלים בגדי ${season} מידה ${size} ל${person}`, date:addDays(next.date,-14) < today() ? today() : addDays(next.date,-14), type:'קניות', done:false});
+  save(); toast('נוספה תזכורת קניות 🔔');
+}
+
+/* ================= Community (multi hub & spoke) ================= */
+let curComm = null;
+function renderCommunity(cid){
+  shell('קהילה', 'community');
+  if(cid && comm(cid)) curComm = cid;
+  if(!curComm || !comm(curComm)) curComm = (activeComms()[0]||S.communities[0]||{}).id;
+  const c = comm(curComm);
+  const sw = S.communities.map(x=>`<button class="ctab ${x.id===curComm?'on':''}" onclick="go('#/community/${x.id}')"><b>${esc(x.name)}</b><span class="badge ${x.myRole}">${x.myRole==='admin'?'👑 ':''}${ROLE_LABEL[x.myRole]}</span></button>`).join('');
+  let body = '';
+  if(!c) body = `<div class="panel muted" style="text-align:center">עדיין אין קהילות. צור קהילה סביבך או הצטרף לקהילה של מישהו אחר.</div>`;
+  else if(c.myRole==='pending') body = `<div class="panel stack"><h2>${esc(c.name)}</h2><span class="badge pending" style="align-self:flex-start">ממתין לאישור המנהל/ת</span>
+      <span class="muted">ביקשת להצטרף עם הקוד <b dir="ltr">${esc(c.inviteCode)}</b> בתאריך ${fmtDate(c.requestedAt)}. עד שהמנהל/ת יאשר – לא תראה את מה שמשותף בקהילה.</span>
+      <button class="btn danger" onclick="leaveComm('${c.id}')">בטל בקשה</button></div>`;
+  else body = communityBody(c);
+  $('#app').innerHTML = `
+    <div class="switcher">${sw}</div>
+    <div class="row" style="margin-bottom:12px"><button class="btn" onclick="openCreateComm()">➕ יצירת קהילה חדשה</button><button class="btn soft" onclick="openJoinInvite()">🔗 הצטרפות / הזמנת חברים</button></div>
+    ${body}`;
+}
+function communityBody(c){
+  const isAdmin = c.myRole==='admin';
+  const myBags = bagIds().map(getBag).filter(b=>b.status!==STATUS.EMPTY && (b.communities||[]).includes(c.id));
+  const lentHere = bagIds().map(getBag).filter(b=>b.status===STATUS.LENT && b.holder?.communityId===c.id);
+  const hub = c.members.find(m=>m.role==='admin');
+  const reqd = id => (c.myRequests||[]).some(r=>r.itemId===id);
+  return `<div class="stack">
+    <div class="panel stack">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(c.name)}</h2>${isAdmin?`<button class="btn ghost sm" onclick="openEditComm('${c.id}')">✏️ עריכה</button>`:''}</div>
+      ${c.desc?`<span>${esc(c.desc)}</span>`:''}
+      <span class="muted">👑 מרכז הקהילה: <b>${esc(isAdmin?'אתה':(hub?.name||c.hubName))}</b> · ${c.members.length} חברים · התפקיד שלך: <span class="badge ${c.myRole}">${ROLE_LABEL[c.myRole]}</span></span>
+      <div class="lock">🔒 פרטיות: חברי "${esc(c.name)}" רואים רק את מה ששותף בקהילה הזו – לא את השקיות שלך בקהילות אחרות ולא את השקיות הפרטיות.</div>
+    </div>
+
+    ${isAdmin ? `<div class="panel stack">
+      <h3>📥 בקשות הצטרפות ${c.requests.length?`<span class="badge bad">${c.requests.length}</span>`:''}</h3>
+      ${c.requests.length ? `<div class="lst">${c.requests.map(r=>`<div class="li"><span class="av">${esc(initials(r.name))}</span><div class="grow"><b>${esc(r.name)}</b> <span class="sub">${esc(r.relation||'')}</span><div class="sub">${esc(r.note||'')} · ${fmtDate(r.date)}</div></div>
+          <button class="btn sm" onclick="approveReq('${c.id}','${r.id}')">אשר</button><button class="btn danger sm" onclick="rejectReq('${c.id}','${r.id}')">דחה</button></div>`).join('')}</div>` : '<span class="muted">אין בקשות ממתינות</span>'}
+    </div>` : ''}
+
+    <div class="panel stack">
+      <div class="row" style="justify-content:space-between"><h3 style="margin:0">👥 חברי הקהילה</h3>${isAdmin?`<div class="row"><button class="btn soft sm" onclick="openAddMember('${c.id}')">+ הוסף חבר</button><button class="btn soft sm" onclick="openInvite('${c.id}')">🔗 הזמן</button></div>`:''}</div>
+      <div class="lst">${c.members.map(m=>`<div class="li"><span class="av">${esc(initials(m.name))}</span><div class="grow"><b>${esc(m.name)}</b> ${m.role==='admin'?'<span class="badge admin">👑 מנהל/ת</span>':''}<div class="sub">${esc(m.relation||'')}</div>
+          ${isAdmin && m.id!==ME ? `<div class="row" style="margin-top:4px"><label class="sub"><input type="checkbox" ${m.canBorrow!==false?'checked':''} onchange="setPerm('${c.id}','${m.id}','canBorrow',this.checked)"> יכול/ה לשאול</label><label class="sub"><input type="checkbox" ${m.canShare!==false?'checked':''} onchange="setPerm('${c.id}','${m.id}','canShare',this.checked)"> יכול/ה לשתף שקיות</label></div>`:''}</div>
+          ${isAdmin && m.id!==ME ? `<button class="btn danger sm" onclick="removeMember('${c.id}','${m.id}')">הסר</button>`:''}</div>`).join('')}</div>
+    </div>
+
+    <div class="panel stack">
+      <h3>${bagIcon()} השקיות שלי בקהילה הזו (${myBags.length})</h3>
+      ${myBags.length ? `<div class="grid">${myBags.map(b=>cardHtml(b,[])).join('')}</div>` : '<span class="muted">עוד לא שיתפת שקיות כאן. פתח שקית ← "שתף / השאל בקהילה".</span>'}
+    </div>
+
+    <div class="panel stack">
+      <h3>📦 משותף על ידי אחרים</h3>
+      ${c.items.length ? `<div class="lst">${c.items.map(it=>`<div class="li"><span class="av">${esc(initials(it.owner))}</span><div class="grow"><b>${esc(it.title)}</b><div class="sub">של ${esc(it.owner)}${it.items?.length?' · '+esc(it.items.join(', ')):''}</div>
+          <div class="tags" style="margin-top:3px">${(it.sizes||[]).map(s=>`<span class="tag size">${esc(s)}</span>`).join('')}${(it.seasons||[]).map(s=>`<span class="tag season">${esc(s)}</span>`).join('')}${(it.categories||[]).map(s=>`<span class="tag cat">${esc(s)}</span>`).join('')}</div></div>
+          ${it.status==='lent' ? `<span class="badge lent">אצל ${esc(it.holder||'מישהו')}</span>` : reqd(it.id) ? '<span class="badge pending">בקשה נרשמה</span>' : `<button class="btn soft sm" onclick="requestItem('${c.id}','${it.id}')">בקש להשאיל</button>`}</div>`).join('')}</div>` : '<span class="muted">אין עדיין שקיות שאחרים שיתפו כאן</span>'}
+    </div>
+
+    <div class="panel stack">
+      <h3>🔄 מעקב השאלות בקהילה</h3>
+      ${lentHere.length ? `<div class="lst">${lentHere.map(b=>{ const d=b.holder.due?daysUntil(b.holder.due):null; return `<div class="li" style="cursor:pointer" onclick="go('#/bag/${b.bag_id}')"><span class="av">${esc(initials(b.holder.name))}</span><div class="grow"><b>${b.bag_id}</b> אצל ${esc(b.holder.name)}<div class="sub">מאז ${fmtDate(b.holder.date)}${b.holder.due?' · להחזרה עד '+fmtDate(b.holder.due):''}</div></div>${d!==null&&d<0?`<span class="badge bad">באיחור ${-d} ימים</span>`:d!==null&&d<=7?`<span class="badge lent">בעוד ${d} ימים</span>`:''}</div>`; }).join('')}</div>` : '<span class="muted">אין כרגע שקיות שלך שמושאלות דרך הקהילה הזו</span>'}
+    </div>
+
+    ${isAdmin ? `<button class="btn danger" onclick="deleteComm('${c.id}')">מחיקת הקהילה</button>` : `<button class="btn danger" onclick="leaveComm('${c.id}')">יציאה מהקהילה</button>`}
+  </div>`;
+}
+function openCreateComm(){
+  modal(`<h2>➕ קהילה חדשה</h2><span class="muted">אתה תהיה המרכז והמנהל: אתה מחליט מי מצטרף ומה ההרשאות.</span>
+    <label class="f">שם הקהילה<input type="text" id="cn" placeholder='לדוגמה: "המשפחה המורחבת"'></label>
+    <label class="f">תיאור קצר<input type="text" id="cdsc" placeholder="מי בקהילה ולמה"></label>
+    <div class="row"><button class="btn" style="flex:1" onclick="createComm()">צור קהילה</button><button class="btn ghost" onclick="closeModal()">ביטול</button></div>`);
+  setTimeout(()=>$('#cn')?.focus(),50);
+}
+function createComm(){
+  const name=$('#cn').value.trim(); if(!name){ toast('צריך שם לקהילה'); return; }
+  const c={ id:'c_'+uid(), name, desc:$('#cdsc').value.trim(), hubName:S.myName, myRole:'admin', inviteCode:'ZIP-'+uid().slice(0,4).toUpperCase(),
+    members:[{id:ME, name:S.myName+' (אני)', relation:'מנהל', role:'admin', canBorrow:true, canShare:true}], requests:[], items:[], myRequests:[] };
+  S.communities.push(c); save(); closeModal(); toast('הקהילה נוצרה 🎉'); go('#/community/'+c.id);
+}
+function openEditComm(cid){ const c=comm(cid);
+  modal(`<h2>✏️ עריכת קהילה</h2><label class="f">שם<input type="text" id="cn" value="${esc(c.name)}"></label><label class="f">תיאור<input type="text" id="cdsc" value="${esc(c.desc)}"></label>
+    <div class="row"><button class="btn" style="flex:1" onclick="const c=comm('${cid}');c.name=$('#cn').value.trim()||c.name;c.desc=$('#cdsc').value.trim();save();closeModal();route()">שמור</button><button class="btn ghost" onclick="closeModal()">ביטול</button></div>`); }
+function openJoinInvite(){
+  const admins=S.communities.filter(c=>c.myRole==='admin');
+  modal(`<h2>🔗 הצטרפות לקהילה</h2><span class="muted">קיבלת קוד הזמנה ממישהו? הזן אותו כאן. הבקשה תחכה לאישור של מנהל/ת הקהילה.</span>
+    <label class="f">קוד הזמנה<input type="text" id="jc" dir="ltr" placeholder="ZIP-XXXX"></label>
+    <label class="f">של מי הקהילה? (לזיהוי אצלך)<input type="text" id="jn" placeholder='לדוגמה: "הקהילה של דנה"'></label>
+    <button class="btn" onclick="joinComm()">שלח בקשת הצטרפות</button>
+    <hr style="border:0;border-top:1px solid var(--line);width:100%">
+    <h2>📨 הזמנת חברים</h2>
+    ${admins.length ? admins.map(c=>`<button class="btn soft" onclick="openInvite('${c.id}')">הזמן ל"${esc(c.name)}"</button>`).join('') : '<span class="muted">אפשר להזמין רק לקהילה שאתה מנהל. צור קהילה קודם.</span>'}
+    <button class="btn ghost" onclick="closeModal()">סגור</button>`);
+}
+function joinComm(){
+  const code=$('#jc').value.trim().toUpperCase(); if(!code){ toast('צריך קוד הזמנה'); return; }
+  if(S.communities.some(c=>c.inviteCode===code)){ toast('אתה כבר בקהילה הזו'); return; }
+  const c={ id:'c_'+uid(), name:$('#jn').value.trim()||('קהילה '+code), desc:'', hubName:'', myRole:'pending', inviteCode:code, requestedAt:today(), members:[], requests:[], items:[], myRequests:[] };
+  S.communities.push(c); save(); closeModal(); toast('הבקשה נשמרה – ממתינה לאישור'); go('#/community/'+c.id);
+}
+function openInvite(cid){
+  const c=comm(cid);
+  const text=`היי! אני מזמין/ה אותך לקהילת "${c.name}" ב-Ziply – לשתף ולהשאיל שקיות בגדים בין המשפחה והחברים.\nקוד הצטרפות: ${c.inviteCode}`;
+  window._inviteText=text;
+  modal(`<h2>🔗 הזמנה ל"${esc(c.name)}"</h2>
+    <div class="panel" style="text-align:center"><div class="muted">קוד הזמנה</div><div style="font-size:28px;font-weight:800;letter-spacing:2px" dir="ltr">${esc(c.inviteCode)}</div></div>
+    <div class="sharebox">${esc(text)}</div>
+    <a class="btn wa big" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text)}">פתח בוואטסאפ</a>
+    <button class="btn ghost" onclick="copyText(window._inviteText)">📋 העתק הזמנה</button>
+    <button class="btn ghost" onclick="const c=comm('${cid}');c.inviteCode='ZIP-'+uid().slice(0,4).toUpperCase();save();openInvite('${cid}')">🔄 צור קוד חדש (הקוד הישן יפסיק לעבוד)</button>
+    <button class="btn ghost" onclick="closeModal()">סגור</button>`);
+}
+function openAddMember(cid){
+  modal(`<h2>+ הוספת חבר/ה</h2>
+    <label class="f">שם<input type="text" id="mn"></label>
+    <label class="f">קרבה<input type="text" id="mr" placeholder='"אחותי", "גיסה", "חבר"' list="relList"></label>
+    <datalist id="relList">${['אחותי','אחי','גיסה','גיס','סבתא','חברה','חבר','שכנה'].map(r=>`<option value="${r}">`).join('')}</datalist>
+    <div class="row"><button class="btn" style="flex:1" onclick="addMember('${cid}')">הוסף</button><button class="btn ghost" onclick="closeModal()">ביטול</button></div>`);
+  setTimeout(()=>$('#mn')?.focus(),50);
+}
+function addMember(cid){ const n=$('#mn').value.trim(); if(!n){ toast('צריך שם'); return; } comm(cid).members.push({id:'m_'+uid(), name:n, relation:$('#mr').value.trim(), role:'member', canBorrow:true, canShare:true}); save(); closeModal(); toast('נוסף ✓'); route(); }
+function approveReq(cid,rid){ const c=comm(cid), r=c.requests.find(x=>x.id===rid); c.members.push({id:'m_'+uid(), name:r.name, relation:r.relation, role:'member', canBorrow:true, canShare:true}); c.requests=c.requests.filter(x=>x.id!==rid); save(); toast(`${r.name} צורף/ה ✓`); route(); }
+function rejectReq(cid,rid){ const c=comm(cid); c.requests=c.requests.filter(x=>x.id!==rid); save(); toast('הבקשה נדחתה'); route(); }
+function removeMember(cid,mid){ const c=comm(cid), m=c.members.find(x=>x.id===mid); if(!confirm(`להסיר את ${m.name} מהקהילה?`)) return; c.members=c.members.filter(x=>x.id!==mid); save(); route(); }
+function setPerm(cid,mid,k,v){ comm(cid).members.find(x=>x.id===mid)[k]=v; save(); toast('ההרשאה עודכנה'); }
+function requestItem(cid,iid){ const c=comm(cid); c.myRequests=c.myRequests||[]; c.myRequests.push({itemId:iid, date:today()}); save(); toast('הבקשה נרשמה – תעדכן את הבעלים'); route(); }
+function unshareAll(cid){ Object.values(S.bags).forEach(b=>{ b.communities=(b.communities||[]).filter(x=>x!==cid); if(b.holder?.communityId===cid) b.holder.communityId=null; }); }
+function deleteComm(cid){ const c=comm(cid); if(!confirm(`למחוק את "${c.name}"? השקיות שלך יישארו, רק השיתוף בקהילה יבוטל.`)) return; unshareAll(cid); S.communities=S.communities.filter(x=>x.id!==cid); curComm=null; save(); toast('הקהילה נמחקה'); go('#/community'); }
+function leaveComm(cid){ const c=comm(cid); if(!confirm(`לצאת מ"${c.name}"?`)) return; unshareAll(cid); S.communities=S.communities.filter(x=>x.id!==cid); curComm=null; save(); go('#/community'); }
+
+/* ================= Reminders & alerts ================= */
+function buildAlerts(){
+  const out=[]; const all=bagIds().map(getBag);
+  all.filter(b=>b.status===STATUS.LENT).forEach(b=>{
+    const h=b.holder||{}; const d=h.due?daysUntil(h.due):null;
+    if(d!==null && d<0) out.push({key:'od_'+b.bag_id+h.due, level:'red', icon:'⏰', title:`${b.bag_id} באיחור ${-d} ימים`, text:`אצל ${h.name||b.location_or_holder} – היה אמור לחזור ב-${fmtDate(h.due)}`, bag:b.bag_id});
+    else if(d!==null && d<=7) out.push({key:'ds_'+b.bag_id+h.due, level:'amber', icon:'↩️', title:`${b.bag_id} צריכה לחזור בעוד ${d} ימים`, text:`אצל ${h.name||b.location_or_holder}`, bag:b.bag_id});
+    else if(d===null && h.date && daysUntil(h.date)<-60) out.push({key:'lg_'+b.bag_id+h.date, level:'amber', icon:'🤝', title:`${b.bag_id} אצל ${h.name} כבר ${-daysUntil(h.date)} ימים`, text:'אין תאריך החזרה – כדאי לבדוק', bag:b.bag_id});
+  });
+  const {next}=seasonInfo(); const dn=daysUntil(next.date);
+  const miss=computeGaps().filter(g=>g.kind==='miss');
+  if(dn<=45) out.push({key:'season_'+next.date, level:'amber', icon:'🌦', title:`עוד ${dn} ימים מתחילים להכין ${next.season}`, text: miss.length?`חסר: ${miss.map(g=>g.person+' '+g.season+' '+g.size).join(', ')}`:'כדאי לעבור על השקיות ולהוציא את מה שמתאים', link:'#/summary'});
+  else if(miss.length) out.push({key:'miss_'+miss.map(g=>g.person+g.season+g.size).join('|'), level:'amber', icon:'🛒', title:`${miss.length} חוסרים לעונה`, text:miss.map(g=>`${g.person}: ${g.season} מידה ${g.size}`).join(' · '), link:'#/summary'});
+  S.communities.filter(c=>c.myRole==='admin' && c.requests.length).forEach(c=>out.push({key:'req_'+c.id+c.requests.length, level:'amber', icon:'📥', title:`${c.requests.length} בקשות הצטרפות ל"${c.name}"`, text:'ממתינות לאישור שלך', link:'#/community/'+c.id}));
+  S.reminders.filter(r=>!r.done && r.date && daysUntil(r.date)<=3).forEach(r=>out.push({key:'rm_'+r.id, level:daysUntil(r.date)<0?'red':'amber', icon:r.type==='קניות'?'🛒':'🔔', title:r.title, text:daysUntil(r.date)<0?`עבר המועד (${fmtDate(r.date)})`:`ב-${fmtDate(r.date)}`, rid:r.id}));
+  return out.filter(a=>!S.dismissed.includes(a.key));
+}
+function renderReminders(){
+  shell('תזכורות והתראות', 'reminders');
+  const alerts=buildAlerts(); const {now,next}=seasonInfo();
+  const rs=[...S.reminders].sort((a,b)=>(a.done-b.done)||String(a.date).localeCompare(String(b.date)));
+  $('#app').innerHTML = `<div class="stack">
+    <div class="panel stack">
+      <h3>🔔 התראות פעילות</h3>
+      ${alerts.length ? alerts.map((a,i)=>`<div class="alert ${a.level}"><span class="ai">${a.icon}</span><div style="flex:1"><b>${esc(a.title)}</b><div class="muted">${esc(a.text)}</div>
+          <div class="row" style="margin-top:6px">${a.bag?`<a class="btn sm" href="#/bag/${a.bag}">פתח שקית</a>`:''}${a.link?`<a class="btn sm" href="${a.link}">לפרטים</a>`:''}${a.rid?`<button class="btn sm" onclick="toggleRem('${a.rid}')">✓ בוצע</button>`:''}<button class="btn ghost sm" onclick="dismissAlert(${i})">הסתר</button></div></div></div>`).join('') : '<span class="muted">אין התראות – הכול מעודכן ✨</span>'}
+    </div>
+    <div class="panel stack">
+      <h3>🌦 לוח עונות</h3>
+      <div class="muted">עונה נוכחית: <b>${now}</b> · הכנה ל<b>${next.season}</b> ב-${fmtDate(next.date)} (בעוד ${daysUntil(next.date)} ימים). התראה תופיע 45 יום לפני, עם רשימת החוסרים.</div>
+      <a class="btn soft" href="#/summary">📊 לבדיקת חוסרים לעונה</a>
+    </div>
+    <div class="panel stack">
+      <h3>🗒 התזכורות שלי</h3>
+      <div class="row"><input type="text" id="rt" placeholder='לדוגמה: "לקנות מגפיים לנועם"' style="flex:2;min-width:160px">
+        <select id="rty" style="width:auto"><option>קניות</option><option>עונה</option><option>השאלה</option><option>כללי</option></select>
+        <input type="date" id="rd" value="${addDays(today(),7)}" style="width:auto"><button class="btn" onclick="addRem()">הוסף</button></div>
+      ${rs.length ? rs.map(r=>`<div class="alert ${r.done?'done':''}"><span class="ai">${r.type==='קניות'?'🛒':r.type==='עונה'?'🌦':r.type==='השאלה'?'🤝':'🔔'}</span><div style="flex:1"><b>${esc(r.title)}</b><div class="muted">${esc(r.type)} · ${fmtDate(r.date)}</div></div>
+          <button class="btn soft sm" onclick="toggleRem('${r.id}')">${r.done?'↺':'✓'}</button><button class="btn danger sm" onclick="delRem('${r.id}')">✕</button></div>`).join('') : '<span class="muted">אין תזכורות</span>'}
+    </div>
+    ${S.dismissed.length?`<button class="btn ghost" onclick="S.dismissed=[];save();route()">הצג שוב התראות שהוסתרו (${S.dismissed.length})</button>`:''}
+  </div>`;
+  window._alerts=alerts;
+}
+function dismissAlert(i){ S.dismissed.push(window._alerts[i].key); save(); route(); }
+function addRem(){ const t=$('#rt').value.trim(); if(!t){ toast('מה להזכיר?'); return; } S.reminders.push({id:uid(), title:t, type:$('#rty').value, date:$('#rd').value, done:false}); save(); route(); }
+function toggleRem(id){ const r=S.reminders.find(x=>x.id===id); r.done=!r.done; save(); route(); }
+function delRem(id){ S.reminders=S.reminders.filter(x=>x.id!==id); save(); route(); }
+
+/* ================= QR scanner ================= */
+let scanStream=null, scanLoop=null;
+function renderScan(){
+  shell('סריקת QR', '');
+  $('#app').innerHTML = `<div class="stack" style="max-width:480px;margin:0 auto">
+    <div class="scanbox"><video id="vid" playsinline muted></video><div class="frame"></div></div>
+    <div class="muted" id="scanMsg" style="text-align:center">מכוונים את המצלמה למדבקת ה-QR שעל השקית…</div>
+    <div class="row"><input type="text" id="manual" inputmode="numeric" placeholder="או הקלד מספר שקית (למשל 7)" style="flex:1"><button class="btn" onclick="openManual()">פתח</button></div>
+    <span class="muted">טיפ: אפשר גם לסרוק עם אפליקציית המצלמה הרגילה של הטלפון.</span>
+  </div>`;
+  $('#manual').addEventListener('keydown', e=>{ if(e.key==='Enter') openManual(); });
+  startScan();
+}
+function openManual(){ const v=$('#manual').value.trim(); const n=parseInt(v.replace(/\D/g,''),10); if(n) go('#/bag/BAG-'+pad(n)); }
+function handleScan(text){
+  const m = String(text).match(/BAG-(\d+)/i) || String(text).match(/#\/bag\/(\d+)/);
+  if(m){ stopScan(); toast('נסרק ✓'); go('#/bag/BAG-'+pad(+m[1])); return true; }
+  $('#scanMsg').textContent='הקוד שנסרק לא שייך ל-Ziply: '+String(text).slice(0,60); return false;
+}
+function loadJsQR(){ return new Promise((res,rej)=>{ if(window.jsQR) return res(); const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js'; s.onload=res; s.onerror=rej; document.head.appendChild(s); }); }
+async function startScan(){
+  const msg=$('#scanMsg');
+  if(!navigator.mediaDevices?.getUserMedia){ msg.textContent='אין גישה למצלמה בדפדפן הזה – הקלד מספר שקית.'; return; }
+  try{ scanStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}); }
+  catch(e){ msg.textContent='לא התקבלה הרשאה למצלמה – אפשר להקליד מספר שקית.'; return; }
+  const v=$('#vid'); if(!v){ stopScan(); return; } v.srcObject=scanStream; await v.play().catch(()=>{});
+  let detector=null;
+  if('BarcodeDetector' in window){ try{ detector=new BarcodeDetector({formats:['qr_code']}); }catch(e){} }
+  if(!detector){ try{ await loadJsQR(); }catch(e){ msg.textContent='ספריית הסריקה לא נטענה – הקלד מספר שקית.'; return; } }
+  const cv=document.createElement('canvas'), ctx=cv.getContext('2d',{willReadFrequently:true});
+  const tick = async ()=>{
+    if(!scanStream || !$('#vid')) return;
+    try{
+      if(v.readyState>=2){
+        if(detector){ const r=await detector.detect(v); if(r.length && handleScan(r[0].rawValue)) return; }
+        else { cv.width=v.videoWidth; cv.height=v.videoHeight; ctx.drawImage(v,0,0); const d=ctx.getImageData(0,0,cv.width,cv.height); const r=jsQR(d.data,d.width,d.height); if(r && handleScan(r.data)) return; }
+      }
+    }catch(e){}
+    scanLoop=setTimeout(tick, 250);
+  };
+  tick();
+}
+function stopScan(){ clearTimeout(scanLoop); if(scanStream){ scanStream.getTracks().forEach(t=>t.stop()); scanStream=null; } }
+
+/* ================= QR print sheet ================= */
+function renderQR(){
+  shell('מדבקות QR', 'bags');
+  const ok = typeof qrcode==='function'; const local=/^file:|localhost|127\.0\.0\.1/.test(baseUrl());
+  $('#app').innerHTML = `<div class="noprint stack" style="margin-bottom:12px">
+      <h2>🏷 דף מדבקות QR להדפסה (A4)</h2>
+      <span class="muted">כל קוד פותח את כרטיסיית השקית: <code dir="ltr">${esc(bagUrl('BAG-01'))}</code></span>
+      ${local?`<div class="panel" style="border-color:var(--lent);background:var(--lent-bg)">⚠️ האפליקציה פתוחה כרגע מהמחשב (מקומית), אז מצלמת הטלפון לא תגיע אליה. הסורק שבתוך Ziply עדיין יזהה את מספר השקית. כשתעלה לכתובת אינטרנט – עדכן אותה ב<a href="#/settings">הגדרות</a> והדפס מחדש.</div>`:''}
+      <div class="row"><button class="btn" onclick="window.print()">🖨 הדפס</button><span class="muted">טיפ: אחרי הגזירה – כסו בסלוטייפ שקוף ורחב נגד לחות וקרעים.</span></div>
+      ${ok?'':'<div class="panel">ספריית ה-QR לא נטענה (צריך חיבור אינטרנט).</div>'}
+    </div>
+    <div class="qrsheet">${bagIds().map(id=>{ let svg=''; if(ok){ const q=qrcode(0,'M'); q.addData(bagUrl(id)); q.make(); svg=q.createSvgTag({cellSize:4,margin:2,scalable:true}); }
+      return `<div class="qrcell">${svg}<div class="lab">${id}</div><div class="sub">Ziply · סרקו לתכולה</div></div>`; }).join('')}</div>`;
+}
+
+/* ================= Settings ================= */
+function renderSettings(){
+  shell('הגדרות', '');
+  $('#app').innerHTML = `<h2>⚙️ הגדרות</h2><div class="stack">
+    <div class="panel stack"><h3>🙋 השם שלי</h3><div class="row"><input type="text" id="myn" value="${esc(S.myName)}" style="flex:1"><button class="btn soft" onclick="S.myName=$('#myn').value.trim()||S.myName;save();toast('נשמר ✓')">שמור</button></div></div>
+    <div class="panel stack">
+      <h3>👨‍👩‍👧 בני הבית (למידות, הדגשות וחוסרים)</h3>
+      <div id="hh" class="stack"></div>
+      <button class="btn soft" onclick="S.household.push({id:uid(),name:'',role:'ילד/ה',size:'',cat:''});save();drawHH()">+ הוסף בן/בת בית</button>
+      <span class="muted">שקיות במידה של בני הבית יודגשו ⭐, ומסך הסיכום יראה מה חסר לעונה הקרובה.</span>
+    </div>
+    <div class="panel stack"><h3>📍 מיקומים בבית</h3><div id="locList" class="locs"></div>
+      <div class="row"><input type="text" id="newLoc" placeholder="מיקום חדש" style="flex:1"><button class="btn" onclick="addLoc()">הוסף</button></div></div>
+    <div class="panel stack"><h3>${bagIcon()} מספר שקיות</h3>
+      <div class="row"><input type="text" inputmode="numeric" id="cnt" value="${S.bagCount}" style="width:90px"><button class="btn soft" onclick="setCount()">עדכן</button><span class="muted">(BAG-01 עד BAG-${pad(S.bagCount)})</span></div></div>
+    <div class="panel stack"><h3>🌐 כתובת האפליקציה (לקודי QR ולקישורי שיתוף)</h3>
+      <input type="url" dir="ltr" id="base" value="${esc(S.baseUrl)}" placeholder="${esc(location.href.replace(/#.*$/,''))}">
+      <button class="btn soft" onclick="S.baseUrl=$('#base').value.trim();save();toast('נשמר ✓')">שמור כתובת</button><span class="muted">ריק = הכתובת הנוכחית.</span></div>
+    <div class="panel stack"><h3>💾 גיבוי ושחזור</h3>
+      <span class="muted">הכול (שקיות, קהילות, חברים, שיוכים ותזכורות) נשמר בדפדפן הזה בלבד. להעברה למכשיר אחר – ייצאו קובץ ופתחו אותו שם.</span>
+      <div class="row"><button class="btn" onclick="exportJSON()">⬇️ ייצוא JSON</button><label class="btn ghost">⬆️ ייבוא JSON<input type="file" accept="application/json,.json" hidden onchange="importJSON(this)"></label></div>
+    </div>
+    <div class="panel stack"><h3>🧪 נתוני דוגמה</h3><span class="muted">הקהילות "הקהילה של אילון" (בניהולך) ו"הקהילה של מיכל" (אתה חבר), וכמה שקיות ובני בית – להמחשה.</span>
+      <div class="row"><button class="btn ghost" onclick="clearSample()">הסר נתוני דוגמה</button><button class="btn ghost" onclick="seedSample(S);save();toast('נתוני הדוגמה נטענו');route()">טען נתוני דוגמה</button></div></div>
+    <button class="btn danger" onclick="resetAll()">איפוס כל הנתונים</button>
+  </div>`;
+  drawHH(); drawLocList();
+}
+function drawHH(){
+  $('#hh').innerHTML = S.household.map((k,i)=>`<div class="row">
+    <input type="text" value="${esc(k.name)}" placeholder="שם" style="flex:1;min-width:90px" onchange="S.household[${i}].name=this.value;delete S.household[${i}].sample;save()">
+    <select style="width:auto" onchange="S.household[${i}].size=this.value;save()"><option value="">מידה</option>${SIZES.map(s=>`<option ${k.size===s?'selected':''}>${s}</option>`).join('')}</select>
+    <select style="width:auto" onchange="S.household[${i}].cat=this.value;save()"><option value="">בנים/בנות</option>${['בנים','בנות'].map(s=>`<option ${k.cat===s?'selected':''}>${s}</option>`).join('')}</select>
+    <button class="btn ghost sm" onclick="S.household.splice(${i},1);save();drawHH()">✕</button></div>`).join('') || '<span class="muted">עוד לא הוגדרו בני בית</span>';
+}
+function drawLocList(){ $('#locList').innerHTML = S.locations.map((l,i)=>`<span class="pill">${esc(l)} <a href="javascript:void 0" onclick="S.locations.splice(${i},1);save();drawLocList()" style="text-decoration:none">✕</a></span>`).join(''); }
+function addLoc(){ const v=$('#newLoc').value.trim(); if(v && !S.locations.includes(v)){ S.locations.push(v); save(); drawLocList(); $('#newLoc').value=''; } }
+function setCount(){ const n=parseInt($('#cnt').value,10); if(n>=1 && n<=99){ S.bagCount=n; save(); toast('עודכן ✓'); renderSettings(); } else toast('מספר בין 1 ל-99'); }
+function exportJSON(){
+  const blob=new Blob([JSON.stringify({app:'ziply',version:2,exported_at:new Date().toISOString(),...S},null,1)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`ziply-backup-${today()}.json`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+function importJSON(input){
+  const f=input.files[0]; if(!f) return; const r=new FileReader();
+  r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d.bags) throw 0; if(!confirm('השחזור יחליף את כל הנתונים הנוכחיים בדפדפן הזה. להמשיך?')) return;
+      const {app,version,exported_at,...rest}=d; S=Object.assign(defaultState(),rest,{_seeded:true}); if(rest.kids && !rest.household){ S.household=rest.kids.map(k=>({id:uid(),name:k.name,size:k.size,cat:'',role:'ילד/ה'})); } delete S.kids; save(); toast('שוחזר ✓'); renderSettings();
+    }catch(e){ toast('קובץ לא תקין'); } };
+  r.readAsText(f);
+}
+function resetAll(){ if(confirm('למחוק את כל הנתונים? (מומלץ לייצא גיבוי קודם)')){ S=Object.assign(defaultState(),{_seeded:true}); save(); toast('הנתונים נמחקו'); renderSettings(); } }
+
+save();
+route();
+</script>
+</body>
+</html>

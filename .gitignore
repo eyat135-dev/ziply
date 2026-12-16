@@ -1,0 +1,8 @@
+# OS / editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+
+# Local backups exported from the app (contain your household data)
+*-backup-*.json
