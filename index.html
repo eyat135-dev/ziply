@@ -232,8 +232,6 @@ nav.tabbar a b .bi{width:21px;height:21px;vertical-align:0}
 details>summary{cursor:pointer;font-weight:600}
 .toast.undo{display:flex;align-items:center;gap:12px;border-radius:14px;overflow:hidden;width:max-content}
 .toast.undo button{border:0;background:#fff;color:#1f2a27;border-radius:999px;padding:6px 12px;font-weight:700;cursor:pointer;white-space:nowrap}
-.toast.undo i{position:absolute;bottom:0;right:0;height:3px;width:100%;background:var(--hl);animation:drain linear forwards}
-@keyframes drain{to{width:0}}
 .toast.undo~.toast:not(.undo),body:has(.toast.undo) .toast:not(.undo){margin-bottom:62px}
 .quick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .hits{display:flex;flex-direction:column;margin-bottom:12px}
@@ -242,7 +240,7 @@ details>summary{cursor:pointer;font-weight:600}
 .pill small{opacity:.75}
 .lbprev{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),460px));gap:14px;justify-content:center}
 .lbpage{width:100%;height:auto;display:block;background:#fff;box-shadow:0 1px 8px rgba(0,0,0,.18)}
-@media(max-width:420px){.stepHead{flex-wrap:wrap}.sideBtn{padding:7px 11px}}
+@media(max-width:420px){.stepHead{flex-wrap:wrap}.sideBtn{padding:7px 11px}.step .stepHead{flex-wrap:nowrap}}
 /* ===== description tiles, smart rows, live dictation, moves ===== */
 html{overflow-anchor:none}
 .desc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
@@ -256,13 +254,17 @@ html{overflow-anchor:none}
 @media(max-width:350px){.step{flex-direction:column} .step>.stack{width:100%} header.top .hbtn{padding:6px 8px;font-size:12px}}
 .qin{width:46px !important;height:30px;border:1.5px solid var(--line);border-radius:8px;text-align:center;font-weight:800;background:#fff;color:var(--brand);padding:0;font-size:16px;direction:ltr;flex-shrink:0}
 .qty .qin{border:0;border-radius:0;color:inherit} .qin.est{color:var(--lent)} .qin:focus{outline:2px solid var(--brand);outline-offset:-2px}
-.xbtn{border:0;background:none;color:var(--muted);width:28px;height:28px;border-radius:50%;font-size:12px;line-height:1;cursor:pointer;margin-inline-start:10px;padding:0;opacity:.55;flex-shrink:0}
+.xbtn{border:0;background:none;color:var(--muted);width:34px;height:34px;border-radius:50%;font-size:13px;line-height:1;cursor:pointer;margin-inline-start:12px;padding:0;opacity:.6;flex-shrink:0}
 .xbtn:hover,.xbtn:focus-visible{background:var(--bad-bg);color:var(--bad);opacity:1}
-@media(hover:hover){.crow .xbtn{opacity:0} .crow:hover .xbtn,.crow:focus-within .xbtn{opacity:.7} .crow .xbtn:hover,.crow .xbtn:focus-visible{opacity:1}}
+.nmt{display:flex;align-items:baseline;gap:6px} .nmt i{flex-shrink:0} .nmt~*{margin-inline-start:20px}
+@media(max-width:350px){.crow{gap:5px} .crow .nm{flex-basis:60px} .xbtn{width:28px;margin-inline-start:4px} .qty .qin{width:38px !important}}
 .sug{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--t2);color:var(--t2i);border-radius:10px;padding:7px 10px;font-size:14px;margin:0 0 8px}
 .linkbtn{border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer;font-size:13px;padding:6px}
 .moveline{display:flex;gap:12px;align-items:center;font-size:20px}
-.livebox{border:1.5px dashed var(--line);border-radius:12px;padding:10px} .livebox summary small{color:var(--muted);font-weight:400} .livebox .stack{margin-top:8px} .livebox .stepHead b:empty{display:none}
+.livebox{border:1.5px dashed var(--line);border-radius:12px;padding:10px} .livebox summary small{color:var(--muted);font-weight:400} .livebox .stack{margin-top:8px} .livebox input{margin-top:8px}
+.mediaRow{display:flex;gap:6px} .mediaRow .row{flex:1;gap:6px;flex-wrap:nowrap} .mediaRow .sideBtn{flex:1;max-width:150px;justify-content:center;padding:7px 6px} .mediaRow:has(.rec){flex-wrap:wrap} .mediaRow:has(.rec) .row{flex-basis:100%}
+.hint{display:flex;align-items:center;gap:6px} .help{border:1.5px solid var(--line);background:#fff;color:var(--brand);width:26px;height:26px;border-radius:50%;font-weight:700;font-size:14px;line-height:1;padding:0;cursor:pointer;flex-shrink:0}
+.helpTx{background:#f6f8f7;border-radius:10px;padding:8px 10px;font-size:14px} .txbox summary{font-size:14px;color:var(--muted)} .txbox textarea{margin-top:6px}
 .livesum{font-weight:600;color:var(--brand)} .livesum:empty{display:none}
 .limits{margin:10px 0 0;padding-inline-start:20px;display:flex;flex-direction:column;gap:8px;font-size:15px}
 /* ===== Layout modes: body[data-layout=mobile|desktop] ===== */
@@ -456,7 +458,7 @@ let _undo=null;
 function undoToast(msg, undo, expire, ms=10000){
   if(_undo) _undo.end();
   const t=document.createElement('div'); t.className='toast undo'; t.setAttribute('role','status');
-  t.innerHTML=`<span>${esc(msg)}</span><button>↩️ ביטול</button><i style="animation-duration:${ms}ms"></i>`;
+  t.innerHTML=`<span>${esc(msg)}</span><button>↩️ החזר</button>`;
   const me={ end(){ if(_undo!==me) return; _undo=null; clearTimeout(tm); t.remove(); expire && expire(); } };
   const tm=setTimeout(()=>me.end(), ms); _undo=me;
   t.querySelector('button').onclick=()=>{ _undo=null; clearTimeout(tm); t.remove(); if(undo()!==false) toast('שוחזר ✓'); };
@@ -816,7 +818,7 @@ function cardHtml(b, hh){
 
 /* ================= Bag card: context + drafts ================= */
 /* RC says what the item/media editors act on: the open draft (before saving) or the saved bag. */
-let draft = null, RC = null, clockTimer = null, startedAt = null, onlyChk = false;
+let draft = null, RC = null, onlyChk = false;
 const DRAFT_PRE = 'ziply.draft.';
 const draftKeys = () => Object.keys(localStorage).filter(k=>k.startsWith(DRAFT_PRE));
 const hasDraft = id => localStorage.getItem(DRAFT_PRE+id)!=null;
@@ -849,16 +851,21 @@ function bagHead(b){ return `<div class="bagHead"><a class="btn ghost sm noprint
 
 /* ================= Packing / editing screen ================= */
 const ZONES = {
-  meta:{ title:'למי השקית?', hint:'מגדר, גיל או מידה, ועונה. למשל: "בנים, מידה 4, חורף"' },
-  items:{ title:'מה בפנים?', hint:'פריטים וכמויות. למשל: "3 מעילים, חמישה סוודרים וזוג מגפיים"' },
-  live:{ title:'הקראה חיה', hint:'מתחילים להקליט, ממיינים ואומרים מה נכנס: "עוד 3 חולצות", "בערך 10 גרביים". הכמויות מצטברות בטבלה כטיוטה.' }
+  meta:{ title:'מה זו השקית?', hint:'מצלמים, מקליטים או בוחרים למטה.', help:'"בנים, מידה 4, חורף, במחסן"' },
+  items:{ title:'מה בפנים?', hint:'כותבים או מקליטים, בלי לספור בדיוק.', help:'"חולצות 4" · "בערך 10 גרביים" · "3 מעילים, חמישה סוודרים וזוג מגפיים"' },
+  live:{ title:'הקראה חיה', hint:'ממיינים ואומרים מה נכנס.', help:'"עוד 3 חולצות" · "בערך 10 גרביים". הכמויות מצטברות בטבלה' }
 };
+const helpBtn = z => `<button type="button" class="help" aria-label="דוגמאות" aria-expanded="false" aria-controls="hp_${z}" onclick="const h=$('#hp_${z}');h.hidden=!h.hidden;this.setAttribute('aria-expanded',!h.hidden)">?</button>`;
+/* the transcript shows only when there is something in it; until then the entry field is the one place to type */
 function zoneHtml(z){
-  return `<div class="stepHead"><b>${z==='live'?'':ZONES[z].title}</b><span class="row" id="rb_${z}"></span></div>
-    <span class="muted">${ZONES[z].hint}</span>
+  return `<span class="muted hint">${ZONES[z].hint} ${helpBtn(z)}</span><div class="helpTx" id="hp_${z}" hidden>לדוגמה: ${ZONES[z].help}</div>
     <div class="recline" id="rs_${z}" role="status" aria-live="polite"></div>
-    <textarea id="tx_${z}" aria-label="תמלול: ${ZONES[z].title}" placeholder="התמלול יופיע כאן. אפשר גם להקליד">${esc(draft.transcripts[z])}</textarea>
+    <details class="txbox" id="tb_${z}" hidden><summary>📝 תמלול</summary><textarea id="tx_${z}" aria-label="תמלול: ${ZONES[z].title}">${esc(draft.transcripts[z])}</textarea></details>
     <div id="rl_${z}"></div>`;
+}
+function showTx(z, force){
+  const b=$('#tb_'+z); if(!b) return; const on=REC?.zone===z && REC.d===draft; if(force) b._keep=true;
+  b.hidden=!(on || b._keep || draft.transcripts[z].trim()); if((on && !b._on) || force) b.open=true; b._on=on;
 }
 const conSig = b => JSON.stringify(b.contents.map(c=>[c.name,c.qty]));
 function renderIntake(b, editing){
@@ -866,36 +873,33 @@ function renderIntake(b, editing){
   if(_undo && !_undo.reset) _undo.end();
   if(!liveDraft(b.bag_id) || !(draft._open || hasDraft(b.bag_id))){
     let d=null; try{ d=JSON.parse(localStorage.getItem(DRAFT_PRE+b.bag_id)); }catch(e){}
-    restored=!!d; draft=normBag(d || cleanCopy(b)); if(!d){ draft.loc0=draft.location_or_holder; draft.con0=conSig(b); } startedAt=Date.now(); onlyChk=false;
+    restored=!!d; draft=normBag(d || cleanCopy(b)); if(!d){ draft.loc0=draft.location_or_holder; draft.con0=conSig(b); } onlyChk=false;
   }
   draft._open=true; RC={kind:'draft', id:b.bag_id}; openCat=null;
   $('#app').innerHTML = `${bagHead(b)}
     ${restored?`<div class="note"><span>📝 שוחזרה טיוטה שלא נשמרה</span><button class="btn ghost sm" onclick="cancelDraft()">מחק טיוטה</button></div>`:''}
     <div class="panel stack">
       <div class="row" style="justify-content:space-between"><h2 style="margin:0">${editing?'עדכון תכולה':'קליטה מהירה'}</h2>${editing||restored?'':'<span class="muted">⏱ <span class="timer" id="clock">0:00</span> / יעד 60 שנ׳</span>'}</div>
-      <div class="step"><span class="n" id="s1">1</span><div class="stack grow">
-        <div class="stepHead"><b>צלם ערימה</b><span class="row"><button type="button" class="sideBtn" id="phBtn" onclick="addCover()">📷 צלם</button><button type="button" class="sideBtn" onclick="addMedia(null,'video')">🎬 סרטון</button></span></div>
-        <div id="cover"></div></div></div>
-      <div class="step"><span class="n" id="s2">2</span><div class="stack grow">${zoneHtml('meta')}<div id="tagEdit"></div></div></div>
-      <div class="step"><span class="n" id="s3">3</span><div class="stack grow">${zoneHtml('items')}
-        <details class="livebox" id="liveBox" ${draft.transcripts.live.trim()||REC?.zone==='live'?'open':''}><summary>🎧 הקראה חיה תוך כדי מיון <small>לא חובה</small></summary><div class="stack">${zoneHtml('live')}<div id="liveSum" class="livesum" aria-live="polite"></div></div></details>
-        <span class="muted">לא חייבים לספור. אפשר "בערך 10 חולצות", או רק את סוג הבגד.</span><div id="contEdit"></div></div></div>
-      <label class="f">הערות (לא חובה)<input type="text" id="notes" value="${esc(draft.notes)}" placeholder="למשל: חסר כפתור במעיל הכחול"></label>
+      <div class="step"><span class="n" id="s1">1</span><div class="stack grow"><b>${ZONES.meta.title}</b>
+        <div class="mediaRow"><button type="button" class="sideBtn" id="phBtn" onclick="addCover()">📷 צלם</button><button type="button" class="sideBtn" onclick="addMedia(null,'video')">🎬 סרטון</button><span class="row" id="rb_meta"></span></div>
+        <div id="cover"></div>${zoneHtml('meta')}<div id="tagEdit"></div></div></div>
+      <div class="step"><span class="n" id="s2">2</span><div class="stack grow"><div class="stepHead"><b>${ZONES.items.title}</b><span class="row" id="rb_items"></span></div>
+        ${zoneHtml('items')}<div id="contEdit"></div>
+        <details class="livebox" id="liveBox" ${draft.transcripts.live.trim()||draft.recs.some(r=>r.zone==='live')||REC?.zone==='live'?'open':''}><summary>🎧 הקראה חיה תוך כדי מיון</summary><div class="stack"><span class="row" id="rb_live"></span>${zoneHtml('live')}<div id="liveSum" class="livesum" aria-live="polite"></div></div></details></div></div>
+      <details class="livebox" id="notesBox" ${draft.notes?'open':''}><summary>📝 הערות</summary><input type="text" id="notes" aria-label="הערות" value="${esc(draft.notes)}" placeholder="למשל: חסר כפתור במעיל הכחול"></details>
       <button class="btn big" id="saveBtn" onclick="saveIntake(${editing})">✅ שמור שקית</button>
       ${editing?`<button class="btn ghost" onclick="cancelDraft()">ביטול</button>`:''}
     </div>`;
   for(const z in ZONES) $('#tx_'+z).addEventListener('input', e=>{ draft.transcripts[z]=e.target.value; applyZone(draft,z); touch(); });
   $('#notes').addEventListener('input', e=>{ draft.notes=e.target.value; touch(); });
   drawCover(); drawTagEdit(); drawContEdit(); markSteps(); drawRecUI(); for(const z in ZONES) drawRecs(z);
-  clearInterval(clockTimer);
-  if($('#clock')) clockTimer=setInterval(()=>{ const c=$('#clock'); if(!c){clearInterval(clockTimer);return;} const s=Math.floor((Date.now()-startedAt)/1000); c.textContent=Math.floor(s/60)+':'+pad(s%60); c.style.color=s>60?'var(--bad)':''; },500);
 }
 async function cancelDraft(){
   await stopRec(); const d=draft, id=d.bag_id, was=hasDraft(id); dropDraft(d); renderBag(id);
   if(was) undoToast('השינויים בוטלו', ()=>{ d._dead=false; draft=d; touch(); renderIntake(getBag(id), getBag(id).status!==STATUS.EMPTY); }, ()=>purge(idsOf(d)));
 }
 function markSteps(){ const set=(id,ok)=>{ const e=$(id); if(e){ e.classList.toggle('done',ok); e.textContent=ok?'✓':id.slice(2);} };
-  set('#s1', !!cover(draft)); set('#s2', ['sizes','seasons','categories'].some(k=>draft.tags[k].length)); set('#s3', !!draft.contents.length); }
+  set('#s1', ['sizes','seasons','categories'].some(k=>draft.tags[k].length)); set('#s2', !!draft.contents.length); }
 
 /* ---- transcript -> structured fields ---- */
 function applyZone(d, z){
@@ -947,13 +951,13 @@ function okTag(k){ if(!canEdit()) return; const o=ctxObj(); o.manual[k]=true; o.
 /* ---- item table (shared by the packing screen and the bag screen) ---- */
 const itemOf = id => ctxObj().contents.find(c=>c.id===id);
 const thumbHtml = m => `<button type="button" class="mth ${m.thumb?'':'none'}" style="${m.thumb?`background-image:url('${m.thumb}')`:''}" onclick="event.stopPropagation();viewMedia('${m.id}')" aria-label="${m.kind==='video'?'הצג סרטון':'הצג תמונה'}">${m.kind==='video'?'▶':m.thumb?'':'🖼'}</button>`;
-function rowHtml(c, steppers){
+function rowHtml(c){
   const n=esc(c.name), q=`<input class="qin ${c.est?'est':''}" data-f="q_${c.id}" inputmode="numeric" enterkeyhint="done" maxlength="4" value="${c.qty?(c.est?'~':'')+c.qty:''}" placeholder="–" aria-label="כמות ${n}" onfocus="this.select()" onchange="setQty('${c.id}',this)" onkeydown="if(event.key==='Enter'){event.preventDefault();setQty('${c.id}',this);this.select()}">`;
-  return `<div class="cwrap" id="r_${c.id}"><div class="crow ${c.check?'chk':''}"><button type="button" class="nm" onclick="openItem('${c.id}')" aria-label="עריכת ${n}"><span>${n} <i>✎</i></span>${c.tags.length?`<span class="tags">${c.tags.map(t=>`<span class="tag sp">${esc(t)}</span>`).join('')}</span>`:''}${c.check?`<small>⚠️ ${esc(c.check)}</small>`:''}</button>
+  return `<div class="cwrap" id="r_${c.id}"><div class="crow ${c.check?'chk':''}"><button type="button" class="nm" onclick="openItem('${c.id}')" aria-label="עריכת ${n}"><span class="nmt"><i aria-hidden="true">✎</i><span>${n}</span></span>${c.tags.length?`<span class="tags">${c.tags.map(t=>`<span class="tag sp">${esc(t)}</span>`).join('')}</span>`:''}${c.check?`<small>⚠️ ${esc(c.check)}</small>`:''}</button>
     ${c.media.length?`<span class="mrow">${thumbHtml(c.media[0])}${c.media.length>1?`<small class="muted">+${c.media.length-1}</small>`:''}</span>`:''}
     ${c.check?`<button type="button" class="btn soft sm okb" onclick="okItem('${c.id}')" aria-label="אשר ${n}">✓</button>`:''}
-    ${steppers?`<span class="qty"><button type="button" data-f="m_${c.id}" onclick="qtyStep('${c.id}',-1)" aria-label="פחות">−</button>${q}<button type="button" data-f="p_${c.id}" onclick="qtyStep('${c.id}',1)" aria-label="עוד">+</button></span>
-      <button type="button" class="xbtn" onclick="delItem('${c.id}')" aria-label="מחק ${n}" title="מחק">✕</button>`:q}</div>${sugHtml(ctxObj()||{},c)}</div>`;
+    <span class="qty"><button type="button" data-f="m_${c.id}" onclick="qtyStep('${c.id}',-1)" aria-label="פחות">−</button>${q}<button type="button" data-f="p_${c.id}" onclick="qtyStep('${c.id}',1)" aria-label="עוד">+</button></span>
+      <button type="button" class="xbtn" onclick="delItem('${c.id}')" aria-label="מחק ${n}" title="מחק">✕</button></div>${sugHtml(ctxObj()||{},c)}</div>`;
 }
 function sumHtml(o){
   const chk=checksOf(o), auto=o.contents.filter(c=>c.src==='auto' && !c.check).length;
@@ -962,21 +966,21 @@ function sumHtml(o){
     ${chk?`<span class="row">${o.contents.some(c=>c.check)&&o.contents.some(c=>!c.check)?`<button type="button" class="btn ghost sm" onclick="onlyChk=!onlyChk;redraw()">${onlyChk?'הצג הכול':'רק לבדיקה'}</button>`:''}<button type="button" class="btn soft sm" onclick="okAll()">אשר הכול</button></span>`:''}</div>`;
 }
 const totTxt = o => { const t=totalQty(o); return t ? `סה״כ ${o.contents.some(c=>c.est||!c.qty)?'בערך ':''}${t} פריטים` : ''; };
-function listHtml(o, steppers){
+function listHtml(o){
   if(onlyChk && !o.contents.some(c=>c.check)) onlyChk=false;
-  return (onlyChk ? o.contents.filter(c=>c.check) : o.contents).map(c=>rowHtml(c,steppers)).join('') || '<span class="muted">עוד אין פריטים. אפשר להקליט או להוסיף כאן</span>';
+  return (onlyChk ? o.contents.filter(c=>c.check) : o.contents).map(rowHtml).join('') || '<span class="muted">עוד אין פריטים</span>';
 }
-function contInner(o, steppers){
+function contInner(o){
   return `<div class="row" style="justify-content:space-between"><div class="secTitle">📦 תכולה</div><span class="muted" id="contTot">${totTxt(o)}</span></div>
     <div id="sumBox">${sumHtml(o)}</div>
-    <div class="contents" id="contList">${listHtml(o,steppers)}</div>
+    <div class="contents" id="contList">${listHtml(o)}</div>
     <form class="row addrow" onsubmit="event.preventDefault();addItem()"><input type="text" id="newItem" enterkeyhint="send" autocomplete="off" placeholder='למשל: חולצות 4' aria-label="פריט וכמות. Enter מוסיף" list="itemList"><button class="btn soft sm" onpointerdown="event.preventDefault()">+ הוסף</button></form>
     <datalist id="itemList">${ITEM_WORDS.map(w=>`<option value="${esc(w)}">`).join('')}</datalist>`;
 }
 function drawContEdit(){   // only the rows are redrawn: the entry field is never replaced, so focus and keyboard stay
   const o=ctxObj(), st=RC?.kind==='draft'; if(!o) return;
-  if(st && !$('#contList')){ const el=$('#contEdit'); if(el) el.innerHTML=`<div class="panel" style="padding:10px">${contInner(o,true)}</div>`; }
-  else if($('#contList')){ const f=document.activeElement?.dataset?.f; $('#contList').innerHTML=listHtml(o,st); if(f) document.querySelector(`[data-f="${f}"]`)?.focus({preventScroll:true}); }
+  if(st && !$('#contList')){ const el=$('#contEdit'); if(el) el.innerHTML=`<div class="panel" style="padding:10px">${contInner(o)}</div>`; }
+  else if($('#contList')){ const f=document.activeElement?.dataset?.f; $('#contList').innerHTML=listHtml(o); if(f) document.querySelector(`[data-f="${f}"]`)?.focus({preventScroll:true}); }
   drawSum();
 }
 function drawSum(){
@@ -997,7 +1001,8 @@ function setQty(id, el){   // typed straight into the row; the row is patched in
 }
 /* "חולצות 4", "4 חולצות", "שלוש חולצות", "בערך 10 גרביים", "מעיל מידה 6" (a size, not a quantity); commas split rows */
 function parseTyped(text){
-  return text.split(/[,;\n]+/).map(p=>{
+  return text.split(/[,;\n]+/).flatMap(p=>{
+    const many=parseItems(p); if(many.length>1 && many.every(r=>!r.check)) return many.map(({name,qty,est})=>({name,qty,est}));
     let est=false, s=p.replace(/(^|\s)(בערך|סביב|~|כ-)\s*(?=\S)/g,(_,a)=>{ est=true; return a; }).replace(/([א-ת])(\d)/g,'$1 $2').replace(/(^|\s)[x×*](\d)/gi,'$1$2').replace(/(\d)[x×*](?=\s|$)/gi,'$1').trim(); if(!s) return null;
     const T=s.split(/\s+/), num=w=>/^\d{1,3}$/.test(w)?+w:NUM_WORDS[w]||null, L=T.length; let qty=null;
     if(L>1 && num(T[0])) qty=num(T.shift());
@@ -1009,14 +1014,14 @@ function parseTyped(text){
 }
 function addItem(){
   const inp=$('#newItem'), rows=parseTyped(inp.value); if(!rows.length){ if(inp.value.trim()) toast('כתבו גם את שם הפריט, למשל: חולצות 4'); inp.focus({preventScroll:true}); return; }
-  if(!canEdit()) return; const k=RC, o=ctxObj(), before=JSON.stringify(o.contents), oldGone=o.gone||[], top=inp.getBoundingClientRect().top; let joined='';
+  if(!canEdit()) return; const k=RC, o=ctxObj(), was=[], top=inp.getBoundingClientRect().top; let joined='';
   rows.forEach(r=>{ const key=rowKey(r.name), ex=o.contents.find(c=>keysOf(c).includes(key));
-    if(ex){ ex.keys=keysOf(ex); if(ex.qty || r.qty){ ex.est=!!(ex.est||r.est||!ex.qty||!r.qty); ex.qty=(ex.qty||0)+(r.qty||0); } ex.manual=true; joined=contentsLabel(ex); }
+    if(ex){ ex.keys=keysOf(ex); if(!was.some(w=>w.id===ex.id)) was.push({id:ex.id,qty:ex.qty,est:!!ex.est,manual:ex.manual}); if(ex.qty || r.qty){ ex.est=!!(ex.est||r.est||!ex.qty||!r.qty); ex.qty=(ex.qty||0)+(r.qty||0); } ex.manual=true; joined=contentsLabel(ex); }
     else o.contents.push({id:uid(), name:r.name, qty:r.qty, est:r.est, manual:true, src:'manual', keys:[key], heard:null, check:'', media:[], tags:[]});
     o.gone=(o.gone||[]).filter(g=>g!==key); });
   onlyChk=false; inp.value=''; ctxCommit(k,o,'items');
   inp.focus({preventScroll:true}); window.scrollBy(0, inp.getBoundingClientRect().top-top);   // the field stays under the finger, rows grow upwards
-  if(joined) undoToast(`צורף לשורה קיימת: ${joined}`, ()=>{ o.contents=JSON.parse(before); o.gone=oldGone; ctxCommit(k,o,'items'); });
+  if(joined) undoToast(`צורף לשורה קיימת: ${joined}`, ()=>{ was.forEach(w=>{ const c=o.contents.find(x=>x.id===w.id); if(c) Object.assign(c,w); }); ctxCommit(k,o,'items'); });
 }
 function delItem(id){
   if(!canEdit()) return; const k=RC, o=ctxObj(), i=o.contents.findIndex(c=>c.id===id); if(i<0) return;
@@ -1081,7 +1086,7 @@ function addCover(){
 function galleryHtml(o){
   return `${o.image_url?`<img class="photo" src="${o.image_url}" alt="תכולת ${o.bag_id}" ${o.image_id?`onclick="viewMedia('${o.image_id}')" style="cursor:zoom-in"`:''}>`:''}${o.media.length?`<div class="mstrip">${o.media.map(thumbHtml).join('')}</div>`:''}`;
 }
-function drawCover(){ const e=$('#cover'); if(!e) return; e.innerHTML=galleryHtml(draft); $('#phBtn').textContent=draft.image_url?'📷 צלם מחדש':'📷 צלם'; }
+function drawCover(){ const e=$('#cover'); if(!e) return; e.innerHTML=galleryHtml(draft); $('#phBtn').textContent=draft.image_url?'📷 שוב':'📷 צלם'; }
 
 function pickLoc(i){
   if(!canEdit()) return; const o=ctxObj(); let l = S.locations[i];
@@ -1110,10 +1115,10 @@ async function saveIntake(editing){
   if(old && n.con0!=null && conSig(old)!==n.con0) keepLost(old);   // changed on another device meanwhile
   delete n.loc0; delete n.con0;
   delete n.sample;
-  const secs = editing ? null : Math.round((Date.now()-startedAt)/1000), left=checksOf(n);
+  const secs = editing ? null : Math.round((d._recMs||0)/1000), left=checksOf(n);
   if(!putBag(n, editing ? 'תכולה עודכנה' : 'נארזה ותועדה')){ if(old) S.bags[d.bag_id]=old; else delete S.bags[d.bag_id]; return fail('⚠️ לא נשמר, אין מקום בדפדפן. הטיוטה עדיין כאן'); }
-  dropDraft(d); clearInterval(clockTimer); if(old) purge(idsOf(old)); purge(idsOf(d));
-  toast('נשמר ✓'+(left?` · נשארו ${left} לבדיקה`:!editing&&secs<=60?` תיעוד ב-${secs} שניות 🎯`:''));
+  dropDraft(d); if(old) purge(idsOf(old)); purge(idsOf(d));
+  toast('נשמר ✓'+(left?` · נשארו ${left} לבדיקה`:!editing&&secs>0&&secs<=60?` תיעוד ב-${secs} שניות 🎯`:''));
   if(location.hash.includes(d.bag_id)){ renderDocumented(getBag(d.bag_id)); window.scrollTo(0,0); }
 }
 
@@ -1133,7 +1138,7 @@ async function startRec(z){
   if(TRX) return toast('רגע, מתמלל הקלטה קודמת');
   if(REC) await stopRec(); else if(_stopping) await _stopping;
   if(REC || !draft || draft._dead) return;
-  if(!SRec && !canAudio()){ toast('הדפדפן לא תומך בהקלטה. אפשר להקליד, או להכתיב מהמקלדת'); $('#tx_'+z).focus(); return; }
+  if(!SRec && !canAudio()){ toast('הדפדפן לא תומך בהקלטה. אפשר להקליד, או להכתיב מהמקלדת'); showTx(z,true); $('#tx_'+z).focus(); return; }
   const d=draft, mode=S.recMode||'auto';
   const R=REC={zone:z, d, ms:0, t0:Date.now(), paused:false, seg:0, base:d.transcripts[z], first:true, sess:'', start:d.transcripts[z], pend:[], empties:0, opening:true};
   touch(); drawRecUI();
@@ -1195,7 +1200,7 @@ function resumeRec(){ const R=REC; if(!R) return; if(R.paused){ R.paused=false; 
   R.cut=false; listen(R); drawRecUI(); }
 function stopRec(){
   const R=REC; if(!R) return _stopping||Promise.resolve();
-  R.ms=recMs(R); R.paused=true; REC=null; clearInterval(recTick); try{ _lock?.release(); }catch(e){} _lock=null;
+  R.ms=R.opening?0:recMs(R); R.paused=true; REC=null; R.d._recMs=(R.d._recMs||0)+R.ms; clearInterval(recTick); try{ _lock?.release(); }catch(e){} _lock=null;
   _stopping=(async()=>{
     drawRecUI();
     if(R.sr) await new Promise(r=>{ const t=setTimeout(r,1500); R.srEnd=()=>{clearTimeout(t);r();}; try{ R.sr.stop(); }catch(e){ r(); } });
@@ -1209,13 +1214,16 @@ function stopRec(){
 function drawRecUI(){
   for(const z in ZONES){
     const el=$('#rb_'+z); if(!el) continue; const on=REC && REC.zone===z && REC.d===draft, tx=$('#tx_'+z);
-    tx.readOnly=!!on || TRX?.zone===z;
+    tx.readOnly=!!on || TRX?.zone===z; showTx(z);
     el.innerHTML = on ? `<button type="button" class="sideBtn" onclick="${REC.paused||REC.cut?'resumeRec()':'pauseRec()'}">${REC.paused||REC.cut?'▶ המשך':'⏸ השהה'}</button><button type="button" class="sideBtn rec" onclick="stopRec()">סיום</button>`
-      : `<button type="button" class="sideBtn" ${_stopping||TRX?'disabled':''} onclick="startRec('${z}')">🎙 ${draft.transcripts[z].trim()||draft.recs.some(r=>r.zone===z)?'המשך הקלטה':'הקלט'}</button>`;
+      : `<button type="button" class="sideBtn" ${_stopping||TRX?'disabled':''} title="התחל הקלטה" aria-label="התחל הקלטה: ${ZONES[z].title}" onclick="startRec('${z}')">🎙 ${draft.transcripts[z].trim()||draft.recs.some(r=>r.zone===z)?'המשך':'הקלט'}</button>`;
   }
   drawRecStatus();
 }
+/* the clock stays at 0:00 until "record" is pressed, runs only while recording, and stops with pause / finish */
+function drawClock(){ const c=$('#clock'); if(!c || !draft) return; const s=Math.floor(((draft._recMs||0)+(REC && REC.d===draft && !REC.opening ? recMs(REC) : 0))/1000); c.textContent=mmss(s); c.style.color=s>60?'var(--bad)':''; }
 function drawRecStatus(){
+  drawClock();
   for(const z in ZONES){
     const el=$('#rs_'+z); if(!el) continue; const R=REC && REC.zone===z && REC.d===draft ? REC : null; let t='';
     if(TRX && TRX.zone===z) t=`<i class="spin"></i> מתמלל ${mmss(TRX.at)} / ${mmss(TRX.secs)} <button type="button" class="btn ghost sm" onclick="TRX.stop()">עצור</button>`;
@@ -1299,8 +1307,8 @@ function renderDocumented(b){
       ${hasDraft(id)?`<div class="note"><span>📝 יש עדכון שלא נשמר</span><button class="btn sm" onclick="renderIntake(getBag('${id}'),true)">המשך</button></div>`:''}
       ${galleryHtml(b)||'<div class="panel muted" style="text-align:center">📦 אין תמונה</div>'}
       <div class="row"><button class="sideBtn" onclick="addMedia(null,'image')">📷 הוסף תמונה</button><button class="sideBtn" onclick="addMedia(null,'video')">🎬 הוסף סרטון</button></div>
-      <div class="panel"><div class="secTitle">🏷 תיאור <span class="muted">לחיצה על קטגוריה מתקנת רק אותה</span></div><div id="tagEdit">${descHtml(b)}</div></div>
-      <div class="panel">${contInner(b,false)}</div>
+      <div class="panel"><div class="secTitle">🏷 תיאור </div><div id="tagEdit">${descHtml(b)}</div></div>
+      <div class="panel">${contInner(b)}</div>
       ${transcriptHtml(b)}
       <div class="panel stack">
         <dl class="kv">
@@ -1327,19 +1335,27 @@ function renderDocumented(b){
 
 /* ================= Moving an item to a better matching bag ================= */
 const DIMS=['sizes','seasons','categories'];
-function wantOf(c){ const x=extractTags(c.name); return {sizes:x.sizes, seasons:x.seasons.length===1?x.seasons:[], categories:x.categories}; }
+/* basic garment -> season map; used only for move suggestions, never to change a bag's own tags */
+const GARMENT_SEASON = { 'חורף':/מעיל|סוודר|פליז|מגפ|מגף|צעיפ|צעיף|כפפ|צמר|גשם|פוטר|דובון|גטקס|טרנינג|סרבל שלג/, 'קיץ':/בגד(י)?\s*ים(?![א-ת])|גופיי|גופית|גופיו|גופיה|מכנסונ|מכנס\S*\s+קצר|שורט|סנדל|כפכפ|שרוול\S*\s+קצר|חולצ\S*\s+קצר/ };
+function wantOf(c){
+  const x=extractTags(c.name), n=nt(c.name), said=['חורף','קיץ','מעבר'].filter(s=>n.includes(s)), worn=Object.keys(GARMENT_SEASON).filter(s=>GARMENT_SEASON[s].test(n));
+  const se=said.length?said:x.seasons.includes('מעבר')||x.seasons.includes('רב-עונתי')?x.seasons:worn;   // a season said in the name wins over the garment type
+  return {sizes:x.sizes, seasons:se.length===1?se:[], categories:x.categories};
+}
 const dimFits = (d,want,have) => have.some(v=>want.includes(v)) || (d==='seasons' && have.includes('רב-עונתי')) || (d==='categories' && have.includes('יוניסקס') && !want.includes('מצעים ומגבות'));
 /* suggests only when something in the item's own name contradicts this bag, and another bag at home fits everything */
+/* a season cleared by hand counts as a mismatch too */
 function suggestFor(o,c){
-  if(c.stay) return null; const want=wantOf(c), off=DIMS.filter(d=>want[d].length && o.tags[d].length && !dimFits(d,want[d],o.tags[d])); if(!off.length) return null;
+  if(c.stay===true) return null; const want=wantOf(c), off=DIMS.filter(d=>want[d].length && (o.tags[d].length ? !dimFits(d,want[d],o.tags[d]) : d==='seasons' && o.manual.seasons)); if(!off.length) return null;
   let best=null, top=-1;
-  bagIds().forEach(id=>{ const t=S.bags[id]; if(!t || id===o.bag_id || t.status!==STATUS.HOME || hasDraft(id) || (t.sample && !o.sample)) return;
+  bagIds().forEach(id=>{ const t=S.bags[id]; if(!t || id===o.bag_id || t.status!==STATUS.HOME || hasDraft(id)) return;
     let score=0; for(const d of DIMS){ const w=want[d].length?want[d]:o.tags[d], h=t.tags[d]; if(off.includes(d) && !h.length) return; if(!w.length || !h.length) continue; if(!dimFits(d,w,h)) return; score+=h.some(v=>w.includes(v))?2:1; }
+    if(t.sample && !o.sample) score-=.5;                              // a real bag wins over a demo bag
     if(score>top){ top=score; best=t; } });
-  return best && {id:best.bag_id, why:[...best.tags.sizes.length?['מידה '+best.tags.sizes.join(', ')]:[], ...best.tags.seasons, ...best.tags.categories].join(' · ')};
+  return best && c.stay!==best.bag_id && {id:best.bag_id, why:[...best.tags.sizes.length?['מידה '+best.tags.sizes.join(', ')]:[], ...best.tags.seasons, ...best.tags.categories].join(' · ')};
 }
-function sugHtml(o,c){ const s=suggestFor(o,c); return s ? `<div class="sug"><span>💡 מתאים יותר ל-<b>${s.id}</b> <small>(${esc(s.why)})</small></span><span class="row"><button type="button" class="btn soft sm" onclick="openTransfer('${c.id}','${s.id}')">העבר</button><button type="button" class="linkbtn" onclick="stayItem('${c.id}')">השאר כאן</button></span></div>` : ''; }
-function stayItem(id){ changeItem(id,c=>{ c.stay=true; }); }
+function sugHtml(o,c){ const s=suggestFor(o,c); return s ? `<div class="sug" role="group" aria-label="המלצת העברה"><span>💡 להעביר ל-<b>${s.id}</b>? <small>${esc(s.why)}</small></span><span class="row"><button type="button" class="btn sm" onclick="doTransfer('${c.id}','${s.id}')">קבל</button><button type="button" class="btn ghost sm" onclick="stayItem('${c.id}','${s.id}')">בטל</button></span></div>` : ''; }
+function stayItem(id,to){ const open=!!$('#iName'); changeItem(id,c=>{ c.stay=to; }); if(open) openItem(id); }
 const moveTargets = o => bagIds().map(getBag).filter(t=>t.bag_id!==o.bag_id && t.status!==STATUS.LENT && !hasDraft(t.bag_id));
 function openTransfer(id, to){
   if(!to || !canEdit()) return; const o=ctxObj(), c=itemOf(id), t=getBag(to); if(!c) return;
@@ -1359,12 +1375,14 @@ function doTransfer(id, to){
   if(!canEdit()) return; const k=RC, o=ctxObj(), from=o.bag_id, c=o.contents.find(x=>x.id===id), had=!!S.bags[to], t=getBag(to); if(!c) return;
   if(t.status===STATUS.LENT || hasDraft(to)){ toast('אי אפשר להעביר לשקית הזו כרגע'); return; }
   const q=parseInt($('#mvQty')?.value,10); if($('#mvQty') && !(q>0)){ toast('כמה להעביר?'); return; }
-  const n=c.qty>1 ? Math.min(q,c.qty) : null, part=n!=null && n<c.qty, isDraft=k.kind==='draft', src=isDraft?S.bags[from]:o;
+  const n=c.qty>1 && q>0 ? Math.min(q,c.qty) : null,   // accepted straight from the card: the whole row
+     part=n!=null && n<c.qty, isDraft=k.kind==='draft', src=isDraft?S.bags[from]:o;
   const old={t:cleanCopy(t), src:src?cleanCopy(src):null, contents:cleanCopy(o.contents), gone:[...(o.gone||[])], con0:o.con0};
   const m={...cleanCopy(c), check:'', manual:true, src:'saved', stay:false}; if(part){ m.id=uid(); m.qty=n; m.media=[]; }
   if(t.status===STATUS.EMPTY){ const w=wantOf(c); t.status=STATUS.HOME; t.holder=null; DIMS.forEach(d=>{ if(!t.tags[d].length) t.tags[d]=[...(w[d].length?w[d]:o.tags[d])]; }); }
   const ex=t.contents.find(x=>keysOf(x).some(y=>keysOf(m).includes(y)));
   if(ex){ if(!ex.qty || !m.qty) ex.est=true; ex.qty=(ex.qty||0)+(m.qty||0)||null; ex.est=!!(ex.est||m.est); ex.keys=[...new Set([...keysOf(ex),...keysOf(m)])]; ex.media.push(...m.media); ex.tags=[...new Set([...ex.tags,...m.tags])]; } else t.contents.push(m);
+  delete t.sample;                                                    // it now holds a real item, so clearing the demo data must not remove it
   t.gone=(t.gone||[]).filter(g=>!keysOf(m).includes(g));
   takeOut(o,id,n); if(isDraft && src){ takeOut(src,id,n); o.con0=conSig(src); }
   const what=(part?n+' ':m.qty?m.qty+' ':'')+c.name, at=new Date().toISOString();
@@ -1373,9 +1391,9 @@ function doTransfer(id, to){
   S.bags[to]=t;                                                       // both bags are written in one save: either both change or neither
   const back=()=>{ if(had) S.bags[to]=old.t; else delete S.bags[to]; if(old.src) S.bags[from]=old.src; if(isDraft){ o.contents=old.contents; o.gone=old.gone; o.con0=old.con0; } };
   if(!save()){ back(); save(); if(isDraft) touch(); closeModal(); toast('⚠️ ההעברה לא נשמרה, אין מקום בדפדפן. שום דבר לא השתנה'); return; }
-  if(isDraft) touch(); closeModal(); showItems(k);
-  undoToast(`${what} → ${to}`, ()=>{
-    if(S.bags[to]?.updated_at!==at || (old.src && S.bags[from]?.updated_at!==at && old.src.status!==STATUS.EMPTY) || (isDraft && o._dead)){ setTimeout(()=>toast('השקיות השתנו בינתיים. אפשר להעביר בחזרה מתוך הפריט'),50); return false; }
+  if(isDraft) touch(); closeModal(); showItems(k); const after=JSON.stringify(o.contents);
+  undoToast(`הועבר ל-${to}: ${what}`, ()=>{
+    if((isDraft && JSON.stringify(o.contents)!==after) || S.bags[to]?.updated_at!==at || (old.src && S.bags[from]?.updated_at!==at && old.src.status!==STATUS.EMPTY) || (isDraft && o._dead)){ setTimeout(()=>toast('השקיות השתנו בינתיים. אפשר להעביר בחזרה מתוך הפריט'),50); return false; }
     back(); const now=new Date().toISOString(); [to,from].forEach(i=>{ if(S.bags[i]) S.bags[i].updated_at=now; }); save(); if(isDraft) touch(); showItems(k);
   });
 }
