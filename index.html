@@ -207,7 +207,7 @@ nav.tabbar a b .bi{width:21px;height:21px;vertical-align:0}
 .grow{flex:1;min-width:0}
 .stepHead .row{flex-wrap:nowrap}
 .recline{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.recline:empty{display:none}
+.recline:empty,#syncLine:empty{display:none}
 .recrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 0}
 .recrow audio{height:36px;max-width:100%;flex:1 1 200px}
 .spin,#busy i{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:spin .8s linear infinite}
@@ -243,6 +243,28 @@ details>summary{cursor:pointer;font-weight:600}
 .lbprev{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),460px));gap:14px;justify-content:center}
 .lbpage{width:100%;height:auto;display:block;background:#fff;box-shadow:0 1px 8px rgba(0,0,0,.18)}
 @media(max-width:420px){.stepHead{flex-wrap:wrap}.sideBtn{padding:7px 11px}}
+/* ===== description tiles, smart rows, live dictation, moves ===== */
+html{overflow-anchor:none}
+.desc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:560px){.desc{grid-template-columns:1fr 1fr}} body[data-layout=mobile] .desc{grid-template-columns:1fr 1fr}
+.dtile{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:8px 10px;cursor:pointer;text-align:start;display:flex;flex-direction:column;min-width:0}
+.dtile small{color:var(--muted);font-size:13px} .dtile b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%} .dtile i{font-style:normal;font-size:12px;color:var(--lent)}
+.dtile.has{background:var(--brand-soft);border-color:transparent} .dtile.warn{background:var(--lent-bg);border-color:var(--lent)} .dtile.open{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand)} .dtile:disabled{cursor:default}
+.dopts{margin-top:10px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.cwrap{border-bottom:1px solid var(--line)} .cwrap:last-child{border-bottom:0} .cwrap .crow{border-bottom:0}
+.cwrap .crow{flex-wrap:wrap;justify-content:flex-end} .crow .nm{flex:1 1 74px}
+@media(max-width:350px){.step{flex-direction:column} .step>.stack{width:100%} header.top .hbtn{padding:6px 8px;font-size:12px}}
+.qin{width:46px !important;height:30px;border:1.5px solid var(--line);border-radius:8px;text-align:center;font-weight:800;background:#fff;color:var(--brand);padding:0;font-size:16px;direction:ltr;flex-shrink:0}
+.qty .qin{border:0;border-radius:0;color:inherit} .qin.est{color:var(--lent)} .qin:focus{outline:2px solid var(--brand);outline-offset:-2px}
+.xbtn{border:0;background:none;color:var(--muted);width:28px;height:28px;border-radius:50%;font-size:12px;line-height:1;cursor:pointer;margin-inline-start:10px;padding:0;opacity:.55;flex-shrink:0}
+.xbtn:hover,.xbtn:focus-visible{background:var(--bad-bg);color:var(--bad);opacity:1}
+@media(hover:hover){.crow .xbtn{opacity:0} .crow:hover .xbtn,.crow:focus-within .xbtn{opacity:.7} .crow .xbtn:hover,.crow .xbtn:focus-visible{opacity:1}}
+.sug{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--t2);color:var(--t2i);border-radius:10px;padding:7px 10px;font-size:14px;margin:0 0 8px}
+.linkbtn{border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer;font-size:13px;padding:6px}
+.moveline{display:flex;gap:12px;align-items:center;font-size:20px}
+.livebox{border:1.5px dashed var(--line);border-radius:12px;padding:10px} .livebox summary small{color:var(--muted);font-weight:400} .livebox .stack{margin-top:8px} .livebox .stepHead b:empty{display:none}
+.livesum{font-weight:600;color:var(--brand)} .livesum:empty{display:none}
+.limits{margin:10px 0 0;padding-inline-start:20px;display:flex;flex-direction:column;gap:8px;font-size:15px}
 /* ===== Layout modes: body[data-layout=mobile|desktop] ===== */
 .dnav{display:none}
 .lsw{display:flex;gap:6px;flex-wrap:wrap}
@@ -290,7 +312,7 @@ const bagIcon = (cls="bi") => `<svg class="${cls}" viewBox="0 0 64 64" aria-hidd
 const STATUS = { EMPTY:'ריקה', HOME:'מאוחסנת בבית', LENT:'הועברה/מושאלת' };
 const STATUS_SHORT = { [STATUS.HOME]:'בבית', [STATUS.LENT]:'מושאל', [STATUS.EMPTY]:'ריק' };
 const STATUS_CLASS = { [STATUS.HOME]:'home', [STATUS.LENT]:'lent', [STATUS.EMPTY]:'empty' };
-const SIZES = ['0-6m','6-12m','12-18m','2','4','6','8','10','מבוגרים'];
+const SIZES = ['0-6m','6-12m','12-18m','2','3','4','5','6','7','8','9','10','11','12','13','14','מבוגרים'];
 const SEASONS = ['חורף','קיץ','מעבר','רב-עונתי'];
 const CATS = ['בנים','בנות','יוניסקס','מצעים ומגבות'];
 const ROLE_LABEL = { admin:'מנהל/ת הקהילה', member:'חבר/ה בקהילה', pending:'ממתין לאישור' };
@@ -310,7 +332,7 @@ function normBag(b){
   b.tags = Object.assign({sizes:[],seasons:[],categories:[],items:[]}, b.tags);
   if(!b.contents) b.contents = (b.tags.items||[]).map(n=>({name:n, qty:null}));
   b.contents.forEach(c=>{ if(!c.id) c.id=uid(); if(!c.media) c.media=[]; if(!c.tags) c.tags=[]; });
-  b.transcripts = Object.assign({meta:'',items:''}, b.transcripts); if(b.voice_note && !b.transcripts.meta && !b.transcripts.items) b.transcripts.items=b.voice_note;   // old single recording -> items zone
+  b.transcripts = Object.assign({meta:'',items:'',live:''}, b.transcripts); if(b.voice_note && !b.transcripts.meta && !b.transcripts.items && !b.transcripts.live) b.transcripts.items=b.voice_note;   // old single recording -> items zone
   if(!b.communities) b.communities=[]; if(!b.media) b.media=[]; if(!b.recs) b.recs=[]; if(!b.history) b.history=[];
   if(!b.manual) b.manual={}; if(!b.metaChk) b.metaChk={};
   return b;
@@ -322,7 +344,7 @@ function migrateState(s){
   s.schema = SCHEMA; return s;
 }
 function getBag(id){ return S.bags[id] ? normBag(S.bags[id]) : blankBag(id); }
-const contentsLabel = c => (c.qty ? c.qty+' ' : '') + c.name;
+const contentsLabel = c => (c.qty ? (c.est?'~':'')+c.qty+' ' : '') + c.name;
 const totalQty = b => b.contents.reduce((s,c)=>s+(c.qty||0),0);
 const cover = b => b.image_url || (b.media||[]).map(m=>m.thumb).find(Boolean) || '';
 const checksOf = b => b.contents.filter(c=>c.check).length + ['sizes','seasons','categories'].filter(k=>b.metaChk[k]).length;
@@ -361,7 +383,7 @@ async function recBlobs(id){
   return Object.keys(segs).sort((a,b)=>a-b).map(k=>new Blob(segs[k],{type:segs[k][0].type||'audio/webm'}));
 }
 const idsOf = b => !b ? [] : [b.image_id, ...(b.media||[]).map(m=>m.id), ...(b.contents||[]).flatMap(c=>(c.media||[]).map(m=>m.id)), ...(b.recs||[]).map(r=>r.id)].filter(Boolean);
-function allRefs(){ const s=new Set(Object.values(S.bags).flatMap(idsOf)); draftKeys().forEach(k=>{ try{ idsOf(JSON.parse(localStorage.getItem(k))).forEach(i=>s.add(i)); }catch(e){} }); if(draft && !draft._dead) idsOf(draft).forEach(i=>s.add(i)); return s; }
+function allRefs(){ const s=new Set([...Object.values(S.bags),...lostList().map(l=>l.bag)].flatMap(idsOf)); draftKeys().forEach(k=>{ try{ idsOf(JSON.parse(localStorage.getItem(k))).forEach(i=>s.add(i)); }catch(e){} }); if(draft && !draft._dead) idsOf(draft).forEach(i=>s.add(i)); return s; }
 async function purge(ids){ const refs=allRefs(); for(const id of ids){ if(refs.has(id)) continue; try{ await idb('media','readwrite',s=>s.delete(id)); await idb('chunks','readwrite',s=>s.delete(recRange(id))); }catch(e){} } }
 async function gcMedia(){   // leftovers from closed tabs, only when older than a day
   try{ const old=Date.now()-864e5, ids=new Set();
@@ -417,7 +439,7 @@ async function viewMedia(mid){
   const o=RC && ctxObj(), it=o ? [...(o.media||[]), ...o.contents.flatMap(c=>c.media)].find(m=>m.id===mid) : null;
   const canDel = !!it && !(RC.kind==='bag' && hasDraft(RC.id));
   const del = canDel ? `<button class="btn danger" onclick="delMedia('${mid}')">🗑 מחק</button>` : '';
-  if(!blob){ modal(`<h2>הקובץ לא נמצא במכשיר הזה</h2><span class="muted">כנראה שוחזר גיבוי ללא מדיה. התמונה הקטנה עדיין מוצגת.</span><div class="row">${del}<button class="btn ghost" onclick="closeModal()">סגור</button></div>`); return; }
+  if(!blob){ modal(`<h2>הקובץ לא נמצא במכשיר הזה</h2><span class="muted">כנראה נוצר במכשיר אחר, או ששוחזר גיבוי ללא מדיה.</span>${it?.thumb?`<img class="full" src="${it.thumb}" alt="">`:''}<div class="row">${del}<button class="btn ghost" onclick="closeModal()">סגור</button></div>`); return; }
   const u=URL.createObjectURL(blob); 
   modal(`${blob.type.startsWith('video/') || it?.kind==='video' ? `<video class="full" src="${u}" controls playsinline autoplay muted></video>` : `<img class="full" src="${u}" alt="">`}
     <div class="row">${del}<button class="btn ghost" style="flex:1" onclick="closeModal()">סגור</button></div>`);
@@ -437,7 +459,7 @@ function undoToast(msg, undo, expire, ms=10000){
   t.innerHTML=`<span>${esc(msg)}</span><button>↩️ ביטול</button><i style="animation-duration:${ms}ms"></i>`;
   const me={ end(){ if(_undo!==me) return; _undo=null; clearTimeout(tm); t.remove(); expire && expire(); } };
   const tm=setTimeout(()=>me.end(), ms); _undo=me;
-  t.querySelector('button').onclick=()=>{ _undo=null; clearTimeout(tm); t.remove(); undo(); toast('שוחזר ✓'); };
+  t.querySelector('button').onclick=()=>{ _undo=null; clearTimeout(tm); t.remove(); if(undo()!==false) toast('שוחזר ✓'); };
   document.body.appendChild(t);
 }
 
@@ -445,11 +467,11 @@ let S = load();
 function load(){
   let s = null;
   try{ s = JSON.parse(localStorage.getItem(STORE_KEY)); }catch(e){}
-  if(!s || !s.bags) s = defaultState(); else s = Object.assign(defaultState(), s);
+  if(!s || !s.bags){ s = defaultState(); localStorage.removeItem('ziply.sync'); } else s = Object.assign(defaultState(), s);
   if(!s._seeded){ seedSample(s); s._seeded = true; }
   return migrateState(s);
 }
-function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(S)); return true; }catch(e){ toast('⚠️ אין מספיק מקום בדפדפן – כדאי לייצא גיבוי'); return false; } }
+function save(quiet){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(S)); if(!quiet) schedSync(); return true; }catch(e){ toast('⚠️ אין מספיק מקום בדפדפן – כדאי לייצא גיבוי'); return false; } }
 function uid(){ return Math.random().toString(36).slice(2,9); }
 const pad = n => String(n).padStart(2,'0');
 const bagIds = () => Array.from({length:S.bagCount},(_,i)=>'BAG-'+pad(i+1));
@@ -525,7 +547,9 @@ async function copyText(t){
   catch(e){ const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
   toast('הועתק ✓');
 }
-const nextSize = s => { const i=SIZES.indexOf(s); return (i>=0 && i<SIZES.length-1 && s!=='מבוגרים') ? SIZES[i+1] : null; };
+/* labels are mostly even: from an odd age the next label up fits too, and "next size" stays an even label */
+const sizeHits = s => /^\d+$/.test(s) && s%2 ? [s,SIZES[SIZES.indexOf(s)+1]] : [s];
+const nextSize = s => { if(s==='12-18m') return '2'; if(/^\d+$/.test(s)) return +s>=13 ? 'מבוגרים' : String(+s+(s%2?1:2)); const i=SIZES.indexOf(s); return i>=0 && s!=='מבוגרים' ? SIZES[i+1] : null; };
 const initials = n => (n||'?').trim().charAt(0);
 
 /* ================= Smart tag extraction (local, free) ================= */
@@ -542,8 +566,8 @@ const ITEM_WORDS = ['מעיל','מעילים','סוודר','סוודרים','ח�
 function extractTags(text){
   const t = ' ' + (text||'') + ' ';
   const out = {sizes:[],seasons:[],categories:[],items:[]};
-  [...t.matchAll(/(?:מידה|מידות|גיל|גילאי|בן|בת|לגיל|size)\s*(\d{1,2})(?:\s*[-–ו]\s*(\d{1,2}))?/gi)].forEach(m=>{
-    [m[1],m[2]].filter(Boolean).forEach(n=>{ const s=nearestSize(+n); if(s && !out.sizes.includes(s)) out.sizes.push(s); }); });
+  [...t.matchAll(/(?:מידה|מידות|גיל|גילאי|בן|בת|לגיל|size)\s*(\d{1,2})(?:\s*([-–ו]|עד)\s*(\d{1,2}))?/gi)].forEach(m=>{
+    [m[1],...(m[2]!=='ו'?ageRange(+m[1],+m[3]):[]),m[3]].filter(Boolean).forEach(n=>{ const s=nearestSize(+n); if(s && !out.sizes.includes(s)) out.sizes.push(s); }); });
   SIZE_WORDS.forEach(([re,s])=>{ if(re.test(t) && !out.sizes.includes(s)) out.sizes.push(s); });
   for(const [k,re] of Object.entries(SEASON_WORDS)) if(re.test(t)) out.seasons.push(k);
   if(out.seasons.length>1 && out.seasons.includes('רב-עונתי')) out.seasons=['רב-עונתי'];
@@ -567,6 +591,7 @@ function parseMeta(text){
      .replace(/(בן|בת|גיל)\s+שנה/g,(_,a)=>{ add('sizes','12-18m'); return ' '+a+' '; });
   if(SIZE_WORDS[0][0].test(t)) add('sizes','0-6m');
   if(SIZE_WORDS[3][0].test(t)) add('sizes','מבוגרים');
+  t=t.replace(/(\d+)\s*(?:-|עד)\s*(\d+)/g,(_,a,b)=>[a,...ageRange(+a,+b),b].join(' '));
   const odd=[];
   (t.match(/\d+/g)||[]).forEach(n=>{ const s=SIZES.includes(n) ? n : +n<=1 ? '12-18m' : nearestSize(+n); if(s!==n) odd.push(`שמעתי ${n}, נבחר ${s}`); add('sizes',s); });
   if(odd.length) out.chk.sizes=odd.join(' · ');
@@ -585,8 +610,11 @@ const KNOWN = [...new Set([...ITEM_WORDS,...MORE_ITEMS].map(nt))].map(w=>w.split
 const stem1 = w => { const s=w.replace(/^ה(?=.{3,})/,'').replace(/(יים|ים|ות|ה|ת|י)$/,'').replace(/י+$/,''); return s.length>=2 ? s : w; };
 const rowKey = name => { const [a,...r]=nt(name).trim().toLowerCase().split(/\s+/); return [stem1(a||''),...r].join(' '); };
 const W_FILL=/^(יש|ויש|לי|לנו|פה|כאן|אז|גם|אה|אהה|אמ|אממ|כן|טוב|בשקית|בתוך|שקית|הנה|זה|וזהו|זהו|את|שם|עכשיו|סך|הכל|הכול|בסדר)$/, W_BREAK=/^(וגם|ואז|ועוד|עוד|פלוס|בנוסף)$/, W_VAGUE=/^(כמה|הרבה|קצת|המון|מלא|מספר)$/, W_APPROX=/^(בערך|איזה|אולי|כמעט|סביב)$/, W_SIZE=/^[בלו]?(מידה|מידות|גיל|גילאי)$/, W_UNIT=/^(זוגות|יחידות|חתיכות)$/;
-function parseItems(text){
-  const rows=[]; const clean=nt(text||'').replace(/(\d)([א-ת])/g,'$1 $2').replace(/(^|\s)ו-?(\d)/g,'$1$2').replace(/(\d)\s*-\s*(\d)/g,'$1-$2');
+/* live = talk while sorting: small talk without a known garment is skipped, the raw text keeps everything */
+const W_UNITS=/^(דקות|דקה|שעות|שעה|שניות|פעמים|פעם|שקל|שקלים|אחוז)$/;
+const W_CHAT=/^(וואי|וואו|אוי|איזה|איזו|חמוד|חמודה|חמודים|חמודות|יפה|יפים|יפות|יאללה|אוקיי|אוקי|רגע|תראה|תראי|תביא|תביאי|הופ|מה|למה|איפה|לא|אבא|אמא|סבבה|מושלם|תודה|בבקשה|וזה|הזה|הזאת|האלה)$/;
+function parseItems(text, live){
+  const rows=[]; const clean=nt(text||'').replace(/ערימ(ה|ת) של|ערימת|חבילה של|חופן/g,'כמה').replace(/(^|\s)כ-?(\d)/g,'$1בערך $2').replace(/(\d)([א-ת])/g,'$1 $2').replace(/(^|\s)ו-?(\d)/g,'$1$2').replace(/(\d)\s*-\s*(\d)/g,'$1-$2');
   clean.split(/[,.;:\n!?]+/).forEach(clause=>{
     const T=clause.trim().split(/\s+/).filter(Boolean), segs=[]; let cur=null, approx=false;
     const seg=q=>{ cur={q,w:[],known:false,vague:false,approx}; approx=false; segs.push(cur); };
@@ -596,6 +624,7 @@ function parseItems(text){
     const known=i=>{ for(const k of KNOWN){ for(const f of [x=>x, un, x=>un(x).replace(/^ה/,'')]) if(f(T[i])===k[0] && k.every((p,j)=>j===0 || T[i+j]===p)) return {n:k.length, w:k}; } return null; };
     for(let i=0;i<T.length;){
       const w=T[i];
+      if(live && (W_CHAT.test(w) || (cur && cur.known && cur.tail>=1 && !known(i) && !num(i) && !W_SIZE.test(w) && !W_APPROX.test(w) && !W_VAGUE.test(un(w)) && !W_BREAK.test(w)))){ cur=null; approx=false; i++; continue; }
       if(W_SIZE.test(w)){ if(!cur) seg(null); cur.w.push(un(w)); i++; while(i<T.length && (/^\d/.test(T[i]) || T[i]==='עד' || (NUM_WORDS[T[i]] && /מיד|גיל|עד/.test(T[i-1])))) cur.w.push(T[i++]); continue; }
       if(W_APPROX.test(w)){ approx=true; i++; continue; }
       if(W_VAGUE.test(un(w))){ seg(null); cur.vague=true; i++; continue; }
@@ -606,29 +635,26 @@ function parseItems(text){
       if(W_BREAK.test(w)){ cur=null; i++; continue; }
       if(k){ if(!cur || cur.known || (w[0]==='ו' && k.w[0]!==w && cur.w.length)) seg(null); cur.w.push(...k.w); cur.known=true; i+=k.n; continue; }
       if((!cur || !cur.w.length) && W_FILL.test(w)){ i++; continue; }
-      if(!cur) seg(null); if(cur.known && /^ו.{3,}/.test(w)) cur.two=true; cur.w.push(w); i++;
+      if(!cur) seg(null); if(cur.known && /^ו.{3,}/.test(w)) cur.two=true; if(cur.known) cur.tail=(cur.tail||0)+1; cur.w.push(w); i++;
     }
     // "מעילים 3 סוודרים 5": quantities come after the item
     const last=segs[segs.length-1];
     if(last && last.q!=null && !last.w.length){ if(segs.length>1 && segs[0].q==null) for(let j=0;j<segs.length-1;j++) segs[j].q=segs[j+1].q; segs.pop(); }
     segs.filter(s=>s.w.length).forEach(s=>{
       const name=s.w.join(' '); let qty=s.q||null, check='';
-      if(!s.known) check='פריט לא מוכר, כדאי לוודא';
-      if(qty==null){ if(s.vague) check='כמות לא ברורה'; else if(s.known && !/(ים|ות|י)$/.test(s.w[0])) qty=1; else check=check||'חסרה כמות'; }
-      else if(s.approx) check='כמות משוערת'; else if(qty>50) check='כמות גבוהה, כדאי לוודא';
+      if(!s.known){ if(live && (!qty || s.w.length>3 || W_UNITS.test(s.w[0]))) return; check='פריט לא מוכר, כדאי לוודא'; }
+      const est=!!qty && s.approx;                                        // an estimate or a missing count is fine: nobody has to count every item
+      if(qty==null && !s.vague && s.known && !/(ים|ות|י)$/.test(s.w[0])) qty=1;
+      if(qty>50 && !est) check=check||'כמות גבוהה, כדאי לוודא';
       if(!check && s.two) check='אולי שני פריטים שונים'; if(!check && s.w.length>5) check='תיאור ארוך, כדאי לוודא';
       const key=rowKey(name), ex=rows.find(r=>r.key===key);
-      if(ex){ ex.qty=(ex.qty||0)+(qty||0)||null; ex.check=ex.check||check; if(name.length>ex.name.length) ex.name=name; } else rows.push({key,name,qty,check});
+      if(ex){ ex.qty=(ex.qty||0)+(qty||0)||null; ex.est=ex.est||est; ex.check=ex.check||check; if(name.length>ex.name.length) ex.name=name; } else rows.push({key,name,qty,est,check});
     });
   });
   return rows;
 }
-function nearestSize(n){
-  if(n<=1) return null; if(n>12) return 'מבוגרים';
-  const opts=[2,4,6,8,10]; let best=opts[0];
-  opts.forEach(o=>{ if(Math.abs(o-n)<Math.abs(best-n) || (Math.abs(o-n)===Math.abs(best-n) && o>best)) best=o; });
-  return String(best);
-}
+function nearestSize(n){ return n<=1 ? null : n>14 ? 'מבוגרים' : String(n); }
+const ageRange = (a,b) => b>a && b<=14 && b-a<=6 ? Array.from({length:b-a+1},(_,i)=>String(+a+i)) : [];
 
 /* ================= Natural-language search ================= */
 function bagText(b){
@@ -639,7 +665,7 @@ function bagText(b){
 function searchMatch(b, q){
   q = q.trim().toLowerCase(); if(!q) return true;
   const p = extractTags(q);
-  if(p.sizes.length && !p.sizes.some(s=>b.tags.sizes.includes(s))) return false;
+  if(p.sizes.length && !p.sizes.flatMap(sizeHits).some(s=>b.tags.sizes.includes(s))) return false;
   if(p.seasons.length && !p.seasons.some(s=>b.tags.seasons.includes(s) || b.tags.seasons.includes('רב-עונתי')) && !p.seasons.some(s=>bagText(b).includes(s))) return false;
   if(p.categories.length && !p.categories.some(c=>b.tags.categories.includes(c) || (c!=='מצעים ומגבות' && b.tags.categories.includes('יוניסקס')))) return false;
   const stop = /^(אצל|מושאל|מושאלת|מידה|מידות|גיל|גילאי|בן|בת|לגיל|של|עם|ל|ה|את|איפה|יש|שקית|שקיות|ב|לילד|לילדה|הקטן|הקטנה|הגדול|הגדולה|\d+|חורף|קיץ|מעבר|בנים|בנות|יוניסקס)$/;
@@ -725,7 +751,7 @@ function renderBags(){
   const search = `<div class="search"><input type="search" id="q" placeholder='חיפוש חופשי: "מעיל מידה 4", "חורף", "מחסן", "אצל אחותי"…' value="${esc(F.q)}"></div>`;
 
   const quick = quickTags();
-  $('#app').innerHTML = `${stats}${search}${quick}
+  $('#app').innerHTML = `<div class="resline" id="syncLine">${syncLine()}</div>${stats}${search}${quick}
     <div class="filters">
       <div class="ftitle">אפשרויות סינון</div>
       <div class="ftabs">${FILTERS.map(f=>{ const v=F[f.key]; const set = f.key==='size' ? v!=='הכל' : !!v;
@@ -761,7 +787,7 @@ function drawHits(list){
   e.innerHTML = hits.length ? `<div class="panel hits">${hits.map(([b,c])=>`<div class="li" onclick="go('#/bag/${b.bag_id}')">${c.media.length?thumbHtml(c.media[0]):'<span class="mth none"></span>'}<div class="grow"><b>${esc(contentsLabel(c))}</b><div class="sub">${b.bag_id} · ${esc(b.status===STATUS.LENT?'אצל '+(b.holder?.name||''):b.location_or_holder||'')}</div></div></div>`).join('')}</div>` : '';
 }
 function drawGrid(){
-  const hh = S.household.map(k=>k.size).filter(Boolean);
+  const hh = S.household.map(k=>k.size).filter(Boolean).flatMap(sizeHits);
   const list = bagIds().map(getBag).filter(b=>{
     if(F.size!=='הכל' && !b.tags.sizes.includes(F.size)) return false;
     if(F.season && !b.tags.seasons.includes(F.season)) return false;
@@ -804,7 +830,8 @@ function touch(d=draft){   // every change to a draft is kept on the device righ
 }
 function dropDraft(d){ d._dead=true; localStorage.removeItem(DRAFT_PRE+d.bag_id); }
 const ctxObj = () => !RC ? null : RC.kind==='draft' ? draft : getBag(RC.id);
-function ctxCommit(k,o){
+function ctxCommit(k,o,part){   // part: 'items' or 'desc' redraws only that block, so the cursor and the scroll stay put
+  if(part){ if(k.kind==='draft'){ if(o!==draft || o._dead) return; touch(); } else putBag(o); if(RC===k){ part==='desc'?drawTagEdit():drawContEdit(); drawSum(); if(k.kind==='draft') markSteps(); } return; }
   if(k.kind==='draft'){ if(o!==draft || o._dead) return; touch(); if(RC===k){ drawCover(); drawTagEdit(); drawContEdit(); markSteps(); } }
   else { putBag(o); if(RC===k) renderDocumented(o); }
 }
@@ -823,23 +850,25 @@ function bagHead(b){ return `<div class="bagHead"><a class="btn ghost sm noprint
 /* ================= Packing / editing screen ================= */
 const ZONES = {
   meta:{ title:'למי השקית?', hint:'מגדר, גיל או מידה, ועונה. למשל: "בנים, מידה 4, חורף"' },
-  items:{ title:'מה בפנים?', hint:'פריטים וכמויות. למשל: "3 מעילים, חמישה סוודרים וזוג מגפיים"' }
+  items:{ title:'מה בפנים?', hint:'פריטים וכמויות. למשל: "3 מעילים, חמישה סוודרים וזוג מגפיים"' },
+  live:{ title:'הקראה חיה', hint:'מתחילים להקליט, ממיינים ואומרים מה נכנס: "עוד 3 חולצות", "בערך 10 גרביים". הכמויות מצטברות בטבלה כטיוטה.' }
 };
 function zoneHtml(z){
-  return `<div class="stepHead"><b>${ZONES[z].title}</b><span class="row" id="rb_${z}"></span></div>
+  return `<div class="stepHead"><b>${z==='live'?'':ZONES[z].title}</b><span class="row" id="rb_${z}"></span></div>
     <span class="muted">${ZONES[z].hint}</span>
     <div class="recline" id="rs_${z}" role="status" aria-live="polite"></div>
     <textarea id="tx_${z}" aria-label="תמלול: ${ZONES[z].title}" placeholder="התמלול יופיע כאן. אפשר גם להקליד">${esc(draft.transcripts[z])}</textarea>
     <div id="rl_${z}"></div>`;
 }
+const conSig = b => JSON.stringify(b.contents.map(c=>[c.name,c.qty]));
 function renderIntake(b, editing){
   let restored=false; editing=!!editing;
   if(_undo && !_undo.reset) _undo.end();
   if(!liveDraft(b.bag_id) || !(draft._open || hasDraft(b.bag_id))){
     let d=null; try{ d=JSON.parse(localStorage.getItem(DRAFT_PRE+b.bag_id)); }catch(e){}
-    restored=!!d; draft=normBag(d || cleanCopy(b)); if(!d) draft.loc0=draft.location_or_holder; startedAt=Date.now(); onlyChk=false;
+    restored=!!d; draft=normBag(d || cleanCopy(b)); if(!d){ draft.loc0=draft.location_or_holder; draft.con0=conSig(b); } startedAt=Date.now(); onlyChk=false;
   }
-  draft._open=true; RC={kind:'draft', id:b.bag_id};
+  draft._open=true; RC={kind:'draft', id:b.bag_id}; openCat=null;
   $('#app').innerHTML = `${bagHead(b)}
     ${restored?`<div class="note"><span>📝 שוחזרה טיוטה שלא נשמרה</span><button class="btn ghost sm" onclick="cancelDraft()">מחק טיוטה</button></div>`:''}
     <div class="panel stack">
@@ -848,15 +877,16 @@ function renderIntake(b, editing){
         <div class="stepHead"><b>צלם ערימה</b><span class="row"><button type="button" class="sideBtn" id="phBtn" onclick="addCover()">📷 צלם</button><button type="button" class="sideBtn" onclick="addMedia(null,'video')">🎬 סרטון</button></span></div>
         <div id="cover"></div></div></div>
       <div class="step"><span class="n" id="s2">2</span><div class="stack grow">${zoneHtml('meta')}<div id="tagEdit"></div></div></div>
-      <div class="step"><span class="n" id="s3">3</span><div class="stack grow">${zoneHtml('items')}<div id="contEdit"></div></div></div>
-      <div class="step"><span class="n" id="s4">4</span><div class="stack grow"><b>מיקום בבית</b><div class="locs" id="locs"></div></div></div>
+      <div class="step"><span class="n" id="s3">3</span><div class="stack grow">${zoneHtml('items')}
+        <details class="livebox" id="liveBox" ${draft.transcripts.live.trim()||REC?.zone==='live'?'open':''}><summary>🎧 הקראה חיה תוך כדי מיון <small>לא חובה</small></summary><div class="stack">${zoneHtml('live')}<div id="liveSum" class="livesum" aria-live="polite"></div></div></details>
+        <span class="muted">לא חייבים לספור. אפשר "בערך 10 חולצות", או רק את סוג הבגד.</span><div id="contEdit"></div></div></div>
       <label class="f">הערות (לא חובה)<input type="text" id="notes" value="${esc(draft.notes)}" placeholder="למשל: חסר כפתור במעיל הכחול"></label>
       <button class="btn big" id="saveBtn" onclick="saveIntake(${editing})">✅ שמור שקית</button>
       ${editing?`<button class="btn ghost" onclick="cancelDraft()">ביטול</button>`:''}
     </div>`;
   for(const z in ZONES) $('#tx_'+z).addEventListener('input', e=>{ draft.transcripts[z]=e.target.value; applyZone(draft,z); touch(); });
   $('#notes').addEventListener('input', e=>{ draft.notes=e.target.value; touch(); });
-  drawCover(); drawTagEdit(); drawContEdit(); drawLocs(); markSteps(); drawRecUI(); for(const z in ZONES) drawRecs(z);
+  drawCover(); drawTagEdit(); drawContEdit(); markSteps(); drawRecUI(); for(const z in ZONES) drawRecs(z);
   clearInterval(clockTimer);
   if($('#clock')) clockTimer=setInterval(()=>{ const c=$('#clock'); if(!c){clearInterval(clockTimer);return;} const s=Math.floor((Date.now()-startedAt)/1000); c.textContent=Math.floor(s/60)+':'+pad(s%60); c.style.color=s>60?'var(--bad)':''; },500);
 }
@@ -865,16 +895,17 @@ async function cancelDraft(){
   if(was) undoToast('השינויים בוטלו', ()=>{ d._dead=false; draft=d; touch(); renderIntake(getBag(id), getBag(id).status!==STATUS.EMPTY); }, ()=>purge(idsOf(d)));
 }
 function markSteps(){ const set=(id,ok)=>{ const e=$(id); if(e){ e.classList.toggle('done',ok); e.textContent=ok?'✓':id.slice(2);} };
-  set('#s1', !!cover(draft)); set('#s2', ['sizes','seasons','categories'].some(k=>draft.tags[k].length)); set('#s3', !!draft.contents.length); set('#s4', !!draft.location_or_holder); }
+  set('#s1', !!cover(draft)); set('#s2', ['sizes','seasons','categories'].some(k=>draft.tags[k].length)); set('#s3', !!draft.contents.length); }
 
 /* ---- transcript -> structured fields ---- */
 function applyZone(d, z){
-  if(z==='items') applyItems(d);
+  if(z!=='meta') applyItems(d);
   applyMeta(d);
-  if(d===draft && $('#tagEdit')){ drawTagEdit(); if(z==='items') drawContEdit(); markSteps(); }
+  if(d===draft && $('#tagEdit')){ drawTagEdit(); if(z!=='meta') drawContEdit(); markSteps(); }
 }
 function applyMeta(d){
-  const m=parseMeta(d.transcripts.meta), x=extractTags(d.transcripts.items);
+  const m=parseMeta(d.transcripts.meta), x=extractTags(d.transcripts.items+' '+d.transcripts.live);
+  if(!d.manual.loc && d.status!==STATUS.LENT && (!d.location_or_holder || d._infLoc)){ const l=[...S.locations].sort((a,b)=>b.length-a.length).find(l=>d.transcripts.meta.includes(l)); if(l){ d.location_or_holder=l; d._infLoc=true; } }
   ['sizes','seasons','categories'].forEach(k=>{
     if(d.manual[k]) return;                                            // the user already corrected this one
     if(m[k].length){ d.tags[k]=m[k]; d.metaChk[k]=m.chk[k]||''; d._inf={...d._inf,[k]:false}; }
@@ -882,38 +913,47 @@ function applyMeta(d){
   });
 }
 const keysOf = c => c.keys && c.keys.length ? c.keys : [rowKey(c.name)];
+function spokenRows(d){
+  const rows=parseItems(d.transcripts.items);
+  parseItems(d.transcripts.live,true).forEach(r=>{ const e=rows.find(x=>x.key===r.key); if(e){ e.qty=(e.qty||0)+(r.qty||0)||null; e.est=e.est||r.est; } else rows.push(r); }); return rows;
+}
 function applyItems(d){
-  const rows=parseItems(d.transcripts.items), seen=new Set(), gone=d.gone||[];
+  const rows=spokenRows(d), seen=new Set(), gone=d.gone||[];
   rows.forEach(r=>{
     const ex=d.contents.find(c=>keysOf(c).includes(r.key));
-    if(!ex){ if(gone.includes(r.key)) return; const c={id:uid(),name:r.name,qty:r.qty,check:r.check,src:'auto',keys:[r.key],heard:r.qty,media:[],tags:[]}; d.contents.push(c); seen.add(c.id); return; }
+    if(!ex){ if(gone.includes(r.key)) return; const c={id:uid(),name:r.name,qty:r.qty,est:r.est,check:r.check,src:'auto',keys:[r.key],heard:r.qty,media:[],tags:[]}; d.contents.push(c); seen.add(c.id); return; }
     seen.add(ex.id);
-    if(ex.src==='auto' && !ex.manual){ ex.name=r.name; ex.qty=r.qty; ex.check=r.check; ex.heard=r.qty; return; }
-    if(r.qty && r.qty!==ex.heard){ if(ex.qty==null) ex.qty=r.qty; else if(ex.qty!==r.qty) ex.check=`בהקלטה נשמע ${r.qty}`; ex.heard=r.qty; }
+    if(ex.src==='auto' && !ex.manual){ ex.name=r.name; ex.qty=r.qty; ex.est=r.est; ex.check=r.check; ex.heard=r.qty; return; }
+    if(r.qty && r.qty!==ex.heard){ if(ex.qty==null){ ex.qty=r.qty; ex.est=r.est; } else if(ex.qty!==r.qty) ex.check=`בהקלטה נשמע ${r.qty}`; ex.heard=r.qty; }
   });
-  if(d.transcripts.items.trim()) d.contents=d.contents.filter(c=>c.src!=='auto' || c.manual || seen.has(c.id) || c.media.length || c.tags.length);
+  if((d.transcripts.items+d.transcripts.live).trim()) d.contents=d.contents.filter(c=>c.src!=='auto' || c.manual || seen.has(c.id) || c.media.length || c.tags.length);
 }
 
 /* ---- structured fields ---- */
-function drawTagEdit(){
-  const el=$('#tagEdit'); if(!el) return;
-  const g=(k,opts,label)=>`<div class="fgroup"><span class="lbl">${label}</span>${opts.map(o=>`<button type="button" class="pill ${draft.tags[k].includes(o)?'on':''}" aria-pressed="${draft.tags[k].includes(o)}" onclick="togTag('${k}','${o}')">${esc(o)}</button>`).join('')}
-      ${draft.metaChk[k]?`<button type="button" class="chk1" onclick="okTag('${k}')">⚠️ ${esc(draft.metaChk[k])} · אשר</button>`:''}</div>`;
-  el.innerHTML = `<div class="tagEdit panel" style="padding:10px"><div class="secTitle">🏷 תיאור (מתמלא לבד, לחץ לתיקון)</div>
-    ${g('categories',CATS,'למי')}${g('sizes',SIZES,'מידה')}${g('seasons',SEASONS,'עונה')}</div>`;
+let openCat=null;
+const DESC = [ {k:'categories',label:'למי',opts:()=>CATS}, {k:'sizes',label:'מידה / גיל',opts:()=>SIZES}, {k:'seasons',label:'עונה',opts:()=>SEASONS}, {k:'loc',label:'מיקום'} ];
+function descHtml(o){
+  const lent=o.status===STATUS.LENT, val=k=>k==='loc' ? (lent?'אצל '+(o.holder?.name||''):o.location_or_holder) : o.tags[k].join(', '), d=DESC.find(x=>x.k===openCat);
+  return `<div class="desc">${DESC.map(({k,label})=>`<button type="button" class="dtile ${val(k)?'has':''} ${openCat===k?'open':''} ${o.metaChk[k]?'warn':''}" aria-expanded="${openCat===k}" ${k==='loc'&&lent?'disabled':''} onclick="togCat('${k}')"><small>${label}</small><b>${esc(val(k)||'—')}</b>${o.metaChk[k]?'<i>⚠️ לבדיקה</i>':''}</button>`).join('')}</div>
+    ${d?`<div class="dopts">${o.metaChk[d.k]?`<button type="button" class="chk1" onclick="okTag('${d.k}')">⚠️ ${esc(o.metaChk[d.k])} · אשר</button>`:''}<div class="locs">${d.k==='loc'
+      ? S.locations.map((l,i)=>`<button type="button" class="pill ${o.location_or_holder===l?'on':''}" onclick="pickLoc(${i})">${esc(l)}</button>`).join('')+'<button type="button" class="pill" onclick="pickLoc(-1)">+ אחר</button>'
+      : d.opts().map(v=>`<button type="button" class="pill ${o.tags[d.k].includes(v)?'on':''}" aria-pressed="${o.tags[d.k].includes(v)}" onclick="togTag('${d.k}','${v}')">${esc(v)}</button>`).join('')}</div></div>`:''}`;
 }
-function togTag(k,v){ const a=draft.tags[k], i=a.indexOf(v); i>=0?a.splice(i,1):a.push(v); draft.manual[k]=true; draft.metaChk[k]=''; touch(); drawTagEdit(); drawSum(); markSteps(); }
-function okTag(k){ draft.manual[k]=true; draft.metaChk[k]=''; touch(); drawTagEdit(); drawSum(); }
+function drawTagEdit(){ const el=$('#tagEdit'), o=ctxObj(); if(el && o) el.innerHTML=descHtml(o); }
+function togCat(k){ if(!canEdit()) return; openCat=openCat===k?null:k; drawTagEdit(); }
+function togTag(k,v){ if(!canEdit()) return; const o=ctxObj(), a=o.tags[k], i=a.indexOf(v); i>=0?a.splice(i,1):a.push(v); o.manual[k]=true; o.metaChk[k]=''; ctxCommit(RC,o,'desc'); drawContEdit(); }
+function okTag(k){ if(!canEdit()) return; const o=ctxObj(); o.manual[k]=true; o.metaChk[k]=''; ctxCommit(RC,o,'desc'); }
 
 /* ---- item table (shared by the packing screen and the bag screen) ---- */
 const itemOf = id => ctxObj().contents.find(c=>c.id===id);
 const thumbHtml = m => `<button type="button" class="mth ${m.thumb?'':'none'}" style="${m.thumb?`background-image:url('${m.thumb}')`:''}" onclick="event.stopPropagation();viewMedia('${m.id}')" aria-label="${m.kind==='video'?'הצג סרטון':'הצג תמונה'}">${m.kind==='video'?'▶':m.thumb?'':'🖼'}</button>`;
 function rowHtml(c, steppers){
-  return `<div class="crow ${c.check?'chk':''}"><button type="button" class="nm" onclick="openItem('${c.id}')" aria-label="עריכת ${esc(c.name)}"><span>${esc(c.name)} <i>✎</i></span>${c.tags.length?`<span class="tags">${c.tags.map(t=>`<span class="tag sp">${esc(t)}</span>`).join('')}</span>`:''}${c.check?`<small>⚠️ ${esc(c.check)}</small>`:''}</button>
+  const n=esc(c.name), q=`<input class="qin ${c.est?'est':''}" data-f="q_${c.id}" inputmode="numeric" enterkeyhint="done" maxlength="4" value="${c.qty?(c.est?'~':'')+c.qty:''}" placeholder="–" aria-label="כמות ${n}" onfocus="this.select()" onchange="setQty('${c.id}',this)" onkeydown="if(event.key==='Enter'){event.preventDefault();setQty('${c.id}',this);this.select()}">`;
+  return `<div class="cwrap" id="r_${c.id}"><div class="crow ${c.check?'chk':''}"><button type="button" class="nm" onclick="openItem('${c.id}')" aria-label="עריכת ${n}"><span>${n} <i>✎</i></span>${c.tags.length?`<span class="tags">${c.tags.map(t=>`<span class="tag sp">${esc(t)}</span>`).join('')}</span>`:''}${c.check?`<small>⚠️ ${esc(c.check)}</small>`:''}</button>
     ${c.media.length?`<span class="mrow">${thumbHtml(c.media[0])}${c.media.length>1?`<small class="muted">+${c.media.length-1}</small>`:''}</span>`:''}
-    ${c.check?`<button type="button" class="btn soft sm" onclick="okItem('${c.id}')" aria-label="אשר ${esc(c.name)}">✓</button>`:''}
-    ${steppers?`<span class="qty"><button type="button" onclick="qtyStep('${c.id}',-1)" aria-label="פחות">−</button><span>${c.qty??'–'}</span><button type="button" onclick="qtyStep('${c.id}',1)" aria-label="עוד">+</button></span>
-      <button type="button" class="btn ghost sm" onclick="delItem('${c.id}')" aria-label="מחק ${esc(c.name)}">✕</button>`:`<span class="q">${c.qty??'–'}</span>`}</div>`;
+    ${c.check?`<button type="button" class="btn soft sm okb" onclick="okItem('${c.id}')" aria-label="אשר ${n}">✓</button>`:''}
+    ${steppers?`<span class="qty"><button type="button" data-f="m_${c.id}" onclick="qtyStep('${c.id}',-1)" aria-label="פחות">−</button>${q}<button type="button" data-f="p_${c.id}" onclick="qtyStep('${c.id}',1)" aria-label="עוד">+</button></span>
+      <button type="button" class="xbtn" onclick="delItem('${c.id}')" aria-label="מחק ${n}" title="מחק">✕</button>`:q}</div>${sugHtml(ctxObj()||{},c)}</div>`;
 }
 function sumHtml(o){
   const chk=checksOf(o), auto=o.contents.filter(c=>c.src==='auto' && !c.check).length;
@@ -921,37 +961,71 @@ function sumHtml(o){
   return `<div class="sum ${chk?'warn':'ok'}"><span>${auto?`✅ ${auto} זוהו אוטומטית`:''}${auto&&chk?' · ':''}${chk?`⚠️ ${chk} לבדיקה`:' · אין מה לבדוק'}</span>
     ${chk?`<span class="row">${o.contents.some(c=>c.check)&&o.contents.some(c=>!c.check)?`<button type="button" class="btn ghost sm" onclick="onlyChk=!onlyChk;redraw()">${onlyChk?'הצג הכול':'רק לבדיקה'}</button>`:''}<button type="button" class="btn soft sm" onclick="okAll()">אשר הכול</button></span>`:''}</div>`;
 }
-function contInner(o, steppers){
+const totTxt = o => { const t=totalQty(o); return t ? `סה״כ ${o.contents.some(c=>c.est||!c.qty)?'בערך ':''}${t} פריטים` : ''; };
+function listHtml(o, steppers){
   if(onlyChk && !o.contents.some(c=>c.check)) onlyChk=false;
-  const list=onlyChk ? o.contents.filter(c=>c.check) : o.contents, tot=totalQty(o);
-  return `<div class="row" style="justify-content:space-between"><div class="secTitle">📦 תכולה</div>${tot?`<span class="muted">סה״כ ${tot} פריטים</span>`:''}</div>
+  return (onlyChk ? o.contents.filter(c=>c.check) : o.contents).map(c=>rowHtml(c,steppers)).join('') || '<span class="muted">עוד אין פריטים. אפשר להקליט או להוסיף כאן</span>';
+}
+function contInner(o, steppers){
+  return `<div class="row" style="justify-content:space-between"><div class="secTitle">📦 תכולה</div><span class="muted" id="contTot">${totTxt(o)}</span></div>
     <div id="sumBox">${sumHtml(o)}</div>
-    <div class="contents">${list.map(c=>rowHtml(c,steppers)).join('') || '<span class="muted">עוד אין פריטים. אפשר להקליט או להוסיף כאן</span>'}</div>
-    <div class="row addrow"><input type="text" id="newItem" placeholder='למשל: 3 חולצות' aria-label="פריט חדש" list="itemList" onkeydown="if(event.key==='Enter')addItem()"><button type="button" class="btn soft sm" onclick="addItem()">+ הוסף</button></div>
+    <div class="contents" id="contList">${listHtml(o,steppers)}</div>
+    <form class="row addrow" onsubmit="event.preventDefault();addItem()"><input type="text" id="newItem" enterkeyhint="send" autocomplete="off" placeholder='למשל: חולצות 4' aria-label="פריט וכמות. Enter מוסיף" list="itemList"><button class="btn soft sm" onpointerdown="event.preventDefault()">+ הוסף</button></form>
     <datalist id="itemList">${ITEM_WORDS.map(w=>`<option value="${esc(w)}">`).join('')}</datalist>`;
 }
-function drawContEdit(){ const el=$('#contEdit'); if(el) el.innerHTML=`<div class="panel" style="padding:10px">${contInner(draft,true)}</div>`; }
-function drawSum(){ const e=$('#sumBox'); if(e) e.innerHTML=sumHtml(ctxObj()); }
-function redraw(){ RC.kind==='draft' ? drawContEdit() : renderDocumented(getBag(RC.id)); }
-function changeItem(id, fn){ if(!canEdit()) return; const o=ctxObj(), c=o.contents.find(x=>x.id===id); if(!c) return; fn(c,o); ctxCommit(RC,o); }
+function drawContEdit(){   // only the rows are redrawn: the entry field is never replaced, so focus and keyboard stay
+  const o=ctxObj(), st=RC?.kind==='draft'; if(!o) return;
+  if(st && !$('#contList')){ const el=$('#contEdit'); if(el) el.innerHTML=`<div class="panel" style="padding:10px">${contInner(o,true)}</div>`; }
+  else if($('#contList')){ const f=document.activeElement?.dataset?.f; $('#contList').innerHTML=listHtml(o,st); if(f) document.querySelector(`[data-f="${f}"]`)?.focus({preventScroll:true}); }
+  drawSum();
+}
+function drawSum(){
+  const o=ctxObj(), e=$('#sumBox'); if(!o || !e) return; const s=sumHtml(o); if(e._s!==s){ e._s=s; e.innerHTML=s; } $('#contTot').textContent=totTxt(o);
+  const l=$('#liveSum'); if(l && RC.kind==='draft'){ const r=parseItems(o.transcripts.live,true); l.textContent=r.length?`עד עכשיו: ${r.map(contentsLabel).join(' · ')}`:''; }
+}
+function redraw(){ drawContEdit(); }
+function changeItem(id, fn){ if(!canEdit()) return; const o=ctxObj(), c=o.contents.find(x=>x.id===id); if(!c) return; fn(c,o); ctxCommit(RC,o,'items'); }
 function okItem(id){ changeItem(id,c=>{ c.check=''; c.manual=true; }); }
-function okAll(){ if(!canEdit()) return; const o=ctxObj(); o.contents.forEach(c=>{ if(c.check){ c.check=''; c.manual=true; } }); for(const k in o.metaChk) if(o.metaChk[k]){ o.metaChk[k]=''; o.manual[k]=true; } ctxCommit(RC,o); }
-function qtyStep(id,d){ changeItem(id,c=>{ c.qty=Math.max(0,(c.qty||0)+d)||null; c.manual=true; c.check=''; }); }
+function okAll(){ if(!canEdit()) return; const o=ctxObj(); o.contents.forEach(c=>{ if(c.check){ c.check=''; c.manual=true; } }); for(const k in o.metaChk) if(o.metaChk[k]){ o.metaChk[k]=''; o.manual[k]=true; } ctxCommit(RC,o,'items'); drawTagEdit(); }
+function qtyStep(id,d){ changeItem(id,c=>{ c.qty=Math.max(0,(c.qty||0)+d)||null; if(!c.qty) c.est=false; c.manual=true; c.check=''; }); }
+function setQty(id, el){   // typed straight into the row; the row is patched in place so Tab and clicks keep working
+  if(!canEdit()) return; const o=ctxObj(), c=o.contents.find(x=>x.id===id); if(!c) return;
+  const v=el.value.trim(), q=parseInt(v.replace(/\D/g,''),10), qty=q>0?Math.min(q,999):null, est=!!qty && /^~/.test(v); el.value=qty?(est?'~':'')+qty:'';
+  if(qty===c.qty && est===!!c.est) return;
+  c.qty=qty; c.est=est; c.manual=true; c.check=''; if(RC.kind==='draft'){ touch(); markSteps(); } else putBag(o);
+  el.classList.toggle('est',est); const r=el.closest('.crow'); r.classList.remove('chk'); r.querySelectorAll('.nm small,.okb').forEach(x=>x.remove()); drawSum();
+}
+/* "חולצות 4", "4 חולצות", "שלוש חולצות", "בערך 10 גרביים", "מעיל מידה 6" (a size, not a quantity); commas split rows */
+function parseTyped(text){
+  return text.split(/[,;\n]+/).map(p=>{
+    let est=false, s=p.replace(/(^|\s)(בערך|סביב|~|כ-)\s*(?=\S)/g,(_,a)=>{ est=true; return a; }).replace(/([א-ת])(\d)/g,'$1 $2').replace(/(^|\s)[x×*](\d)/gi,'$1$2').replace(/(\d)[x×*](?=\s|$)/gi,'$1').trim(); if(!s) return null;
+    const T=s.split(/\s+/), num=w=>/^\d{1,3}$/.test(w)?+w:NUM_WORDS[w]||null, L=T.length; let qty=null;
+    if(L>1 && num(T[0])) qty=num(T.shift());
+    else if(L>1 && num(T[L-1]) && !W_SIZE.test(T[L-2]) && !/^(עד|size)$/i.test(T[L-2])) qty=num(T.pop());
+    const name=T.join(' ').replace(/\s*[-–:=]$/,''); if(!name || /^\d+$/.test(name)) return null;
+    if(qty==null && !/(ים|ות)$/.test(T[0])) qty=1;                      // one named garment; a plural without a number stays uncounted
+    return {name, qty, est:est&&!!qty};
+  }).filter(Boolean);
+}
 function addItem(){
-  const v=$('#newItem').value.trim(); if(!v || !canEdit()) return;
-  const m=v.match(/^(\d{1,3})\s+(.+)$/), o=ctxObj(), name=m?m[2]:v, qty=m?+m[1]:1, key=rowKey(name);
-  o.contents.push({id:uid(), name, qty, manual:true, src:'manual', keys:[key], heard:null, check:'', media:[], tags:[]});
-  o.gone=(o.gone||[]).filter(g=>g!==key);
-  ctxCommit(RC,o); $('#newItem')?.focus();
+  const inp=$('#newItem'), rows=parseTyped(inp.value); if(!rows.length){ if(inp.value.trim()) toast('כתבו גם את שם הפריט, למשל: חולצות 4'); inp.focus({preventScroll:true}); return; }
+  if(!canEdit()) return; const k=RC, o=ctxObj(), before=JSON.stringify(o.contents), oldGone=o.gone||[], top=inp.getBoundingClientRect().top; let joined='';
+  rows.forEach(r=>{ const key=rowKey(r.name), ex=o.contents.find(c=>keysOf(c).includes(key));
+    if(ex){ ex.keys=keysOf(ex); if(ex.qty || r.qty){ ex.est=!!(ex.est||r.est||!ex.qty||!r.qty); ex.qty=(ex.qty||0)+(r.qty||0); } ex.manual=true; joined=contentsLabel(ex); }
+    else o.contents.push({id:uid(), name:r.name, qty:r.qty, est:r.est, manual:true, src:'manual', keys:[key], heard:null, check:'', media:[], tags:[]});
+    o.gone=(o.gone||[]).filter(g=>g!==key); });
+  onlyChk=false; inp.value=''; ctxCommit(k,o,'items');
+  inp.focus({preventScroll:true}); window.scrollBy(0, inp.getBoundingClientRect().top-top);   // the field stays under the finger, rows grow upwards
+  if(joined) undoToast(`צורף לשורה קיימת: ${joined}`, ()=>{ o.contents=JSON.parse(before); o.gone=oldGone; ctxCommit(k,o,'items'); });
 }
 function delItem(id){
   if(!canEdit()) return; const k=RC, o=ctxObj(), i=o.contents.findIndex(c=>c.id===id); if(i<0) return;
-  const [c]=o.contents.splice(i,1), old=o.gone||[]; o.gone=[...old,...keysOf(c)]; closeModal(); ctxCommit(k,o);
-  undoToast(`"${c.name}" נמחק`, ()=>{ o.contents.splice(i,0,c); o.gone=old; ctxCommit(k,o); }, ()=>purge(c.media.map(m=>m.id)));
+  const [c]=o.contents.splice(i,1), old=o.gone||[]; o.gone=[...old,...keysOf(c)]; closeModal(); ctxCommit(k,o,'items');
+  undoToast(`"${c.name}" נמחק`, ()=>{ o.contents.splice(i,0,c); o.gone=old; ctxCommit(k,o,'items'); }, ()=>purge(c.media.map(m=>m.id)));
 }
 function mergeItem(id, otherId){
   if(!otherId || !canEdit()) return; const k=RC, o=ctxObj(), before=JSON.stringify(o.contents), a=itemOf(id), i=o.contents.findIndex(c=>c.id===otherId), b=o.contents[i]; if(!a||!b) return;
-  a.keys=[...new Set([...keysOf(a),...keysOf(b)])]; a.qty=(a.qty||0)+(b.qty||0)||null; a.media.push(...b.media); a.tags=[...new Set([...a.tags,...b.tags])]; a.manual=true; a.check='';
+  a.keys=[...new Set([...keysOf(a),...keysOf(b)])]; a.est=!!(a.est||b.est); a.qty=(a.qty||0)+(b.qty||0)||null; a.media.push(...b.media); a.tags=[...new Set([...a.tags,...b.tags])]; a.manual=true; a.check='';
   // two spoken rows now live in one: remember the last quantity heard so it is not flagged again
   o.contents.splice(i,1); closeModal(); ctxCommit(k,o);
   undoToast(`מוזג לתוך "${a.name}"`, ()=>{ o.contents=JSON.parse(before); ctxCommit(k,o); });
@@ -965,27 +1039,31 @@ function openItem(id){
     ${c.check?`<div class="sum warn"><span>⚠️ ${esc(c.check)}</span><button class="btn soft sm" onclick="okItem('${id}');openItem('${id}')">אשר</button></div>`:''}
     <div class="row" style="flex-wrap:nowrap;align-items:flex-end"><label class="f grow">שם הפריט<input type="text" id="iName" value="${esc(c.name)}" onchange="setItem('${id}')"></label>
       <label class="f" style="width:84px">כמות<input type="text" inputmode="numeric" id="iQty" value="${c.qty??''}" onchange="setItem('${id}')"></label></div>
+    <div><div class="secTitle">הערכה מהירה, בלי לספור</div><div class="locs">${[3,5,10,15,20,30].map(n=>`<button class="pill ${c.est&&c.qty===n?'on':''}" onclick="estItem('${id}',${n})">~${n}</button>`).join('')}</div></div>
+    ${sugHtml(o,c)}
     <div><div class="secTitle">תגית לחיפוש מהיר</div><div class="locs">${S.itemTags.map((t,i)=>`<button class="pill ${c.tags.includes(t)?'on':''}" aria-pressed="${c.tags.includes(t)}" onclick="togItemTag('${id}',${i})">${esc(t)}</button>`).join('')||'<span class="muted">אפשר להוסיף תגיות בהגדרות</span>'}</div></div>
     <div><div class="secTitle">תמונות וסרטונים של הפריט</div>
       ${c.media.length?`<div class="mstrip">${c.media.map(thumbHtml).join('')}</div>`:''}
       <div class="row"><button class="sideBtn" onclick="addMedia('${id}','image')">📷 צלם</button><button class="sideBtn" onclick="addMedia('${id}','video')">🎬 סרטון</button><button class="sideBtn" onclick="addMedia('${id}','any')">🖼 מהגלריה</button></div></div>
     ${others.length?`<label class="f">מיזוג: צרף לשורה הזו את<select onchange="mergeItem('${id}',this.value)"><option value="">בחר שורה…</option>${others.map(x=>`<option value="${x.id}">${esc(contentsLabel(x))}</option>`).join('')}</select></label>`:''}
+    <label class="f">העבר לשקית אחרת<select onchange="openTransfer('${id}',this.value)"><option value="">בחר שקית…</option>${moveTargets(o).map(t=>`<option value="${t.bag_id}">${t.bag_id} · ${esc(t.status===STATUS.EMPTY?'ריקה':[...t.tags.sizes,...t.tags.seasons,...t.tags.categories].join(', ')||t.location_or_holder||'')}</option>`).join('')}</select></label>
     <div class="row"><button class="btn grow" onclick="closeModal()">סיום</button><button class="btn danger" onclick="delItem('${id}')">🗑 מחק</button></div>`);
 }
 function setItem(id){
   const n=$('#iName').value.trim(), q=parseInt($('#iQty').value,10);
-  changeItem(id,c=>{ if(!c.keys?.length) c.keys=[rowKey(c.name)]; if(n) c.name=n; c.qty=q>0?Math.min(q,999):null; c.manual=true; c.check=''; });
+  changeItem(id,c=>{ if(!c.keys?.length) c.keys=[rowKey(c.name)]; if(n && n!==c.name){ c.name=n; c.stay=false; c.keys=[...new Set([...c.keys,rowKey(n)])]; } const nq=q>0?Math.min(q,999):null; if(nq!==c.qty) c.est=false; c.qty=nq; c.manual=true; c.check=''; });
 }
+function estItem(id,n){ changeItem(id,c=>{ c.qty=n; c.est=true; c.manual=true; c.check=''; }); openItem(id); }
 function togItemTag(id,i){ const t=S.itemTags[i]; changeItem(id,c=>{ const j=c.tags.indexOf(t); j>=0?c.tags.splice(j,1):c.tags.push(t); }); openItem(id); }
 
 /* ---- photos and video of the bag / an item ---- */
 function addMedia(itemId, kind){
-  if(!canEdit()) return; const k=RC, o=ctxObj();
+  if(!canEdit()) return; const k=RC; let o=ctxObj();
   const accept=kind==='image'?'image/*':kind==='video'?'video/*':'image/*,video/*';
   pickFiles(accept, kind!=='any', async files=>{
     busy(kind==='video'?'שומר סרטון…':'שומר…');
-    let ok=0; const list=itemId ? o.contents.find(c=>c.id===itemId)?.media : o.media;
-    try{ if(list) for(const f of files){ list.push(await storeFile(f)); ok++; } }catch(e){ toast('⚠️ '+errText(e)); }
+    let ok=0; let list=itemId ? o.contents.find(c=>c.id===itemId)?.media : o.media;
+    try{ if(list) for(const f of files){ const m=await storeFile(f); if(k.kind==='bag' && getBag(k.id)!==o){ o=getBag(k.id); list=itemId ? o.contents.find(c=>c.id===itemId)?.media : o.media; if(!list) throw new Error('הפריט השתנה במכשיר אחר. נסו שוב'); } list.push(m); ok++; } }catch(e){ toast('⚠️ '+errText(e)); }
     busy(); if(!ok) return; ctxCommit(k,o); toast('נשמר ✓'); if(itemId && RC===k) openItem(itemId);
   }, kind==='any');
 }
@@ -1005,32 +1083,32 @@ function galleryHtml(o){
 }
 function drawCover(){ const e=$('#cover'); if(!e) return; e.innerHTML=galleryHtml(draft); $('#phBtn').textContent=draft.image_url?'📷 צלם מחדש':'📷 צלם'; }
 
-function drawLocs(){
-  $('#locs').innerHTML = S.locations.map((l,i)=>`<button type="button" class="pill ${draft.location_or_holder===l?'on':''}" onclick="pickLoc(${i})">${esc(l)}</button>`).join('') + `<button type="button" class="pill" onclick="pickLoc(-1)">+ אחר</button>`;
-}
 function pickLoc(i){
-  let l = S.locations[i];
+  if(!canEdit()) return; const o=ctxObj(); let l = S.locations[i];
   if(i<0){ l=(prompt('איפה השקית?')||'').trim(); if(!l) return; if(!S.locations.includes(l)){ S.locations.push(l); save(); } }
-  draft.location_or_holder=l; touch(); drawLocs(); markSteps();
+  if(o.status===STATUS.LENT) return; const moved=o.location_or_holder!==l;
+  o.location_or_holder=l; o.manual.loc=true; openCat=null;
+  if(RC.kind==='bag'){ if(moved) putBag(o,`הועברה ל${l}`); renderDocumented(o); } else ctxCommit(RC,o,'desc');
 }
 async function saveIntake(editing){
   const d=draft, btn=$('#saveBtn'); if(d._dead || d._saving) return; d._saving=true; btn.disabled=true; btn.textContent='שומר…';
   await stopRec();
   const fail=msg=>{ d._saving=false; if($('#saveBtn')){ $('#saveBtn').disabled=false; $('#saveBtn').textContent='✅ שמור שקית'; } toast(msg); };
   d.notes=(d.notes||'').trim();
-  const has = d.image_url || d.media.length || d.contents.length || d.recs.length || d.tags.sizes.length || d.transcripts.meta.trim() || d.transcripts.items.trim();
+  const has = d.image_url || d.media.length || d.contents.length || d.recs.length || d.tags.sizes.length || d.transcripts.meta.trim() || (d.transcripts.items+d.transcripts.live).trim();
   if(!has) return fail('צלם או תאר את התכולה לפני שמירה');
   if(_undo) _undo.end();
   const n=cleanCopy(d), old=S.bags[d.bag_id];
   n.contents=n.contents.filter(c=>c.name).map(c=>({...c, src:'saved', manual:true}));
   n.tags.items=n.contents.map(c=>c.name);
-  n.voice_note=[n.transcripts.meta,n.transcripts.items].map(t=>t.trim()).filter(Boolean).join(' · ');
+  n.voice_note=[n.transcripts.meta,n.transcripts.items,n.transcripts.live].map(t=>t.trim()).filter(Boolean).join(' · ');
   if(old && old.status!==STATUS.EMPTY){   // the bag may have been moved or lent while this draft waited
     const picked=n.location_or_holder!==n.loc0; ['status','holder','communities','history'].forEach(k=>n[k]=cleanCopy(old)[k]);
     if(old.status===STATUS.LENT){ if(picked && n.holder) n.holder.from=n.location_or_holder; n.location_or_holder=old.location_or_holder; }
     else if(!picked) n.location_or_holder=old.location_or_holder;
   } else { n.status=STATUS.HOME; n.holder=null; }
-  delete n.loc0;
+  if(old && n.con0!=null && conSig(old)!==n.con0) keepLost(old);   // changed on another device meanwhile
+  delete n.loc0; delete n.con0;
   delete n.sample;
   const secs = editing ? null : Math.round((Date.now()-startedAt)/1000), left=checksOf(n);
   if(!putBag(n, editing ? 'תכולה עודכנה' : 'נארזה ותועדה')){ if(old) S.bags[d.bag_id]=old; else delete S.bags[d.bag_id]; return fail('⚠️ לא נשמר, אין מקום בדפדפן. הטיוטה עדיין כאן'); }
@@ -1207,13 +1285,12 @@ async function transcribeRec(id){
 /* ================= Bag screen ================= */
 function transcriptHtml(b){
   const z=k=>{ const t=b.transcripts[k].trim(), r=recsHtml(b,k,false); return t||r ? `<div><div class="secTitle">${ZONES[k].title}</div>${t?`<div class="raw">${esc(t)}</div>`:''}${r}</div>` : ''; };
-  const body=z('meta')+z('items');
+  const body=z('meta')+z('items')+z('live');
   return body ? `<details class="panel" id="rawBox"><summary>📝 תמלול מקורי</summary><div class="stack" style="margin-top:10px">${body}</div></details>` : '';
 }
 function renderDocumented(b){
-  const open=$('#rawBox')?.open; if(!RC || RC.kind!=='bag' || RC.id!==b.bag_id){ RC={kind:'bag', id:b.bag_id}; onlyChk=false; }
+  const open=$('#rawBox')?.open; if(!RC || RC.kind!=='bag' || RC.id!==b.bag_id){ RC={kind:'bag', id:b.bag_id}; onlyChk=false; openCat=null; }
   if(draft) draft._open=false;
-  const tags = [...b.tags.sizes.map(s=>`<span class="tag size">${esc(s)}</span>`), ...b.tags.seasons.map(s=>`<span class="tag season">${esc(s)}</span>`), ...b.tags.categories.map(s=>`<span class="tag cat">${esc(s)}</span>`)].join('') || '<span class="muted">אין תגיות</span>';
   const id=b.bag_id, lent = b.status===STATUS.LENT, h=b.holder||{};
   const coms = (b.communities||[]).map(i=>comm(i)).filter(Boolean);
   const due = lent && h.due ? daysUntil(h.due) : null;
@@ -1222,7 +1299,7 @@ function renderDocumented(b){
       ${hasDraft(id)?`<div class="note"><span>📝 יש עדכון שלא נשמר</span><button class="btn sm" onclick="renderIntake(getBag('${id}'),true)">המשך</button></div>`:''}
       ${galleryHtml(b)||'<div class="panel muted" style="text-align:center">📦 אין תמונה</div>'}
       <div class="row"><button class="sideBtn" onclick="addMedia(null,'image')">📷 הוסף תמונה</button><button class="sideBtn" onclick="addMedia(null,'video')">🎬 הוסף סרטון</button></div>
-      <div class="panel stack"><div class="secTitle">🏷 תיאור</div><div class="tags">${tags}</div></div>
+      <div class="panel"><div class="secTitle">🏷 תיאור <span class="muted">לחיצה על קטגוריה מתקנת רק אותה</span></div><div id="tagEdit">${descHtml(b)}</div></div>
       <div class="panel">${contInner(b,false)}</div>
       ${transcriptHtml(b)}
       <div class="panel stack">
@@ -1247,6 +1324,62 @@ function renderDocumented(b){
     </div>`;
   if(open && $('#rawBox')) $('#rawBox').open=true;
 }
+
+/* ================= Moving an item to a better matching bag ================= */
+const DIMS=['sizes','seasons','categories'];
+function wantOf(c){ const x=extractTags(c.name); return {sizes:x.sizes, seasons:x.seasons.length===1?x.seasons:[], categories:x.categories}; }
+const dimFits = (d,want,have) => have.some(v=>want.includes(v)) || (d==='seasons' && have.includes('רב-עונתי')) || (d==='categories' && have.includes('יוניסקס') && !want.includes('מצעים ומגבות'));
+/* suggests only when something in the item's own name contradicts this bag, and another bag at home fits everything */
+function suggestFor(o,c){
+  if(c.stay) return null; const want=wantOf(c), off=DIMS.filter(d=>want[d].length && o.tags[d].length && !dimFits(d,want[d],o.tags[d])); if(!off.length) return null;
+  let best=null, top=-1;
+  bagIds().forEach(id=>{ const t=S.bags[id]; if(!t || id===o.bag_id || t.status!==STATUS.HOME || hasDraft(id) || (t.sample && !o.sample)) return;
+    let score=0; for(const d of DIMS){ const w=want[d].length?want[d]:o.tags[d], h=t.tags[d]; if(off.includes(d) && !h.length) return; if(!w.length || !h.length) continue; if(!dimFits(d,w,h)) return; score+=h.some(v=>w.includes(v))?2:1; }
+    if(score>top){ top=score; best=t; } });
+  return best && {id:best.bag_id, why:[...best.tags.sizes.length?['מידה '+best.tags.sizes.join(', ')]:[], ...best.tags.seasons, ...best.tags.categories].join(' · ')};
+}
+function sugHtml(o,c){ const s=suggestFor(o,c); return s ? `<div class="sug"><span>💡 מתאים יותר ל-<b>${s.id}</b> <small>(${esc(s.why)})</small></span><span class="row"><button type="button" class="btn soft sm" onclick="openTransfer('${c.id}','${s.id}')">העבר</button><button type="button" class="linkbtn" onclick="stayItem('${c.id}')">השאר כאן</button></span></div>` : ''; }
+function stayItem(id){ changeItem(id,c=>{ c.stay=true; }); }
+const moveTargets = o => bagIds().map(getBag).filter(t=>t.bag_id!==o.bag_id && t.status!==STATUS.LENT && !hasDraft(t.bag_id));
+function openTransfer(id, to){
+  if(!to || !canEdit()) return; const o=ctxObj(), c=itemOf(id), t=getBag(to); if(!c) return;
+  modal(`<h2>🔁 העברה בין שקיות</h2>
+    <div class="moveline"><b>${o.bag_id}</b><span>←</span><b>${to}</b></div>
+    <div><b>${esc(contentsLabel(c))}</b>${c.media.length?` <span class="muted">כולל ${c.media.length} תמונות/סרטונים</span>`:''}</div>
+    ${c.qty>1?`<label class="f">כמה להעביר?<input type="text" inputmode="numeric" id="mvQty" value="${c.qty}" onfocus="this.select()"></label>`:''}
+    <div class="sum ${t.status===STATUS.EMPTY?'warn':'ok'}"><span>${t.status===STATUS.EMPTY?`${to} ריקה. היא תיפתח עם הפריט הזה.`:`ב-${to} עכשיו: ${esc(t.contents.slice(0,4).map(contentsLabel).join(', ')||'אין פריטים רשומים')}${t.contents.length>4?` ועוד ${t.contents.length-4}`:''}${t.location_or_holder?` · 📍 ${esc(t.location_or_holder)}`:''}`}</span></div>
+    <span class="muted">הרישום יתעדכן בשתי השקיות יחד. לא לשכוח להעביר גם את הבגד עצמו.</span>
+    <button class="btn big" onclick="doTransfer('${id}','${to}')">העבר ל-${to}</button><button class="btn ghost" onclick="closeModal()">ביטול</button>`);
+}
+function takeOut(b, id, n){   // remove n (or the whole row) from a bag or draft
+  const i=b.contents.findIndex(c=>c.id===id); if(i<0) return; const c=b.contents[i];
+  if(n==null || !c.qty || n>=c.qty){ b.contents.splice(i,1); b.gone=[...(b.gone||[]),...keysOf(c)]; } else { c.keys=keysOf(c); c.qty-=n; c.manual=true; }
+}
+function doTransfer(id, to){
+  if(!canEdit()) return; const k=RC, o=ctxObj(), from=o.bag_id, c=o.contents.find(x=>x.id===id), had=!!S.bags[to], t=getBag(to); if(!c) return;
+  if(t.status===STATUS.LENT || hasDraft(to)){ toast('אי אפשר להעביר לשקית הזו כרגע'); return; }
+  const q=parseInt($('#mvQty')?.value,10); if($('#mvQty') && !(q>0)){ toast('כמה להעביר?'); return; }
+  const n=c.qty>1 ? Math.min(q,c.qty) : null, part=n!=null && n<c.qty, isDraft=k.kind==='draft', src=isDraft?S.bags[from]:o;
+  const old={t:cleanCopy(t), src:src?cleanCopy(src):null, contents:cleanCopy(o.contents), gone:[...(o.gone||[])], con0:o.con0};
+  const m={...cleanCopy(c), check:'', manual:true, src:'saved', stay:false}; if(part){ m.id=uid(); m.qty=n; m.media=[]; }
+  if(t.status===STATUS.EMPTY){ const w=wantOf(c); t.status=STATUS.HOME; t.holder=null; DIMS.forEach(d=>{ if(!t.tags[d].length) t.tags[d]=[...(w[d].length?w[d]:o.tags[d])]; }); }
+  const ex=t.contents.find(x=>keysOf(x).some(y=>keysOf(m).includes(y)));
+  if(ex){ if(!ex.qty || !m.qty) ex.est=true; ex.qty=(ex.qty||0)+(m.qty||0)||null; ex.est=!!(ex.est||m.est); ex.keys=[...new Set([...keysOf(ex),...keysOf(m)])]; ex.media.push(...m.media); ex.tags=[...new Set([...ex.tags,...m.tags])]; } else t.contents.push(m);
+  t.gone=(t.gone||[]).filter(g=>!keysOf(m).includes(g));
+  takeOut(o,id,n); if(isDraft && src){ takeOut(src,id,n); o.con0=conSig(src); }
+  const what=(part?n+' ':m.qty?m.qty+' ':'')+c.name, at=new Date().toISOString();
+  const stamp=(b,a)=>{ b.updated_at=at; b.history=[{at,action:a},...(b.history||[])].slice(0,30); b.tags.items=b.contents.map(x=>x.name); };
+  stamp(t,`התקבלו מ-${from}: ${what}`); if(src && src.status!==STATUS.EMPTY) stamp(src,`הועברו ל-${to}: ${what}`);
+  S.bags[to]=t;                                                       // both bags are written in one save: either both change or neither
+  const back=()=>{ if(had) S.bags[to]=old.t; else delete S.bags[to]; if(old.src) S.bags[from]=old.src; if(isDraft){ o.contents=old.contents; o.gone=old.gone; o.con0=old.con0; } };
+  if(!save()){ back(); save(); if(isDraft) touch(); closeModal(); toast('⚠️ ההעברה לא נשמרה, אין מקום בדפדפן. שום דבר לא השתנה'); return; }
+  if(isDraft) touch(); closeModal(); showItems(k);
+  undoToast(`${what} → ${to}`, ()=>{
+    if(S.bags[to]?.updated_at!==at || (old.src && S.bags[from]?.updated_at!==at && old.src.status!==STATUS.EMPTY) || (isDraft && o._dead)){ setTimeout(()=>toast('השקיות השתנו בינתיים. אפשר להעביר בחזרה מתוך הפריט'),50); return false; }
+    back(); const now=new Date().toISOString(); [to,from].forEach(i=>{ if(S.bags[i]) S.bags[i].updated_at=now; }); save(); if(isDraft) touch(); showItems(k);
+  });
+}
+function showItems(k){ if(RC!==k) return; if(k.kind==='draft'){ drawContEdit(); markSteps(); } else drawContEdit(); }
 
 /* ================= Swap / reset a bag ================= */
 function openReset(id){
@@ -1390,7 +1523,7 @@ function seasonInfo(){
   return { now, next };
 }
 function bagFits(b, size, season, cat){
-  if(b.status===STATUS.EMPTY || !b.tags.sizes.includes(size)) return false;
+  if(b.status===STATUS.EMPTY || !sizeHits(size).some(s=>b.tags.sizes.includes(s))) return false;
   if(season && !(b.tags.seasons.includes(season) || b.tags.seasons.includes('רב-עונתי'))) return false;
   if(cat && b.tags.categories.length && !(b.tags.categories.includes(cat) || b.tags.categories.includes('יוניסקס'))) return false;
   return true;
@@ -1426,7 +1559,7 @@ function renderSummary(){
       <div class="row" style="justify-content:space-between"><h3 style="margin:0">👨‍👩‍👧 לפי בני הבית</h3><a class="btn soft sm" href="#/settings">עריכת בני בית</a></div>
       ${S.household.length ? `<div class="cols">${S.household.map(h=>{
         const mine=gaps.filter(g=>g.person===h.name);
-        const allFor = full.filter(b=>h.size && b.tags.sizes.includes(h.size));
+        const allFor = full.filter(b=>h.size && sizeHits(h.size).some(s=>b.tags.sizes.includes(s)));
         return `<div class="person stack">
           <div class="row"><span class="li"><span class="av">${esc(initials(h.name))}</span></span><div><b>${esc(h.name)}</b><div class="muted">${esc(h.role||'')} · מידה ${esc(h.size||'—')}${h.cat?' · '+esc(h.cat):''}${nextSize(h.size)?' · הבאה: '+nextSize(h.size):''}</div></div></div>
           <div class="muted">כל השקיות במידה הנוכחית: ${allFor.length?chips(allFor.map(b=>b.bag_id)):'אין'}</div>
@@ -1701,6 +1834,7 @@ function renderQR(pre){
           <label class="chk" style="align-self:flex-end"><input type="checkbox" ${LB.info?'checked':''} onchange="LB.info=this.checked;lbKeep();drawLabels()"> הוסף מידה ועונה</label></div></div>
       <div class="row"><button class="btn grow" id="lbPrint" onclick="printLabels()">🖨 הדפס</button><button class="btn soft grow" id="lbPdf" onclick="pdfLabels()">⬇️ ייצוא PDF</button></div>
       <span class="muted">בחלון ההדפסה בחרו A4, קנה מידה 100% וללא שוליים.</span>
+      <div class="sum warn"><span>💡 מדבקה על ניילון ואקום מתקמטת אחרי השאיבה, ואז קשה לסרוק. עדיף להדביק על תגית חצי-קשיחה שתלויה ליד הסגר, או על אזור שטוח מחוץ לקפל. בדקו סריקה אחרי השאיבה.</span></div>
       <div class="secTitle" style="margin:0" id="lbPages"></div>
     </div><div id="lbPrev" class="lbprev"></div>`;
   drawLabels();
@@ -1771,6 +1905,138 @@ async function buildPdf(js){
 function saveBlob(blob,name){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),20000); }
 function pdfLabels(){ return lbRun($('#lbPdf'),'מכין דף',async js=>{ saveBlob(await buildPdf(js),`ziply-labels-${today()}.pdf`); toast('ה-PDF ירד ✓'); }); }
 
+/* ================= Sync between devices (Firebase, free plan) =================
+   Every device keeps a full local copy and works offline. The data is split into units (one per bag, one per list);
+   a unit is sent only if nobody else changed it meanwhile, otherwise both versions are reconciled. */
+const FIREBASE_CONFIG = null;   // paste the project's web config here; null = sync is off
+const FB_VER = '13.5.1', SYNC_KEY='ziply.sync', LOST_KEY='ziply.lost', MAX_UNIT=950000;
+const SYNC_LISTS = ['locations','itemTags','household','communities','reminders','dismissed'], SYNC_VALUES = ['bagCount','baseUrl'];
+let cloud=null, SYNC={state:'off', user:null, err:'', at:null}, _remote=null, _syncT=null, _syncing=false, _again=false, _unwatch=null, _refT=null;
+const syncOn = () => !!SYNC.user;
+function readBase(){ try{ const b=JSON.parse(localStorage.getItem(SYNC_KEY)); if(b && b.u) return b; }catch(e){} return {joined:false,u:{}}; }
+function writeBase(b){ localStorage.setItem(SYNC_KEY, JSON.stringify(b)); }
+function dropBase(){ localStorage.removeItem(SYNC_KEY); }
+function hashStr(s){ let a=0xdeadbeef,b=0x41c6ce57; for(let i=0;i<s.length;i++){ const c=s.charCodeAt(i); a=Math.imul(a^c,2654435761); b=Math.imul(b^c,1597334677); } return (a>>>0).toString(36)+(b>>>0).toString(36)+s.length.toString(36); }
+const unitStr = k => { const v = k.startsWith('bag_') ? S.bags[k.slice(4)] : S[k.slice(2)]; return v===undefined ? null : JSON.stringify(v); };
+function setUnit(k, v){ if(k.startsWith('bag_')){ const id=k.slice(4); if(v===undefined) delete S.bags[id]; else S.bags[id]=normBag(v); } else if(v!==undefined) S[k.slice(2)]=v; }
+const allUnits = base => [...new Set([...SYNC_LISTS,...SYNC_VALUES].map(k=>'s_'+k).concat(Object.keys(S.bags).map(i=>'bag_'+i), Object.keys(base.u), Object.keys(_remote||{})))].filter(k=>k.startsWith('bag_') || SYNC_LISTS.includes(k.slice(2)) || SYNC_VALUES.includes(k.slice(2)));
+function mergeList(mine, theirs, joining){
+  const key = x => x && typeof x==='object' ? 'o'+x.id : 'v'+x, out=[...theirs], have=new Set(theirs.map(key));
+  mine.forEach(x=>{ if(x?.sample && joining) return; if(!have.has(key(x))) out.push(x); else if(!joining && x && typeof x==='object') out[out.findIndex(y=>key(y)===key(x))]=x; }); return out;
+}
+const lostList = () => { try{ return JSON.parse(localStorage.getItem(LOST_KEY))||[]; }catch(e){ return []; } };
+function keepLost(bag){
+  if(!bag || bag.sample || (!bag.contents.length && !bag.image_url && !bag.voice_note)) return;
+  let l=[{at:new Date().toISOString(), bag:cleanCopy(bag)},...lostList()].slice(0,10);
+  while(l.length) try{ localStorage.setItem(LOST_KEY,JSON.stringify(l)); break; }catch(e){ l.pop(); }
+  toast(`${bag.bag_id} השתנתה בשני מכשירים. הגרסה הקודמת נשמרה בהגדרות`);
+}
+const sameContent = (a,b) => { const f=x=>JSON.stringify([x.status,x.location_or_holder,x.holder,x.notes,x.tags,x.communities,x.contents.map(c=>[c.name,c.qty,!!c.est,c.tags,c.media.map(m=>m.id)]),x.media.map(m=>m.id),x.image_url]); return f(a)===f(b); };
+function schedSync(ms=700){ if(!syncOn()) return; clearTimeout(_syncT); _syncT=setTimeout(syncNow,ms); }
+async function syncNow(){
+  if(!syncOn() || !_remote) return; if(_syncing){ _again=true; return; }
+  _syncing=true; let changed=false, failed=false, big='';
+  try{
+    if(!Object.keys(_remote).length){ const b=readBase(); if(!b.joined){ b.joined=true; b.u={}; writeBase(b); } }       // first device: upload what is here
+    const joining=!readBase().joined;
+    for(const k of allUnits(readBase())){
+      if(!syncOn()) return;
+      const base=readBase(), B=base.u[k], R=_remote[k], str=unitStr(k), h=str==null?null:hashStr(str);
+      const put=(r)=>{ if(!save(true)) throw new Error('quota'); const s=unitStr(k), b=readBase(); b.u[k]={h:s==null?null:hashStr(s), r}; writeBase(b); };
+      const dirty = B ? B.h!==h : str!=null, fresh = R ? !B || R.r!==B.r : false;
+      const take=()=>{ const old=k.startsWith('bag_')?S.bags[k.slice(4)]:null; setUnit(k, R.del?undefined:JSON.parse(R.v)); put(R.r); changed=true;
+        if(old && RC?.kind==='bag' && RC.id===old.bag_id && _undo) _undo.end(); };
+      if(fresh && !dirty){ take(); continue; }
+      if(fresh && dirty){
+        if(!R.del && R.v===str){ put(R.r); continue; }
+        if(k.startsWith('bag_')){
+          const mine=str==null?null:S.bags[k.slice(4)], theirs=R.del?null:normBag(JSON.parse(R.v)), empty=b=>!b || b.sample || (b.status===STATUS.EMPTY && !b.contents.length);
+          if(mine && theirs && sameContent(mine,theirs)){ take(); continue; }
+          const keepMine = joining ? !empty(mine) && (empty(theirs) || mine.updated_at>theirs.updated_at) : !mine ? false : !theirs ? true : (mine.updated_at||'')>(theirs.updated_at||'');
+          keepLost(keepMine?theirs:mine); if(!keepMine){ take(); continue; }
+        } else if(SYNC_VALUES.includes(k.slice(2))){ take(); continue; }
+        else { S[k.slice(2)]=mergeList(S[k.slice(2)]||[], JSON.parse(R.v)||[], joining); const s=unitStr(k); if(s===R.v){ put(R.r); changed=true; continue; } if(!save(true)) throw new Error('quota'); changed=true; }
+      } else if(!dirty && !(B && !R && str!=null)) continue;
+      if(joining && k.startsWith('bag_') && S.bags[k.slice(4)]?.sample){ delete S.bags[k.slice(4)]; save(true); changed=true; continue; }   // demo bags stay out of the shared home
+      // send: only on top of the version this device has seen
+      const now=unitStr(k), rev=uid()+uid(); if(now==null && !R){ const b=readBase(); delete b.u[k]; writeBase(b); continue; }
+      if(now && new Blob([now]).size>MAX_UNIT){ big=k.replace(/^(bag|s)_/,''); continue; }
+      const ok=await cloud.tx(k, R?R.r:null, {v:now, r:rev, del:now==null, by:SYNC.user.email||''});
+      if(!ok){ failed=true; continue; }                                                      // someone was faster: their version arrives, then we reconcile
+      _remote[k]={v:now,r:rev,del:now==null}; const b=readBase(); b.u[k]={h:now==null?null:hashStr(now), r:rev}; writeBase(b);
+    }
+    if(joining){ const b=readBase(); b.joined=true; writeBase(b); }
+    if(changed) refreshSoon();
+    if(big) setSync('error',`${big} גדולה מדי לסנכרון. הסירו ממנה תמונות`);
+    else if(!failed) { SYNC.at=new Date(); setSync('ok'); }
+    if(failed) _again=true;
+  }catch(e){ console.warn('sync',e); syncErr(e); }
+  finally{ _syncing=false; if(_again){ _again=false; schedSync(1200); } }
+}
+function syncErr(e){
+  const c=String(e?.code||e?.message||e);
+  if(/permission-denied/.test(c)) setSync('error',`לחשבון ${SYNC.user?.email||''} אין הרשאה לבית הזה`);
+  else if(/quota/.test(c) && !/resource/.test(c)) setSync('error','אין מקום בדפדפן לשמור את העדכון');
+  else if(/resource-exhausted/.test(c)) setSync('error','הגעתם למכסה היומית. הסנכרון ימשיך מחר');
+  else { setSync('wait'); clearTimeout(_syncT); _syncT=setTimeout(syncNow,15000); }
+}
+function setSync(st, err=''){ SYNC.state=st; SYNC.err=err; drawSync(); }
+/* show incoming changes without interrupting typing, a dialog, a scan or a recording */
+function refreshSoon(){
+  clearTimeout(_refT); const a=document.activeElement, h=location.hash;
+  if($('#modal') || $('#busy') || REC || TRX || (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) { _refT=setTimeout(refreshSoon,1500); return; }
+  if(/^#\/(scan|qr|share)/.test(h) || (draft && draft._open && hasDraft(draft.bag_id))) return;
+  if(draft && draft._open){ if(S.bags[draft.bag_id] && S.bags[draft.bag_id].status!==STATUS.EMPTY && RC?.kind==='draft'){ draft._dead=true; } else return; }
+  const y=scrollY; route(); scrollTo(0,y);
+}
+window.addEventListener('storage',e=>{ if(e.key!==STORE_KEY || !e.newValue) return; try{ S=migrateState(Object.assign(defaultState(),JSON.parse(e.newValue))); refreshSoon(); }catch(_){} });   // same browser, another tab
+window.addEventListener('online',()=>schedSync(300));
+window.addEventListener('offline',()=>{ if(syncOn()) setSync('wait'); });
+
+/* ---- Firebase ---- */
+async function firebaseCloud(cfg){
+  const u=n=>`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-${n}.js`;
+  const [A,U,D]=await Promise.all([import(u('app')),import(u('auth')),import(u('firestore'))]);
+  const app=A.initializeApp(cfg), auth=U.getAuth(app), fs=D.getFirestore(app), col=D.collection(fs,'homes','main','units'); auth.languageCode='he';
+  return {
+    onUser:cb=>U.onAuthStateChanged(auth,cb),
+    signIn(){ const p=new U.GoogleAuthProvider(); p.setCustomParameters({prompt:'select_account'}); return U.signInWithPopup(auth,p); },
+    signOut:()=>U.signOut(auth),
+    watch:(cb,err)=>D.onSnapshot(col,{includeMetadataChanges:true},s=>{ if(s.metadata.fromCache) return; const m={}; s.forEach(d=>m[d.id]=d.data()); cb(m); },err),
+    tx:(k,rev,doc)=>D.runTransaction(fs,async t=>{ const r=D.doc(col,k), d=await t.get(r); if((d.exists()?d.data().r:null)!==rev) return false; t.set(r,{...doc,at:D.serverTimestamp()}); return true; })
+  };
+}
+function watchCloud(){ _unwatch&&_unwatch(); _unwatch=cloud.watch(m=>{ _remote=m; schedSync(50); }, syncErr); }
+async function startSync(){
+  if(!FIREBASE_CONFIG && !window.__cloud) return;
+  setSync('load');
+  try{ cloud=window.__cloud || await firebaseCloud(FIREBASE_CONFIG); }
+  catch(e){ setSync('wait'); window.addEventListener('online',startSync,{once:true}); return; }
+  cloud.onUser(u=>{ SYNC.user=u||null; _remote=null; if(u){ setSync('load'); watchCloud(); } else { _unwatch&&_unwatch(); _unwatch=null; setSync('out'); } });
+}
+async function syncLogin(){
+  if(!cloud) return toast('הסנכרון עוד נטען. נסו שוב בעוד רגע');
+  try{ await cloud.signIn(); }catch(e){ const c=e?.code||''; if(/popup-closed|cancelled/.test(c)) return;
+    toast(/popup-blocked/.test(c)?'הדפדפן חסם את חלון הכניסה. אשרו חלונות קופצים ונסו שוב':/unauthorized-domain/.test(c)?'כתובת האתר לא אושרה ב-Firebase':/network/.test(c)?'אין חיבור לאינטרנט':'הכניסה נכשלה. פתחו את האתר בדפדפן רגיל, לא מתוך וואטסאפ'); console.warn(e); }
+}
+async function syncLogout(){ if(confirm('לנתק את המכשיר הזה מהסנכרון? הנתונים יישארו גם כאן וגם במכשירים האחרים.')) await cloud.signOut(); }
+function syncText(){ const t=SYNC.at?SYNC.at.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'}):'';
+  return {ok:`☁️ מסונכרן · ${t}`, load:'☁️ מתחבר…', wait:'📴 אין חיבור. השינויים נשמרים כאן ויסתנכרנו אחר כך', error:'⚠️ '+esc(SYNC.err), out:'📱 הנתונים במכשיר הזה בלבד'}[SYNC.state]||''; }
+function drawSync(){ const e=$('#syncLine'); if(e) e.innerHTML=syncLine(); const p=$('#syncBox'); if(p) p.innerHTML=syncBox(); }
+function syncLine(){ return SYNC.state==='off'?'':`<span>${syncText()}</span>${SYNC.state==='out'?'<button class="btn soft sm" onclick="syncLogin()">התחבר לסנכרון</button>':''}`; }
+function syncBox(){
+  if(SYNC.state==='off') return '<span class="muted">הסנכרון עוד לא הופעל. הנתונים נשמרים במכשיר הזה בלבד.</span>';
+  const lost=lostList();
+  return `<span>${syncText()}</span>${SYNC.user?`<span class="muted">מחובר כ-<span dir="ltr">${esc(SYNC.user.email)}</span></span><div class="row"><button class="btn soft" onclick="setSync('load');watchCloud()">סנכרן עכשיו</button><button class="btn ghost" onclick="syncLogout()">נתק מכשיר</button></div>`:SYNC.state==='out'?'<div class="row"><button class="btn" onclick="syncLogin()">כניסה עם Google</button></div>':''}
+    <span class="muted">שקיות, פריטים, רשימות ותמונות מוקטנות מופיעים בכל המכשירים. תמונות מקור, סרטונים, הקלטות וטיוטות נשארים במכשיר שבו נוצרו.</span>
+    ${lost.length?`<details><summary>גרסאות קודמות (${lost.length})</summary>${lost.map((l,i)=>`<div class="crow"><span class="grow">${l.bag.bag_id} · ${l.bag.contents.length} פריטים · ${fmtDate(l.at)}</span><button class="btn soft sm" onclick="restoreLost(${i})">שחזר</button></div>`).join('')}</details>`:''}`;
+}
+function restoreLost(i){
+  const l=lostList(), x=l[i]; if(!x || !confirm(`להחליף את ${x.bag.bag_id} הנוכחית בגרסה הקודמת? הנוכחית תישמר כאן.`)) return;
+  const cur=S.bags[x.bag.bag_id]; l.splice(i,1); if(cur) l.unshift({at:new Date().toISOString(),bag:cleanCopy(cur)});
+  try{ localStorage.setItem(LOST_KEY,JSON.stringify(l.slice(0,10))); }catch(e){} putBag(normBag(x.bag),'שוחזרה גרסה קודמת'); drawSync(); toast('שוחזר ✓');
+}
+
 /* ================= Settings ================= */
 function renderSettings(){
   shell('הגדרות', '');
@@ -1796,10 +2062,17 @@ function renderSettings(){
     <div class="panel stack"><h3>🌐 כתובת האפליקציה (לקודי QR ולקישורי שיתוף)</h3>
       <input type="url" dir="ltr" id="base" value="${esc(S.baseUrl)}" placeholder="${esc(location.href.replace(/#.*$/,''))}">
       <button class="btn soft" onclick="S.baseUrl=$('#base').value.trim();save();toast('נשמר ✓')">שמור כתובת</button><span class="muted">ריק = הכתובת הנוכחית.</span></div>
+    <div class="panel stack"><h3>☁️ סנכרון בין מכשירים</h3><div class="stack" id="syncBox">${syncBox()}</div></div>
     <div class="panel stack"><h3>💾 גיבוי ושחזור</h3>
       <span class="muted">הכול (שקיות, קהילות, חברים, שיוכים ותזכורות) נשמר בדפדפן הזה בלבד. להעברה למכשיר אחר – ייצאו קובץ ופתחו אותו שם. הייצוא הרגיל קטן וכולל תמונות מוקטנות. הייצוא המלא כולל גם תמונות מקור, סרטונים והקלטות. <span id="usage"></span></span>
       <div class="row"><button class="btn" onclick="exportJSON()">⬇️ ייצוא JSON</button><button class="btn soft" onclick="exportJSON(true)">⬇️ ייצוא מלא עם מדיה</button><label class="btn ghost">⬆️ ייבוא JSON<input type="file" accept="application/json,.json" hidden onchange="importJSON(this)"></label></div>
     </div>
+    <details class="panel"><summary>ℹ️ מגבלות מוכרות וטיפים מהשטח</summary><ul class="limits">
+      <li><b>קוד QR אחרי שאיבה:</b> ניילון ואקום מתקמט ומבריק, והקוד עלול לא להיסרק. להדביק על תגית חצי-קשיחה או מחוץ לקפל, ולבדוק אחרי השאיבה. גיבוי: מספר השקית בכתב גדול, והקלדה במסך הסריקה.</li>
+      <li><b>המיון הראשון כבד:</b> שקית עונה גדולה לוקחת הרבה יותר מ-60 שניות. לעבוד שקית אחת בכל פעם. הטיוטה נשמרת, ואפשר לעצור באמצע.</li>
+      <li><b>הזנה מייגעת:</b> לא חייבים לספור. מספיק סוג הבגד או "בערך 10". להשתמש בהקראה חיה, ולפרט רק פריטים יקרים או מיוחדים.</li>
+      <li><b>זיהוי קולי:</b> רעש ושיחה ברקע פוגעים בדיוק, ולכן התוצאה היא טיוטה. שמות לא מוכרים מסומנים לבדיקה.</li>
+      <li><b>הצעות העברה:</b> מבוססות על שם הפריט ותיאור השקיות, לכן שקית בלי מידה או עונה לא תוצע.</li></ul></details>
     <div class="panel stack"><h3>🧪 נתוני דוגמה</h3><span class="muted">הקהילות "הקהילה של אילון" (בניהולך) ו"הקהילה של מיכל" (אתה חבר), וכמה שקיות ובני בית – להמחשה.</span>
       <div class="row"><button class="btn ghost" onclick="clearSample()">הסר נתוני דוגמה</button><button class="btn ghost" onclick="seedSample(S);save();toast('נתוני הדוגמה נטענו');route()">טען נתוני דוגמה</button></div></div>
     <button class="btn danger" onclick="resetAll()">איפוס כל הנתונים</button>
@@ -1835,21 +2108,22 @@ async function exportJSON(full){
 async function importJSON(input){
   const f=input.files[0]; input.value=''; if(!f) return; let d;
   try{ d=JSON.parse(await f.text()); if(!d.bags || typeof d.bags!=='object') throw 0; }catch(e){ toast('קובץ לא תקין'); return; }
-  if(!confirm('השחזור יחליף את כל הנתונים הנוכחיים בדפדפן הזה. להמשיך?')) return;
+  if(!confirm(''+(syncOn()?'השחזור יחליף את הנתונים בכל המכשירים המסונכרנים. להמשיך?':'השחזור יחליף את כל הנתונים הנוכחיים בדפדפן הזה. להמשיך?'))) return;
   const {app,version,exported_at,media,chunks,drafts,...rest}=d, before=S; busy('משחזר…');
   try{
     const next=migrateState(Object.assign(defaultState(),rest,{_seeded:true}));
     for(const [st,rows] of [['media',media],['chunks',chunks]]) for(const r of rows||[]){ const {data,...x}=r; const blob=await dataToBlob(data); await idb(st,'readwrite',s=>s.put({...x,blob})); }
     if(_undo) _undo.end();
-    S=next; if(!save()){ S=before; save(); throw 0; }
+    S=next; if(!syncOn()) dropBase(); if(!save()){ S=before; save(); throw 0; }
     draft=null; draftKeys().forEach(k=>localStorage.removeItem(k)); for(const k in drafts||{}) localStorage.setItem(DRAFT_PRE+k,JSON.stringify(drafts[k]));
     toast('שוחזר ✓');
   }catch(e){ console.error(e); toast('⚠️ השחזור נכשל, אין מספיק מקום. הנתונים הקודמים נשארו'); }
   busy(); renderSettings();
 }
 async function resetAll(){
+  if(syncOn()){ toast('קודם נתקו את המכשיר מהסנכרון, למעלה'); return; }
   if(!confirm('למחוק את כל הנתונים, כולל תמונות, סרטונים והקלטות? (מומלץ לייצא גיבוי קודם)')) return;
-  if(_undo) _undo.end(); draft=null; draftKeys().forEach(k=>localStorage.removeItem(k)); S=Object.assign(defaultState(),{_seeded:true,schema:SCHEMA}); save();
+  if(_undo) _undo.end(); draft=null; draftKeys().forEach(k=>localStorage.removeItem(k)); dropBase(); localStorage.removeItem(LOST_KEY); S=Object.assign(defaultState(),{_seeded:true,schema:SCHEMA}); save();
   try{ for(const st of ['media','chunks']) await idb(st,'readwrite',s=>s.clear()); }catch(e){} toast('הנתונים נמחקו'); renderSettings();
 }
 function drawTagList(){ $('#tagList').innerHTML = S.itemTags.map((t,i)=>`<span class="pill">${esc(t)} <a href="javascript:void 0" onclick="S.itemTags.splice(${i},1);save();drawTagList()" style="text-decoration:none" aria-label="הסר">✕</a></span>`).join(''); }
@@ -1860,6 +2134,7 @@ async function drawUsage(){ try{ const e=await navigator.storage.estimate(); con
 save();
 route();
 setTimeout(gcMedia,5000);
+startSync();
 </script>
 </body>
 </html>
