@@ -1926,7 +1926,15 @@ function pdfLabels(){ return lbRun($('#lbPdf'),'מכין דף',async js=>{ saveB
 /* ================= Sync between devices (Firebase, free plan) =================
    Every device keeps a full local copy and works offline. The data is split into units (one per bag, one per list);
    a unit is sent only if nobody else changed it meanwhile, otherwise both versions are reconciled. */
-const FIREBASE_CONFIG = null;   // paste the project's web config here; null = sync is off
+// public web settings, not a secret: the Firestore access rules protect the data. null = sync is off
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAIxEG2SPgxDI8tfyVFyHs3jbK7LLmJWig",
+  authDomain: "ziply-58518.firebaseapp.com",
+  projectId: "ziply-58518",
+  storageBucket: "ziply-58518.firebasestorage.app",
+  messagingSenderId: "405344621326",
+  appId: "1:405344621326:web:8c3c304f89272c847f7d5f"
+};
 const FB_VER = '13.5.1', SYNC_KEY='ziply.sync', LOST_KEY='ziply.lost', MAX_UNIT=950000;
 const SYNC_LISTS = ['locations','itemTags','household','communities','reminders','dismissed'], SYNC_VALUES = ['bagCount','baseUrl'];
 let cloud=null, SYNC={state:'off', user:null, err:'', at:null}, _remote=null, _syncT=null, _syncing=false, _again=false, _unwatch=null, _refT=null;
@@ -2082,7 +2090,7 @@ function renderSettings(){
       <button class="btn soft" onclick="S.baseUrl=$('#base').value.trim();save();toast('נשמר ✓')">שמור כתובת</button><span class="muted">ריק = הכתובת הנוכחית.</span></div>
     <div class="panel stack"><h3>☁️ סנכרון בין מכשירים</h3><div class="stack" id="syncBox">${syncBox()}</div></div>
     <div class="panel stack"><h3>💾 גיבוי ושחזור</h3>
-      <span class="muted">הכול (שקיות, קהילות, חברים, שיוכים ותזכורות) נשמר בדפדפן הזה בלבד. להעברה למכשיר אחר – ייצאו קובץ ופתחו אותו שם. הייצוא הרגיל קטן וכולל תמונות מוקטנות. הייצוא המלא כולל גם תמונות מקור, סרטונים והקלטות. <span id="usage"></span></span>
+      <span class="muted">גיבוי לקובץ של כל מה ששמור במכשיר הזה. מומלץ לייצא מדי פעם, גם כשהסנכרון פעיל. הייצוא הרגיל קטן וכולל תמונות מוקטנות. הייצוא המלא כולל גם תמונות מקור, סרטונים והקלטות. <span id="usage"></span></span>
       <div class="row"><button class="btn" onclick="exportJSON()">⬇️ ייצוא JSON</button><button class="btn soft" onclick="exportJSON(true)">⬇️ ייצוא מלא עם מדיה</button><label class="btn ghost">⬆️ ייבוא JSON<input type="file" accept="application/json,.json" hidden onchange="importJSON(this)"></label></div>
     </div>
     <details class="panel"><summary>ℹ️ מגבלות מוכרות וטיפים מהשטח</summary><ul class="limits">
