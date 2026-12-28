@@ -884,7 +884,7 @@ function renderIntake(b, editing){
         <div class="mediaRow"><button type="button" class="sideBtn" id="phBtn" onclick="addCover()">📷 צלם</button><button type="button" class="sideBtn" onclick="addMedia(null,'video')">🎬 סרטון</button><span class="row" id="rb_meta"></span></div>
         <div id="cover"></div>${zoneHtml('meta')}<div id="tagEdit"></div></div></div>
       <div class="step"><span class="n" id="s2">2</span><div class="stack grow"><div class="stepHead"><b>${ZONES.items.title}</b><span class="row" id="rb_items"></span></div>
-        ${zoneHtml('items')}<div id="contEdit"></div>
+        ${zoneHtml('items')}<div id="qsSlot"></div><div id="contEdit"></div>
         <details class="livebox" id="liveBox" ${draft.transcripts.live.trim()||draft.recs.some(r=>r.zone==='live')||REC?.zone==='live'?'open':''}><summary>🎧 הקראה חיה תוך כדי מיון</summary><div class="stack"><span class="row" id="rb_live"></span>${zoneHtml('live')}<div id="liveSum" class="livesum" aria-live="polite"></div></div></details></div></div>
       <details class="livebox" id="notesBox" ${draft.notes?'open':''}><summary>📝 הערות</summary><input type="text" id="notes" aria-label="הערות" value="${esc(draft.notes)}" placeholder="למשל: חסר כפתור במעיל הכחול"></details>
       <button class="btn big" id="saveBtn" onclick="saveIntake(${editing})">✅ שמור שקית</button>
@@ -892,7 +892,7 @@ function renderIntake(b, editing){
     </div>`;
   for(const z in ZONES) $('#tx_'+z).addEventListener('input', e=>{ draft.transcripts[z]=e.target.value; applyZone(draft,z); touch(); });
   $('#notes').addEventListener('input', e=>{ draft.notes=e.target.value; touch(); });
-  drawCover(); drawTagEdit(); drawContEdit(); markSteps(); drawRecUI(); for(const z in ZONES) drawRecs(z);
+  drawCover(); drawTagEdit(); drawContEdit(); markSteps(); drawRecUI(); for(const z in ZONES) drawRecs(z); window.ZiplyScan?.mount();
 }
 async function cancelDraft(){
   await stopRec(); const d=draft, id=d.bag_id, was=hasDraft(id); dropDraft(d); renderBag(id);
@@ -2162,5 +2162,6 @@ route();
 setTimeout(gcMedia,5000);
 startSync();
 </script>
+<script src="quick-scan.js"></script>   <!-- optional add-on: remove this line to turn Quick Scan off -->
 </body>
 </html>
