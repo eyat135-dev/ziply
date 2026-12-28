@@ -21,10 +21,12 @@ const TAXONOMY = [
 ];
 const CATEGORIES = TAXONOMY.map(t=>t.he), OTHER = TAXONOMY[TAXONOMY.length-1].he;
 const SLEEVE = { short:'שרוול קצר', long:'שרוול ארוך', sleeveless:'בלי שרוולים' }, WEIGHT = { light:'קל', heavy:'עבה' };   // "unknown" is simply not shown
+/* models: the names offered in the list, the first is the default. gone: names the provider has shut down, a saved one goes back to the default */
+const GEMINI_API = 'https://generativelanguage.googleapis.com/v1beta';
 const PROVIDERS = {
-  gemini:   { label:'Google Gemini', model:'gemini-3.8-flash', paid:false, keyUrl:'https://aistudio.google.com/apikey' },
-  openai:   { label:'OpenAI', model:'gpt-6-luna', paid:true, keyUrl:'https://platform.openai.com/api-keys' },
-  anthropic:{ label:'Anthropic Claude', model:'claude-opus-5-6', paid:true, keyUrl:'https://platform.claude.com/settings/keys' }
+  gemini:   { label:'Google Gemini', models:['gemini-3.8-flash','gemini-3.5-flash-lite'], gone:['gemini-2.5-flash'], paid:false, keyUrl:'https://aistudio.google.com/apikey' },
+  openai:   { label:'OpenAI', models:['gpt-6-luna'], paid:true, keyUrl:'https://platform.openai.com/api-keys' },
+  anthropic:{ label:'Anthropic Claude', models:['claude-opus-5-6'], paid:true, keyUrl:'https://platform.claude.com/settings/keys' }
 };
 const VOICE_MS = 5000, API_TIMEOUT_MS = 90000, VIDEO_LIMIT_S = 20, FRAME_PX = 1024, PHOTO_PX = 1568;
 
@@ -156,7 +158,16 @@ let CFG = { provider:'gemini', model:'', key:'', remember:false };
 try{ CFG=Object.assign(CFG, JSON.parse(localStorage.getItem(KEY)||'{}')); }catch(e){}
 if(!PROVIDERS[CFG.provider]) CFG.provider='gemini';
 const keepCfg = () => { try{ localStorage.setItem(KEY, JSON.stringify({ provider:CFG.provider, model:CFG.model, remember:CFG.remember, key:CFG.remember?CFG.key:'' })); }catch(e){} };
-const modelNow = () => CFG.model.trim() || PROVIDERS[CFG.provider].model;
+/* accepts "models/x", a full address or "Gemini 3.8 Flash" and returns the plain id */
+const modelId = s => { const x=String(s||'').trim().replace(/^.*models\//,'').replace(/:(generateContent|streamGenerateContent).*$/,'').trim(); return /^gemini\s/i.test(x)?x.toLowerCase().replace(/\s+/g,'-'):x; };
+CFG.model=modelId(CFG.model); if(PROVIDERS[CFG.provider].gone?.includes(CFG.model)) CFG.model='';
+const modelNow = () => modelId(CFG.model) || PROVIDERS[CFG.provider].models[0];
+let MODELS=null;                                // names loaded for the current key, in memory only
+/* Google's list has no "accepts images" field, so models made for other jobs are dropped by name. The test button is the real check */
+function visionModels(list){
+  const gone=PROVIDERS.gemini.gone, ids=(list||[]).filter(m=>(m.supportedGenerationMethods||['generateContent']).includes('generateContent')).map(m=>modelId(m.name)).filter(n=>/^gemini-/.test(n) && !/embedding|tts|image|live|audio|speech|robotics|computer-use|transcri|translat|research/.test(n) && !gone.includes(n));
+  const rank=n=>(/flash/.test(n)?0:2)+(/preview|exp/.test(n)?1:0); return [...new Set(ids)].sort((a,b)=>rank(a)-rank(b) || b.localeCompare(a,'en',{numeric:true}));
+}
 
 let st=null, host=null, tick=null, voice=null, ctl=null, back=null;
 const fresh = d => ({ bag:d.bag_id, tab:'scan', meta:{ sizes:[...d.tags.sizes], categories:[...d.tags.categories], seasons:[...d.tags.seasons] }, dirty:{}, chk:{}, said:'', lang:'he-IL', audio:null,
@@ -243,9 +254,9 @@ function userText(){
   const m=st.meta, known=[m.sizes.length&&'size '+m.sizes.join(', '),m.categories.length&&'for '+m.categories.join(', '),m.seasons.length&&'season '+m.seasons.join(', ')].filter(Boolean).join('; ');
   return `${st.kind==='video'?`${st.frames.length} frames in order from one short video of the same clothes.`:'One photo of the clothes.'}${known?` The parent says: ${known}.`:''} Count the garments and return the JSON.`;
 }
-function buildRequest(cfg, model, plain){
-  const text=userText(), imgs=st.frames;
-  if(cfg.provider==='gemini') return { url:`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, headers:{ 'x-goog-api-key':cfg.key },
+function buildRequest(cfg, model, plain, imgs=st.frames){
+  const text=userText();
+  if(cfg.provider==='gemini') return { url:`${GEMINI_API}/models/${encodeURIComponent(model)}:generateContent`, headers:{ 'x-goog-api-key':cfg.key },
     body:{ systemInstruction:{parts:[{text:PROMPT}]}, contents:[{ role:'user', parts:[...imgs.map(u=>({inlineData:{mimeType:'image/jpeg',data:b64(u)}})), ...(st.audio?[{inlineData:{mimeType:'audio/wav',data:b64(st.audio)}},{text:'The recording is the parent saying size, gender and season. Fill meta_detected from it.'}]:[]), {text}] }],
       ...(plain?{}:{ generationConfig:{ responseFormat:{ text:{ mimeType:'APPLICATION_JSON', schema:SCHEMA_OUT } } } }) } };
   if(cfg.provider==='openai') return { url:'https://api.openai.com/v1/responses', headers:{ authorization:'Bearer '+cfg.key },
@@ -260,13 +271,46 @@ function answerText(p, j){
   if(j.stop_reason==='refusal') throw refused; if(j.stop_reason==='max_tokens' || j.stop_reason==='schema_enforcement_failed') throw cut;
   return (j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
 }
-function httpError(status, msg){
+function httpError(status, msg, model){
   if(status===401||status===403||/api.?key/i.test(msg)) return 'המפתח לא התקבל. בדקו שהעתקתם אותו במלואו ושהספק נכון';
   if(status===429) return 'הגעתם למגבלת השימוש אצל הספק. נסו עוד מעט, או המשיכו ידנית';
-  if(status===404) return 'המודל לא נמצא. בדקו את שם המודל בהגדרות החיבור';
+  if(status===404) return `המודל ${model||''} לא זמין למפתח הזה. בחרו מודל אחר ב"חיבור ל-AI"`;
   if(status>=500) return 'השירות עמוס כרגע. נסו שוב, או המשיכו ידנית';
   return `הבקשה נדחתה (${status})${msg?': '+msg.slice(0,140):''}`;
 }
+async function callModel(cfg, model, signal, imgs){
+  const send=async plain=>{ const r=buildRequest(cfg,model,plain,imgs), res=await fetch(r.url,{ method:'POST', headers:{'content-type':'application/json',...r.headers}, body:JSON.stringify(r.body), signal }); return { res, j:await res.json().catch(()=>({})) }; };
+  let {res,j}=await send(false); const msg=()=>String(j.error?.message||'');
+  if(res.status===400 && /schema|format|generationConfig|response/i.test(msg()) && !/api.?key/i.test(msg())) ({res,j}=await send(true));   // a model without schema support still gets the strict prompt
+  if(!res.ok) throw Object.assign(new Error(httpError(res.status,msg(),model)),{status:res.status});
+  return j;
+}
+/* one connection check at a time; an answer for a key or provider that has since changed is ignored */
+async function linkJob(busy, job){
+  const mine=st, cfg={...CFG,key:CFG.key.trim()}; if(mine.link?.busy) return; mine.open.ai=true;
+  if(!cfg.key){ mine.link={bad:true,msg:'קודם מדביקים מפתח'}; draw(); q('#qsKey')?.focus(); return; }
+  if(PROVIDERS[cfg.provider].paid && !mine.paidOk){ mine.link={bad:true,msg:'צריך לאשר שהשירות הזה בתשלום'}; draw(); return; }
+  const job_=mine.link={busy:true,msg:busy}; draw(); let out;
+  try{ out={msg:await job(cfg,AbortSignal.timeout(30000))}; }
+  catch(e){ out={bad:true,msg:e.name==='TimeoutError'?'לא התקבלה תשובה בזמן. נסו שוב':e instanceof TypeError?'אין חיבור לשירות. בדקו את האינטרנט':e.message}; }
+  if(mine.link!==job_) return; mine.link=cfg.key===CFG.key.trim()&&cfg.provider===CFG.provider?out:null; if(st===mine) draw();
+}
+const listModels = () => linkJob('טוען מודלים…', async (cfg,signal)=>{
+  const all=[]; let page='';
+  for(let i=0;i<5;i++){
+    const res=await fetch(`${GEMINI_API}/models?pageSize=1000${page?'&pageToken='+encodeURIComponent(page):''}`,{ headers:{'x-goog-api-key':cfg.key}, signal }), j=await res.json().catch(()=>({}));
+    if(!res.ok) throw new Error(httpError(res.status,String(j.error?.message||'')));
+    all.push(...(j.models||[])); page=j.nextPageToken; if(!page) break;
+  }
+  const L=visionModels(all); if(!L.length) throw new Error('לא נמצאו מודלים מתאימים למפתח הזה');
+  if(cfg.key!==CFG.key.trim() || cfg.provider!==CFG.provider) return '';
+  MODELS=L; const was=modelNow(); if(L.includes(was)) return `נמצאו ${L.length} מודלים. ${was} ביניהם`;
+  CFG.model=PROVIDERS.gemini.models.find(m=>L.includes(m))||L[0]; st.other=false; keepCfg(); return `${was} לא זמין למפתח הזה. עברנו ל-${CFG.model}`;
+});
+const testModel = () => linkJob('בודק…', async (cfg,signal)=>{
+  const model=modelNow(), c=document.createElement('canvas'); c.width=c.height=64; const x=c.getContext('2d'); x.fillStyle='#3a7'; x.fillRect(0,0,64,64);
+  answerText(cfg.provider, await callModel(cfg,model,signal,[c.toDataURL('image/jpeg',.8)])); return `${model} עובד ומקבל תמונות ✓`;
+});
 async function analyze(){
   const mine=st, cfg={...CFG,key:CFG.key.trim()}, model=modelNow(); if(mine.busy) return;
   if(!mine.frames.length){ toast('קודם מצלמים תמונה או סרטון'); return; }
@@ -274,13 +318,10 @@ async function analyze(){
   if(PROVIDERS[cfg.provider].paid && !mine.paidOk){ mine.open.ai=true; draw(); toast('צריך לאשר שהשירות הזה בתשלום'); return; }
   clearResult(); startScanClock(); mine.busy='סופר את הבגדים…';
   const my=ctl=new AbortController(), t=setTimeout(()=>my.abort('time'),API_TIMEOUT_MS); draw();
-  const send=async plain=>{ const r=buildRequest(cfg,model,plain), res=await fetch(r.url,{ method:'POST', headers:{'content-type':'application/json',...r.headers}, body:JSON.stringify(r.body), signal:my.signal }); return { res, j:await res.json().catch(()=>({})) }; };
   try{
-    let {res,j}=await send(false); const msg=()=>String(j.error?.message||'');
-    if(res.status===400 && /schema|format|generationConfig|response/i.test(msg()) && !/api.?key/i.test(msg())) ({res,j}=await send(true));   // a model without schema support still gets the strict prompt
-    if(!res.ok) throw new Error(httpError(res.status,msg()));
+    const j=await callModel(cfg,model,my.signal);
     if(st!==mine) return; mine.busy=''; takeResult(answerText(cfg.provider,j),'live',PROVIDERS[cfg.provider].label+' · '+model);
-  }catch(e){ if(st!==mine) return; mine.busy=''; mine.err=my.signal.aborted ? (my.signal.reason==='time'?'לא התקבלה תשובה בזמן. נסו שוב':'') : e instanceof TypeError ? 'אין חיבור לשירות. בדקו את האינטרנט, או המשיכו ידנית' : e.message; draw(); }
+  }catch(e){ if(st!==mine) return; mine.busy=''; if(e.status===404) mine.open.ai=true; mine.err=my.signal.aborted ? (my.signal.reason==='time'?'לא התקבלה תשובה בזמן. נסו שוב':'') : e instanceof TypeError ? 'אין חיבור לשירות. בדקו את האינטרנט, או המשיכו ידנית' : e.message; draw(); }
   finally{ clearTimeout(t); if(ctl===my) ctl=null; }
 }
 function takeResult(raw, source, used){
@@ -351,6 +392,15 @@ function reviewHtml(){
     <button type="button" class="btn big" data-a="apply" ${st.applied||!total?'disabled':''}>העבר לטבלת השקית</button>
     <button type="button" class="btn ghost sm qsClear" data-a="manual">נקה ועבור להזנה ידנית</button></section>`;
 }
+function modelHtml(P){
+  const now=modelNow(), mine=CFG.provider==='gemini'&&MODELS, rec=mine?P.models.filter(m=>mine.includes(m)):P.models, more=(mine||[]).filter(m=>!rec.includes(m)), other=st.other||![...rec,...more].includes(now), L=st.link;
+  const opt=m=>`<option value="${esc(m)}" ${!other&&m===now?'selected':''}>${esc(m)}</option>`;
+  return `<label class="f">מודל<select data-in="model" dir="ltr">${rec.length?`<optgroup label="מומלצים">${rec.map(opt).join('')}</optgroup>`:''}${more.length?`<optgroup label="זמינים למפתח שלכם">${more.map(opt).join('')}</optgroup>`:''}<option value="" ${other?'selected':''}>שם אחר…</option></select></label>
+        ${other?`<label class="f">שם המודל<input type="text" data-in="modelName" value="${esc(CFG.model)}" placeholder="${P.models[0]}" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false"></label>`:''}
+        <div class="row">${CFG.provider==='gemini'?`<button type="button" class="btn soft sm" data-a="models" ${L?.busy?'disabled':''}>הצג מודלים זמינים</button>`:''}<button type="button" class="btn ghost sm" data-a="test" ${L?.busy?'disabled':''}>בדוק מודל</button></div>
+        ${L?.msg?`<div class="sum ${L.bad?'bad':'ok'}" role="status"><span>${L.busy?'⏳ ':''}${esc(L.msg)}</span></div>`:''}
+        <small class="muted">הבדיקה שולחת תמונה ריקה אחת ונספרת במכסה של המפתח.</small>`;
+}
 function scanHtml(){
   const P=PROVIDERS[CFG.provider], live=st.frames.length && st.source!=='demo';
   return `<section><h3>1. מידה, למי ועונה</h3>
@@ -368,7 +418,7 @@ function scanHtml(){
         <label class="f">ספק<select data-in="provider">${Object.entries(PROVIDERS).map(([k,p])=>`<option value="${k}" ${k===CFG.provider?'selected':''}>${p.label}${p.paid?' (בתשלום)':' (יש מסלול חינמי)'}</option>`).join('')}</select></label>
         <label class="f">מפתח API<input type="password" id="qsKey" data-in="key" value="${esc(CFG.key)}" autocomplete="off" dir="ltr"></label>
         <a href="${P.keyUrl}" target="_blank" rel="noopener">איפה מקבלים מפתח</a>
-        <label class="f">מודל<input type="text" data-in="model" value="${esc(CFG.model)}" placeholder="${P.model}" dir="ltr" autocomplete="off"></label>
+        ${modelHtml(P)}
         <label class="chk"><input type="checkbox" data-in="remember" ${CFG.remember?'checked':''}> זכור את המפתח במכשיר הזה</label>
         ${P.paid?`<label class="chk"><input type="checkbox" data-in="paid" ${st.paidOk?'checked':''}> הבנתי שכל ספירה עולה כסף בחשבון שלי</label>`:'<small class="muted">חינם כל עוד לא הופעל חיוב בפרויקט ב-Google. במסלול החינמי Google רשאית להשתמש בתמונות לשיפור המוצרים שלה.</small>'}
         <small class="muted">התמונות נשלחות ישירות לספק שבחרתם. צלמו רק בגדים, בלי ילדים בתמונה.</small></div></details>
@@ -403,7 +453,7 @@ const num = v => { const n=parseInt(String(v).replace(/\D/g,''),10); return n>0?
 const ACT = {
   close:()=>close(), tab:b=>{ st.tab=b.dataset.v; draw(); q('.qsBody').scrollTop=0; }, voice:voiceToggle, lang:()=>{ st.lang=st.lang==='he-IL'?'en-US':'he-IL'; draw(); },
   meta:b=>{ const k=b.dataset.k, v=b.dataset.v, only=st.meta[k].length===1&&st.meta[k][0]===v; startScanClock(); st.meta[k]=only?[]:[v]; st.dirty[k]=true; st.chk[k]=''; drawMeta(); q(`[data-k="${k}"][data-v="${CSS.escape(v)}"]`)?.focus({preventScroll:true}); },
-  photo:()=>pick('image'), video:()=>pick('video'), gallery:()=>pickFiles('image/*,video/*',false,f=>takeFile(f[0])), sample:loadSample, go:analyze, stop:()=>ctl?.abort('user'),
+  photo:()=>pick('image'), video:()=>pick('video'), gallery:()=>pickFiles('image/*,video/*',false,f=>takeFile(f[0])), sample:loadSample, go:analyze, models:listModels, test:testModel, stop:()=>ctl?.abort('user'),
   copy:()=>copyText(PROMPT), paste:()=>{ const v=q('#qsJson').value; if(!v.trim()){ toast('הדביקו קודם את התשובה'); return; } try{ startScanClock(); if(st.scan.ms!=null) st.scan={from:Date.now(),ms:null}; takeResult(v,'json','JSON שהודבק'); }catch(e){ toast(e.message); } },
   row:b=>{ const r=st.rows.find(x=>x.id===b.dataset.id); r.qty=Math.max(0,Math.min(999,r.qty+ +b.dataset.d)); r.edited=true; st.applied=false; draw(); },
   del:b=>{ st.rows=st.rows.filter(r=>r.id!==b.dataset.id); st.applied=false; draw(); },
@@ -418,7 +468,7 @@ const IN = {
   cat:e=>{ const r=st.rows.find(x=>x.id===e.dataset.id); r.cat=e.value; r.sleeve=r.weight='unknown'; r.edited=true; st.applied=false; draw(); },
   name:e=>{ const r=st.rows.find(x=>x.id===e.dataset.id); r.name=e.value; r.edited=true; },
   cnt:e=>{ st.man.counts[CATEGORIES[e.dataset.id]]=num(e.value); draw(); },
-  provider:e=>{ CFG.provider=e.value; CFG.model=''; CFG.key=''; st.paidOk=false; keepCfg(); draw(); }, key:e=>{ CFG.key=e.value.trim(); keepCfg(); }, model:e=>{ CFG.model=e.value.trim(); keepCfg(); }, remember:e=>{ CFG.remember=e.checked; keepCfg(); }, paid:e=>{ st.paidOk=e.checked; },
+  provider:e=>{ CFG.provider=e.value; CFG.model=''; CFG.key=''; MODELS=null; st.link=null; st.other=false; st.paidOk=false; keepCfg(); draw(); }, key:e=>{ CFG.key=e.value.trim(); MODELS=null; st.link=null; keepCfg(); }, model:e=>{ st.other=!e.value; if(e.value) CFG.model=e.value; st.link=null; keepCfg(); draw(); q(st.other?'[data-in=modelName]':'[data-in=model]')?.focus({preventScroll:true}); }, modelName:e=>{ CFG.model=e.value=modelId(e.value); st.link=null; keepCfg(); }, remember:e=>{ CFG.remember=e.checked; keepCfg(); }, paid:e=>{ st.paidOk=e.checked; },
   t1:e=>{ const v=parseFloat(e.value); st.man.ms=v>=0?v*1000:null; draw(); }, t2:e=>{ const v=parseFloat(e.value); st.scan.ms=v>=0?v*1000:null; draw(); }
 };
 function stopAll(){ voice?.kill(); voice=null; ctl?.abort('user'); }
@@ -463,6 +513,6 @@ document.head.appendChild(css);
 
 /* ================= The one place it touches the app's screen ================= */
 function mount(){ const e=document.getElementById('qsSlot'); if(e) e.innerHTML='<button type="button" class="sideBtn" onclick="ZiplyScan.open()">✨ סריקה מהירה</button><span class="muted">רשות. סופר מתמונה או סרטון</span>'; }
-window.ZiplyScan={ mount, open, _t:{ parseResult, readMeta, compare, mergeRows, toCsv, buildRequest, answerText, takeFile, state:()=>st, CATEGORIES, TAXONOMY, PROMPT, SCHEMA_OUT, SAMPLE } };
+window.ZiplyScan={ mount, open, _t:{ parseResult, readMeta, compare, mergeRows, toCsv, buildRequest, answerText, takeFile, state:()=>st, CATEGORIES, TAXONOMY, PROMPT, SCHEMA_OUT, SAMPLE, modelId, visionModels } };
 mount();
 })();
