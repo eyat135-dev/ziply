@@ -219,6 +219,8 @@ nav.tabbar a b .bi{width:21px;height:21px;vertical-align:0}
 .addrow{margin-top:8px;flex-wrap:nowrap} .addrow input{flex:1;min-width:0} .addrow .btn{flex-shrink:0;white-space:nowrap}
 .mrow{display:inline-flex;align-items:center;gap:4px}
 .mth{width:40px;height:40px;border:0;border-radius:8px;background:#ddd center/cover;cursor:pointer;color:#fff;text-shadow:0 0 5px #000;font-size:15px;flex-shrink:0;padding:0}
+.phHead{display:flex;justify-content:space-between;align-items:center} .phs{display:grid;grid-template-columns:repeat(4,minmax(0,84px));gap:8px} .phs>div{position:relative} .phs .mth{width:100%;height:auto;aspect-ratio:1;border-radius:12px}
+.phx{position:absolute;top:0;inset-inline-end:0;width:32px;height:32px;border:0;padding:0;background:none;color:#fff;font-size:12px;cursor:pointer;display:grid;place-items:center} .phx::before{content:"";position:absolute;inset:5px;border-radius:50%;background:rgba(0,0,0,.62);z-index:-1} .phs>div{isolation:isolate} .phs .mth{position:relative;z-index:-2}
 .mstrip{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0} .mstrip .mth{width:76px;height:76px;border-radius:12px;font-size:22px}
 .full{width:100%;max-height:70vh;object-fit:contain;border-radius:12px;background:#000}
 .raw{white-space:pre-wrap;font-size:15px;background:#f6f8f7;border-radius:10px;padding:10px}
@@ -431,9 +433,9 @@ let _viewUrl=null;
 async function viewMedia(mid){
   busy('טוען…');
   let blob=null; try{ blob=await mediaBlob(mid); }catch(e){} busy();
-  const o=RC && ctxObj(), it=o ? [...(o.media||[]), ...o.contents.flatMap(c=>c.media)].find(m=>m.id===mid) : null;
-  const canDel = !!it && !(RC.kind==='bag' && hasDraft(RC.id));
-  const del = canDel ? `<button class="btn danger" onclick="delMedia('${mid}')">🗑 מחק</button>` : '';
+  const o=RC && ctxObj(), own=o ? [...photosOf(o),...o.media].find(m=>m.id===mid) : null, it=own || (o ? o.contents.flatMap(c=>c.media).find(m=>m.id===mid) : null);
+  const canDel = own ? RC.kind==='draft' : !!it && !(RC.kind==='bag' && hasDraft(RC.id));      // a saved bag only shows its photos; they change in the edit screen
+  const del = canDel ? `<button class="btn danger" onclick="delMedia('${mid}')">🗑 מחק</button>${own && own.kind==='image'?`<button class="btn soft" onclick="replacePhoto('${mid}',true)">📷 צלם שוב</button><button class="btn soft" onclick="replacePhoto('${mid}')">🖼 החלף</button>`:''}` : '';
   if(!blob){ modal(`<h2>הקובץ לא נמצא במכשיר הזה</h2><span class="muted">כנראה נוצר במכשיר אחר, או ששוחזר גיבוי ללא מדיה.</span>${it?.thumb?`<img class="full" src="${it.thumb}" alt="">`:''}<div class="row">${del}<button class="btn ghost" onclick="closeModal()">סגור</button></div>`); return; }
   const u=URL.createObjectURL(blob); 
   modal(`${blob.type.startsWith('video/') || it?.kind==='video' ? `<video class="full" src="${u}" controls playsinline autoplay muted></video>` : `<img class="full" src="${u}" alt="">`}
@@ -441,9 +443,9 @@ async function viewMedia(mid){
   _viewUrl=u;
 }
 function delMedia(mid){
-  const k=RC, o=ctxObj(); const lists=[o.media, ...o.contents.map(c=>c.media)], l=lists.find(x=>x.some(m=>m.id===mid)); if(!l) return;
+  const k=RC, o=ctxObj(), had=photosOf(o).length; if(mid===coverId(o)) return delCover(); const lists=[o.media, ...o.contents.map(c=>c.media)], l=lists.find(x=>x.some(m=>m.id===mid)); if(!l) return;
   const i=l.findIndex(m=>m.id===mid), [m]=l.splice(i,1); closeModal(); ctxCommit(k,o);
-  undoToast('המדיה נמחקה', ()=>{ l.splice(i,0,m); ctxCommit(k,o); }, ()=>purge([mid]));
+  undoToast(m.kind==='video'?'הסרטון נמחק':'התמונה נמחקה', ()=>{ if(l===o.media && m.kind==='image' && photosFull(o,had)) return false; l.splice(i,0,m); ctxCommit(k,o); }, ()=>purge([mid]));
 }
 
 /* ---- undo toast ---- */
@@ -855,13 +857,14 @@ function showTx(z, force){
   b.hidden=!(on || b._keep || draft.transcripts[z].trim()); if((on && !b._on) || force) b.open=true; b._on=on;
 }
 function openLive(){ window.ZiplyLive ? ZiplyLive.open() : toast('הקובץ live.js חסר. מעלים אותו יחד עם index.html'); }
+const medSig = b => JSON.stringify([b.image_id,b.media.map(m=>m.id)]);
 const conSig = b => JSON.stringify(b.contents.map(c=>[c.name,c.qty]));
 function renderIntake(b, editing){
   let restored=false; editing=!!editing;
   if(_undo && !_undo.reset) _undo.end();
   if(!liveDraft(b.bag_id) || !(draft._open || hasDraft(b.bag_id))){
     let d=null; try{ d=JSON.parse(localStorage.getItem(DRAFT_PRE+b.bag_id)); }catch(e){}
-    restored=!!d; draft=normBag(d || cleanCopy(b)); if(!d){ draft.loc0=draft.location_or_holder; draft.con0=conSig(b); } window.ZiplyLive?.init(draft); onlyChk=false;
+    restored=!!d; draft=normBag(d || cleanCopy(b)); if(!d){ draft.loc0=draft.location_or_holder; draft.con0=conSig(b); draft.med0=medSig(b); } window.ZiplyLive?.init(draft); onlyChk=false;
   }
   draft._open=true; RC={kind:'draft', id:b.bag_id}; openCat=null;
   $('#app').innerHTML = `${bagHead(b)}
@@ -872,7 +875,7 @@ function renderIntake(b, editing){
       ${zoneHtml('meta')}<div id="tagEdit"></div>
       <button type="button" class="btn big recBig" id="lvBtn" onclick="openLive()">🎙 התחל הקלטה</button><div id="lvLine"></div>
       <div id="contEdit"></div>${zoneHtml('items')}
-      <details class="livebox" id="notesBox"><summary>📷 תמונה והערות<small id="moreHint"></small></summary><div class="stack"><div><button type="button" class="sideBtn" id="phBtn" onclick="addCover()">📷 צלם</button></div><div id="cover"></div><input type="text" id="notes" aria-label="הערות" value="${esc(draft.notes)}" placeholder="למשל: חסר כפתור במעיל הכחול"></div></details>
+      <details class="livebox" id="notesBox"><summary>📷 תמונות והערות<small id="moreHint"></small></summary><div class="stack"><div id="cover" class="stack"></div><input type="text" id="notes" aria-label="הערות" value="${esc(draft.notes)}" placeholder="למשל: חסר כפתור במעיל הכחול"></div></details>
       <button class="btn big" id="saveBtn" onclick="saveIntake(${editing})">✅ שמור שקית</button>
       ${editing?`<button class="btn ghost" onclick="cancelDraft()">ביטול</button>`:''}
     </div>`;
@@ -1056,22 +1059,54 @@ function addMedia(itemId, kind){
     busy(); if(!ok) return; ctxCommit(k,o); toast('נשמר ✓'); if(itemId && RC===k) openItem(itemId);
   }, kind==='any');
 }
-function addCover(){
-  const k=RC, o=ctxObj();
-  pickFiles('image/*', true, async ([f])=>{
-    busy('שומר תמונה…');
-    try{ const r=await readImage(f,560), id='m'+uid()+uid(); o.image_url=r.thumb; o.image_id='';
-      try{ await putMedia(id,'image',r.blob); o.image_id=id; }catch(e){ toast('נשמרה תמונה מוקטנת בלבד. '+errText(e)); }
-      ctxCommit(k,o);
+/* bag photos: the first one is the cover (image_url), the others are images in media. New photos stop at 4; bags that already have more keep them */
+const MAX_PHOTOS = 4, coverId = o => o && o.image_url ? o.image_id||'cover' : null;
+const photosOf = o => [...(o.image_url?[{id:coverId(o), kind:'image', thumb:o.image_url}]:[]), ...(o.media||[]).filter(m=>m.kind!=='video')];
+function photosFull(o, before=0){ if(photosOf(o).length<Math.max(MAX_PHOTOS,before)) return false; setTimeout(()=>toast(`אפשר עד ${MAX_PHOTOS} תמונות לשקית`),50); return true; }
+async function newPhoto(f, thumbMax){ const r=await readImage(f,thumbMax), id='m'+uid()+uid(); await putMedia(id,'image',r.blob); return {id, thumb:r.thumb}; }
+function addPhotos(camera){
+  const k=RC, o=ctxObj(); if(!k || k.kind!=='draft' || photosFull(o)) return;
+  pickFiles('image/*', camera, async files=>{
+    const room=Math.max(0,MAX_PHOTOS-photosOf(o).length), use=files.slice(0,room); let err=''; busy(use.length>1?'שומר תמונות…':'שומר תמונה…');
+    for(const f of use) try{ const first=!o.image_url, p=await newPhoto(f, first?560:240); if(first){ o.image_url=p.thumb; o.image_id=p.id; } else o.media.push({id:p.id,kind:'image',thumb:p.thumb}); }catch(e){ err=errText(e); }
+    busy(); ctxCommit(k,o); if(err) toast('⚠️ '+err); else if(files.length>room) toast(`נוספו ${use.length} מתוך ${files.length}. אפשר עד ${MAX_PHOTOS} תמונות לשקית`);
+  }, !camera);
+}
+function replacePhoto(id, camera){
+  const k=RC, o=ctxObj(); if(!k || k.kind!=='draft') return;
+  pickFiles('image/*', !!camera, async ([f])=>{
+    const isCover=id===coverId(o), m=o.media.find(x=>x.id===id); if(!isCover && !m) return; closeModal(); busy('שומר תמונה…');
+    try{
+      const p=await newPhoto(f, isCover?560:240), old=isCover?{id:o.image_id,thumb:o.image_url}:{id:m.id,thumb:m.thumb};
+      const put=x=>{ if(isCover){ o.image_url=x.thumb; o.image_id=x.id; } else { m.id=x.id; m.thumb=x.thumb; } }; put(p); ctxCommit(k,o);
+      undoToast('התמונה הוחלפה', ()=>{ if(isCover ? o.image_id!==p.id : m.id!==p.id || !o.media.includes(m)) return false; put(old); ctxCommit(k,o); }, ()=>purge([old.id].filter(Boolean)));
     }catch(e){ toast('⚠️ '+errText(e)); }
     busy();
   });
 }
+/* removing the cover makes the next photo the cover, so lists and sharing always have one */
+async function delCover(){
+  const k=RC, o=ctxObj(), had=photosOf(o).length, old={url:o.image_url,id:o.image_id}, i=o.media.findIndex(m=>m.kind!=='video'), m=o.media[i]; closeModal(); let big='';
+  if(m) try{ const b=await mediaBlob(m.id); if(b) big=(await readImage(b,560)).thumb; }catch(e){}
+  if(o.image_url!==old.url || (m && o.media[i]!==m)) return;
+  if(m) o.media.splice(i,1); o.image_url=m?big||m.thumb:''; o.image_id=m?m.id:''; ctxCommit(k,o);
+  undoToast('התמונה נמחקה', ()=>{ if(photosFull(o,had)) return false;
+    if(m ? o.image_id===m.id : !o.image_url){ if(m) o.media.splice(i,0,m); o.image_url=old.url; o.image_id=old.id; } else o.media.push({id:old.id||'m'+uid()+uid(),kind:'image',thumb:old.url});
+    ctxCommit(k,o); }, ()=>purge([old.id].filter(Boolean)));
+}
 function galleryHtml(o){
   return `${o.image_url?`<img class="photo" src="${o.image_url}" alt="תכולת ${o.bag_id}" ${o.image_id?`onclick="viewMedia('${o.image_id}')" style="cursor:zoom-in"`:''}>`:''}${o.media.length?`<div class="mstrip">${o.media.map(thumbHtml).join('')}</div>`:''}`;
 }
-function drawCover(){ const e=$('#cover'); if(!e) return; e.innerHTML=galleryHtml(draft); $('#phBtn').textContent=draft.image_url?'📷 צלם שוב':'📷 צלם'; drawMoreHint(); }
-function drawMoreHint(){ const e=$('#moreHint'); if(e) e.textContent=[(draft.image_url||draft.media.length)&&'יש תמונה', draft.notes.trim()&&'יש הערה'].filter(Boolean).join(' · '); }
+function drawCover(){
+  const e=$('#cover'); if(!e) return; const P=photosOf(draft), V=draft.media.filter(m=>m.kind==='video'), full=P.length>=MAX_PHOTOS;
+  e.innerHTML=`<div class="phHead"><b>תמונות</b><span class="muted" dir="ltr">${P.length} / ${MAX_PHOTOS}</span></div>
+    ${P.length?`<div class="phs">${P.map(m=>`<div>${thumbHtml(m)}<button type="button" class="phx" onclick="delMedia('${m.id}')" aria-label="מחק תמונה">✕</button></div>`).join('')}</div>`:''}
+    ${V.length?`<div class="mstrip">${V.map(thumbHtml).join('')}</div>`:''}
+    <div class="row">${full?'':`<button type="button" class="sideBtn" onclick="addPhotos(true)">📷 צלם</button><button type="button" class="sideBtn" onclick="addPhotos(false)">🖼 מהגלריה</button>`}<button type="button" class="sideBtn" onclick="addMedia(null,'video')">🎬 סרטון</button></div>
+    ${full?'<span class="muted">הגעתם למקסימום. לחיצה על תמונה מאפשרת להחליף אותה.</span>':''}`;
+  drawMoreHint();
+}
+function drawMoreHint(){ const e=$('#moreHint'); if(e) e.textContent=[`${photosOf(draft).length} מתוך ${MAX_PHOTOS} תמונות`, draft.media.some(m=>m.kind==='video')&&'יש סרטון', draft.notes.trim()&&'יש הערה'].filter(Boolean).join(' · '); }
 
 function pickLoc(i){
   if(!canEdit()) return; const o=ctxObj(); let l = S.locations[i];
@@ -1097,8 +1132,8 @@ async function saveIntake(editing){
     if(old.status===STATUS.LENT){ if(picked && n.holder) n.holder.from=n.location_or_holder; n.location_or_holder=old.location_or_holder; }
     else if(!picked) n.location_or_holder=old.location_or_holder;
   } else { n.status=STATUS.HOME; n.holder=null; }
-  if(old && n.con0!=null && conSig(old)!==n.con0) keepLost(old);   // changed on another device meanwhile
-  delete n.loc0; delete n.con0; delete n.live;
+  if(old && ((n.con0!=null && conSig(old)!==n.con0) || (n.med0!=null && medSig(old)!==n.med0))) keepLost(old);   // changed on another device meanwhile
+  delete n.loc0; delete n.con0; delete n.med0; delete n.live;
   delete n.sample;
   const left=checksOf(n);
   if(!putBag(n, editing ? 'תכולה עודכנה' : 'נארזה ותועדה')){ if(old) S.bags[d.bag_id]=old; else delete S.bags[d.bag_id]; return fail('⚠️ לא נשמר, אין מקום בדפדפן. הטיוטה עדיין כאן'); }
@@ -1295,7 +1330,6 @@ function renderDocumented(b){
       <button class="btn big" onclick="renderIntake(getBag('${id}'),true);window.scrollTo(0,0)">✏️ עדכן תכולה</button>
       ${lent ? `<button class="btn big warn" onclick="openReturn('${id}')">↩️ סמן כהוחזרה / הועברה</button>` : `<button class="btn big soft" onclick="openPass('${id}')">🤝 שתף / השאל בקהילה</button>`}
       <details class="panel" id="moreBox"><summary>⋯ עוד פעולות</summary><div class="stack">
-        <button class="btn ghost" onclick="addMedia(null,'image')">📷 הוסף תמונה</button><button class="btn ghost" onclick="addMedia(null,'video')">🎬 הוסף סרטון</button>
         ${lent?'':`<button class="btn ghost" onclick="openMove('${id}')">📍 העבר מיקום בבית</button>`}
         <button class="btn wa" onclick="openShare('${id}')">💬 שתף שקית בוואטסאפ</button>
         <a class="btn ghost" href="#/qr/${id}">🏷 הדפס מדבקת QR</a>
