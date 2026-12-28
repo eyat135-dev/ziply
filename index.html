@@ -92,9 +92,6 @@ nav.tabbar a b .bi{width:21px;height:21px;vertical-align:0}
 .search{position:relative;margin-bottom:10px}
 .search input{padding-inline-start:38px;font-size:16px}
 .search::before{content:"🔍";position:absolute;inset-inline-start:12px;top:50%;transform:translateY(-50%);font-size:15px}
-.fgroup{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:3px 0;scrollbar-width:none}
-.fgroup::-webkit-scrollbar{display:none}
-.fgroup .lbl{font-size:13px;color:var(--muted);min-width:62px;flex-shrink:0}
 .pill{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:14px;cursor:pointer;white-space:nowrap;flex-shrink:0}
 .pill.on{background:var(--brand);border-color:var(--brand);color:#fff}
 .pill.kid{border-color:var(--hl)}
@@ -138,16 +135,12 @@ nav.tabbar a b .bi{width:21px;height:21px;vertical-align:0}
 .bagHead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .bagHead .bid{font-size:24px;font-weight:800;letter-spacing:1px}
 .photo{width:100%;border-radius:12px;max-height:420px;object-fit:cover;background:#ddd}
-.step{display:flex;gap:10px;align-items:flex-start}
-.step .n{flex-shrink:0;width:28px;height:28px;border-radius:50%;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
-.step .n.done{background:var(--home)}
 .locs{display:flex;flex-wrap:wrap;gap:6px}
 .timer{font-variant-numeric:tabular-nums;font-weight:700;color:var(--brand)}
 .rec{background:var(--bad) !important}
 .rec::before{content:"";width:9px;height:9px;border-radius:50%;background:#fff;animation:blink 1s infinite}
 @keyframes blink{50%{opacity:.2}}
 .tagEdit{display:flex;flex-direction:column;gap:8px}
-.tagEdit .fgroup{flex-wrap:wrap;overflow:visible}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px}
 .kv dt{color:var(--muted)}
 .kv dd{margin:0}
@@ -240,7 +233,7 @@ details>summary{cursor:pointer;font-weight:600}
 .pill small{opacity:.75}
 .lbprev{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),460px));gap:14px;justify-content:center}
 .lbpage{width:100%;height:auto;display:block;background:#fff;box-shadow:0 1px 8px rgba(0,0,0,.18)}
-@media(max-width:420px){.stepHead{flex-wrap:wrap}.sideBtn{padding:7px 11px}.step .stepHead{flex-wrap:nowrap}}
+@media(max-width:420px){.stepHead{flex-wrap:wrap}.sideBtn{padding:7px 11px}}
 /* ===== description tiles, smart rows, live dictation, moves ===== */
 html{overflow-anchor:none}
 .desc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
@@ -251,7 +244,7 @@ html{overflow-anchor:none}
 .dopts{margin-top:10px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 .cwrap{border-bottom:1px solid var(--line)} .cwrap:last-child{border-bottom:0} .cwrap .crow{border-bottom:0}
 .cwrap .crow{flex-wrap:wrap;justify-content:flex-end} .crow .nm{flex:1 1 74px}
-@media(max-width:350px){.step{flex-direction:column} .step>.stack{width:100%} header.top .hbtn{padding:6px 8px;font-size:12px}}
+@media(max-width:350px){header.top .hbtn{padding:6px 8px;font-size:12px}}
 .qin{width:46px !important;height:30px;border:1.5px solid var(--line);border-radius:8px;text-align:center;font-weight:800;background:#fff;color:var(--brand);padding:0;font-size:16px;direction:ltr;flex-shrink:0}
 .qty .qin{border:0;border-radius:0;color:inherit} .qin.est{color:var(--lent)} .qin:focus{outline:2px solid var(--brand);outline-offset:-2px}
 .xbtn{border:0;background:none;color:var(--muted);width:34px;height:34px;border-radius:50%;font-size:13px;line-height:1;cursor:pointer;margin-inline-start:12px;padding:0;opacity:.6;flex-shrink:0}
@@ -259,13 +252,11 @@ html{overflow-anchor:none}
 .nmt{display:flex;align-items:baseline;gap:6px} .nmt i{flex-shrink:0} .nmt~*{margin-inline-start:20px}
 @media(max-width:350px){.crow{gap:5px} .crow .nm{flex-basis:60px} .xbtn{width:28px;margin-inline-start:4px} .qty .qin{width:38px !important}}
 .sug{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--t2);color:var(--t2i);border-radius:10px;padding:7px 10px;font-size:14px;margin:0 0 8px}
-.linkbtn{border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer;font-size:13px;padding:6px}
 .moveline{display:flex;gap:12px;align-items:center;font-size:20px}
 .livebox{border:1.5px dashed var(--line);border-radius:12px;padding:10px} .livebox summary small{color:var(--muted);font-weight:400} .livebox .stack{margin-top:8px} .livebox input{margin-top:8px}
-.mediaRow{display:flex;gap:6px} .mediaRow .row{flex:1;gap:6px;flex-wrap:nowrap} .mediaRow .sideBtn{flex:1;max-width:150px;justify-content:center;padding:7px 6px} .mediaRow:has(.rec){flex-wrap:wrap} .mediaRow:has(.rec) .row{flex-basis:100%}
-.hint{display:flex;align-items:center;gap:6px} .help{border:1.5px solid var(--line);background:#fff;color:var(--brand);width:26px;height:26px;border-radius:50%;font-weight:700;font-size:14px;line-height:1;padding:0;cursor:pointer;flex-shrink:0}
+.recBig{min-height:68px;font-size:22px} .livebox summary small{margin-inline-start:6px} #moreBox .stack{margin-top:10px}
+.help{border:1.5px solid var(--line);background:#fff;color:var(--brand);width:26px;height:26px;border-radius:50%;font-weight:700;font-size:14px;line-height:1;padding:0;cursor:pointer;flex-shrink:0}
 .helpTx{background:#f6f8f7;border-radius:10px;padding:8px 10px;font-size:14px} .txbox summary{font-size:14px;color:var(--muted)} .txbox textarea{margin-top:6px}
-.livesum{font-weight:600;color:var(--brand)} .livesum:empty{display:none}
 .limits{margin:10px 0 0;padding-inline-start:20px;display:flex;flex-direction:column;gap:8px;font-size:15px}
 /* ===== Layout modes: body[data-layout=mobile|desktop] ===== */
 .dnav{display:none}
@@ -308,6 +299,8 @@ body[data-layout=desktop] .modal{align-items:center} body[data-layout=desktop] .
 <main id="app"></main>
 <nav class="tabbar" id="tabbar" style="display:none"></nav>
 
+<script src="dictionary.js"></script>   <!-- the words Ziply understands: edit here -->
+<script src="live.js"></script>
 <script>
 /* ================= Constants ================= */
 const bagIcon = (cls="bi") => `<svg class="${cls}" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14h40v38a6 6 0 0 1-6 6H18a6 6 0 0 1-6-6z" fill="currentColor" fill-opacity=".10"/><path d="M12 14h40" /><path d="M12 20h40" stroke-dasharray="3 3" stroke-width="2"/><rect x="19" y="27" width="26" height="6" rx="2.5" fill="currentColor" fill-opacity=".35"/><rect x="17" y="36" width="30" height="6" rx="2.5" fill="currentColor" fill-opacity=".25"/><rect x="19" y="45" width="26" height="6" rx="2.5" fill="currentColor" fill-opacity=".35"/><circle cx="32" cy="9" r="5" fill="#fff"/><circle cx="32" cy="9" r="1.8" fill="currentColor"/></svg>`;
@@ -466,6 +459,7 @@ function undoToast(msg, undo, expire, ms=10000){
 }
 
 let S = load();
+try{ localStorage.removeItem('ziply.scan'); }catch(e){}   // left over from the removed image scan (could hold an API key)
 function load(){
   let s = null;
   try{ s = JSON.parse(localStorage.getItem(STORE_KEY)); }catch(e){}
@@ -612,10 +606,8 @@ const KNOWN = [...new Set([...ITEM_WORDS,...MORE_ITEMS].map(nt))].map(w=>w.split
 const stem1 = w => { const s=w.replace(/^ה(?=.{3,})/,'').replace(/(יים|ים|ות|ה|ת|י)$/,'').replace(/י+$/,''); return s.length>=2 ? s : w; };
 const rowKey = name => { const [a,...r]=nt(name).trim().toLowerCase().split(/\s+/); return [stem1(a||''),...r].join(' '); };
 const W_FILL=/^(יש|ויש|לי|לנו|פה|כאן|אז|גם|אה|אהה|אמ|אממ|כן|טוב|בשקית|בתוך|שקית|הנה|זה|וזהו|זהו|את|שם|עכשיו|סך|הכל|הכול|בסדר)$/, W_BREAK=/^(וגם|ואז|ועוד|עוד|פלוס|בנוסף)$/, W_VAGUE=/^(כמה|הרבה|קצת|המון|מלא|מספר)$/, W_APPROX=/^(בערך|איזה|אולי|כמעט|סביב)$/, W_SIZE=/^[בלו]?(מידה|מידות|גיל|גילאי)$/, W_UNIT=/^(זוגות|יחידות|חתיכות)$/;
-/* live = talk while sorting: small talk without a known garment is skipped, the raw text keeps everything */
-const W_UNITS=/^(דקות|דקה|שעות|שעה|שניות|פעמים|פעם|שקל|שקלים|אחוז)$/;
-const W_CHAT=/^(וואי|וואו|אוי|איזה|איזו|חמוד|חמודה|חמודים|חמודות|יפה|יפים|יפות|יאללה|אוקיי|אוקי|רגע|תראה|תראי|תביא|תביאי|הופ|מה|למה|איפה|לא|אבא|אמא|סבבה|מושלם|תודה|בבקשה|וזה|הזה|הזאת|האלה)$/;
-function parseItems(text, live){
+/* typed rows and old transcripts. Live recording has its own parser in live.js */
+function parseItems(text){
   const rows=[]; const clean=nt(text||'').replace(/ערימ(ה|ת) של|ערימת|חבילה של|חופן/g,'כמה').replace(/(^|\s)כ-?(\d)/g,'$1בערך $2').replace(/(\d)([א-ת])/g,'$1 $2').replace(/(^|\s)ו-?(\d)/g,'$1$2').replace(/(\d)\s*-\s*(\d)/g,'$1-$2');
   clean.split(/[,.;:\n!?]+/).forEach(clause=>{
     const T=clause.trim().split(/\s+/).filter(Boolean), segs=[]; let cur=null, approx=false;
@@ -626,7 +618,6 @@ function parseItems(text, live){
     const known=i=>{ for(const k of KNOWN){ for(const f of [x=>x, un, x=>un(x).replace(/^ה/,'')]) if(f(T[i])===k[0] && k.every((p,j)=>j===0 || T[i+j]===p)) return {n:k.length, w:k}; } return null; };
     for(let i=0;i<T.length;){
       const w=T[i];
-      if(live && (W_CHAT.test(w) || (cur && cur.known && cur.tail>=1 && !known(i) && !num(i) && !W_SIZE.test(w) && !W_APPROX.test(w) && !W_VAGUE.test(un(w)) && !W_BREAK.test(w)))){ cur=null; approx=false; i++; continue; }
       if(W_SIZE.test(w)){ if(!cur) seg(null); cur.w.push(un(w)); i++; while(i<T.length && (/^\d/.test(T[i]) || T[i]==='עד' || (NUM_WORDS[T[i]] && /מיד|גיל|עד/.test(T[i-1])))) cur.w.push(T[i++]); continue; }
       if(W_APPROX.test(w)){ approx=true; i++; continue; }
       if(W_VAGUE.test(un(w))){ seg(null); cur.vague=true; i++; continue; }
@@ -637,14 +628,14 @@ function parseItems(text, live){
       if(W_BREAK.test(w)){ cur=null; i++; continue; }
       if(k){ if(!cur || cur.known || (w[0]==='ו' && k.w[0]!==w && cur.w.length)) seg(null); cur.w.push(...k.w); cur.known=true; i+=k.n; continue; }
       if((!cur || !cur.w.length) && W_FILL.test(w)){ i++; continue; }
-      if(!cur) seg(null); if(cur.known && /^ו.{3,}/.test(w)) cur.two=true; if(cur.known) cur.tail=(cur.tail||0)+1; cur.w.push(w); i++;
+      if(!cur) seg(null); if(cur.known && /^ו.{3,}/.test(w)) cur.two=true; cur.w.push(w); i++;
     }
     // "מעילים 3 סוודרים 5": quantities come after the item
     const last=segs[segs.length-1];
     if(last && last.q!=null && !last.w.length){ if(segs.length>1 && segs[0].q==null) for(let j=0;j<segs.length-1;j++) segs[j].q=segs[j+1].q; segs.pop(); }
     segs.filter(s=>s.w.length).forEach(s=>{
       const name=s.w.join(' '); let qty=s.q||null, check='';
-      if(!s.known){ if(live && (!qty || s.w.length>3 || W_UNITS.test(s.w[0]))) return; check='פריט לא מוכר, כדאי לוודא'; }
+      if(!s.known){ check='פריט לא מוכר, כדאי לוודא'; }
       const est=!!qty && s.approx;                                        // an estimate or a missing count is fine: nobody has to count every item
       if(qty==null && !s.vague && s.known && !/(ים|ות|י)$/.test(s.w[0])) qty=1;
       if(qty>50 && !est) check=check||'כמות גבוהה, כדאי לוודא';
@@ -677,7 +668,7 @@ function searchMatch(b, q){
 }
 
 /* ================= Shell: header + tab bar ================= */
-function shell(title, tab){
+function shell(title, tab, back){
   const isHome = tab==='home';
   document.body.classList.toggle('homepage', isHome);
   document.body.classList.toggle('inner', !isHome);
@@ -685,10 +676,9 @@ function shell(title, tab){
   const alerts = buildAlerts().filter(a=>a.level!=='info').length;
   const items = [['home','#/','🏠','ראשי'],['bags','#/bags',bagIcon(),'שקיות'],['summary','#/summary','📊','מלאי'],['community','#/community','🤝','קהילה'],['reminders','#/reminders','🔔','תזכורות'+(alerts?` (${alerts})`:'')]];
   const dnav = `<nav class="dnav">${items.map(([k,h,i,l])=>`<a href="${h}" class="${tab===k?'on':''}">${i} ${l}</a>`).join('')}</nav>`;
-  const lbtn = `<button class="hbtn" onclick="cycleLayout()" title="תצוגה: ${LAYOUT_LABEL[S.viewMode]} (לחץ להחלפה)">${layoutNow()==='desktop'?'💻 מחשב':'📱 מובייל'}</button>`;
   $('#hdr').innerHTML = isHome
-    ? `<span class="logo">${bagIcon()} Ziply</span>${dnav}${lbtn}<a class="hbtn" href="#/scan">📷 סריקת QR</a><a class="hbtn" href="#/settings" title="הגדרות">⚙️</a>`
-    : `<a class="hbtn home" href="#/">🏠 מסך ראשי</a><span class="ttl">${esc(title)}</span>${dnav}${lbtn}<a class="hbtn" href="#/scan">📷 סריקה</a>`;
+    ? `<span class="logo">${bagIcon()} Ziply</span>${dnav}<a class="hbtn" href="#/scan">📷 סריקת QR</a><a class="hbtn" href="#/settings" title="הגדרות">⚙️</a>`
+    : `${back?'<a class="hbtn home" href="#/bags">→ לרשימה</a>':'<a class="hbtn home" href="#/">🏠 מסך ראשי</a>'}<span class="ttl">${esc(title)}</span>${dnav}<a class="hbtn" href="#/scan">📷 סריקת QR</a>`;
   const tb = $('#tabbar');
   tb.style.display = isHome ? 'none' : '';
   tb.innerHTML = items.map(([k,h,i,l])=>`<a href="${h}" class="${tab===k?'on':''}"><b>${i}</b>${l}</a>`).join('');
@@ -699,7 +689,6 @@ const LAYOUT_LABEL = { auto:'אוטומטי', mobile:'מובייל', desktop:'מ
 function layoutNow(){ const m=S.viewMode||'auto'; return m==='auto' ? (window.innerWidth>=900?'desktop':'mobile') : m; }
 function applyLayout(){ document.body.dataset.layout = layoutNow(); }
 function setLayout(m){ S.viewMode=m; save(); route(); toast('תצוגה: '+LAYOUT_LABEL[m]+(m==='auto'?' (לפי גודל המסך)':'')); }
-function cycleLayout(){ const order=['auto','mobile','desktop']; setLayout(order[(order.indexOf(S.viewMode||'auto')+1)%3]); }
 let _lastLayout=null;
 window.addEventListener('resize', ()=>{ if((S.viewMode||'auto')!=='auto') return; const l=layoutNow(); if(l!==_lastLayout){ _lastLayout=l; route(); } });
 
@@ -720,7 +709,7 @@ function route(){
   if(h.startsWith('#/settings')) return renderSettings();
   renderHome();
 }
-window.addEventListener('hashchange', ()=>{ stopRec(); if(draft) draft._open=false; route(); window.scrollTo(0,0); });
+window.addEventListener('hashchange', ()=>{ stopRec(); window.ZiplyLive?.close(); if(draft) draft._open=false; route(); window.scrollTo(0,0); });
 
 /* ================= Home: 2x2 tiles ================= */
 function renderHome(){
@@ -840,26 +829,24 @@ function ctxCommit(k,o,part){   // part: 'items' or 'desc' redraws only that blo
 function canEdit(){ if(RC && RC.kind==='bag' && hasDraft(RC.id)){ toast('יש עדכון שלא נשמר. ממשיכים אותו'); renderIntake(getBag(RC.id),true); return false; } return !!RC; }
 
 function renderBag(id){
-  shell(id, 'bags');
+  shell('', 'bags', true);                                           // the number is shown once, in bagHead
   if(!bagIds().includes(id)){ $('#app').innerHTML = `<div class="panel">השקית ${esc(id)} לא קיימת. <a href="#/bags">לרשימת השקיות</a></div>`; return; }
   const b = getBag(id);
   if(b.status===STATUS.EMPTY) return renderIntake(b);
   if(liveDraft(id) && draft._open) return renderIntake(b,true);     // e.g. phone rotated while editing
   renderDocumented(b);
 }
-function bagHead(b){ return `<div class="bagHead"><a class="btn ghost sm noprint" href="#/bags">→ לרשימה</a><span class="bid">${b.bag_id}</span><span class="badge ${STATUS_CLASS[b.status]}">${esc(b.status)}</span></div>`; }
+function bagHead(b){ return `<div class="bagHead"><span class="bid">${b.bag_id}</span><span class="badge ${STATUS_CLASS[b.status]}">${esc(b.status)}</span></div>`; }
 
 /* ================= Packing / editing screen ================= */
 const ZONES = {
-  meta:{ title:'מה זו השקית?', hint:'מצלמים, מקליטים או בוחרים למטה.', help:'"בנים, מידה 4, חורף, במחסן"' },
-  items:{ title:'מה בפנים?', hint:'כותבים או מקליטים, בלי לספור בדיוק.', help:'"חולצות 4" · "בערך 10 גרביים" · "3 מעילים, חמישה סוודרים וזוג מגפיים"' },
-  live:{ title:'הקראה חיה', hint:'ממיינים ואומרים מה נכנס.', help:'"עוד 3 חולצות" · "בערך 10 גרביים". הכמויות מצטברות בטבלה' }
+  meta:{ title:'מה זו השקית?', help:'"בנים, מידה 4, חורף, במחסן"' },
+  items:{ title:'מה בפנים?' },                                          // speech from older versions; still shown and searched
+  live:{ title:'הקלטה חיה' }
 };
-const helpBtn = z => `<button type="button" class="help" aria-label="דוגמאות" aria-expanded="false" aria-controls="hp_${z}" onclick="const h=$('#hp_${z}');h.hidden=!h.hidden;this.setAttribute('aria-expanded',!h.hidden)">?</button>`;
 /* the transcript shows only when there is something in it; until then the entry field is the one place to type */
 function zoneHtml(z){
-  return `<span class="muted hint">${ZONES[z].hint} ${helpBtn(z)}</span><div class="helpTx" id="hp_${z}" hidden>לדוגמה: ${ZONES[z].help}</div>
-    <div class="recline" id="rs_${z}" role="status" aria-live="polite"></div>
+  return `${ZONES[z].help?`<div class="helpTx" id="hp_${z}" hidden>אומרים למשל: ${ZONES[z].help}</div>`:''}<div class="recline" id="rs_${z}" role="status" aria-live="polite"></div>
     <details class="txbox" id="tb_${z}" hidden><summary>📝 תמלול</summary><textarea id="tx_${z}" aria-label="תמלול: ${ZONES[z].title}">${esc(draft.transcripts[z])}</textarea></details>
     <div id="rl_${z}"></div>`;
 }
@@ -867,43 +854,42 @@ function showTx(z, force){
   const b=$('#tb_'+z); if(!b) return; const on=REC?.zone===z && REC.d===draft; if(force) b._keep=true;
   b.hidden=!(on || b._keep || draft.transcripts[z].trim()); if((on && !b._on) || force) b.open=true; b._on=on;
 }
+function openLive(){ window.ZiplyLive ? ZiplyLive.open() : toast('הקובץ live.js חסר. מעלים אותו יחד עם index.html'); }
 const conSig = b => JSON.stringify(b.contents.map(c=>[c.name,c.qty]));
 function renderIntake(b, editing){
   let restored=false; editing=!!editing;
   if(_undo && !_undo.reset) _undo.end();
   if(!liveDraft(b.bag_id) || !(draft._open || hasDraft(b.bag_id))){
     let d=null; try{ d=JSON.parse(localStorage.getItem(DRAFT_PRE+b.bag_id)); }catch(e){}
-    restored=!!d; draft=normBag(d || cleanCopy(b)); if(!d){ draft.loc0=draft.location_or_holder; draft.con0=conSig(b); } onlyChk=false;
+    restored=!!d; draft=normBag(d || cleanCopy(b)); if(!d){ draft.loc0=draft.location_or_holder; draft.con0=conSig(b); } window.ZiplyLive?.init(draft); onlyChk=false;
   }
   draft._open=true; RC={kind:'draft', id:b.bag_id}; openCat=null;
   $('#app').innerHTML = `${bagHead(b)}
     ${restored?`<div class="note"><span>📝 שוחזרה טיוטה שלא נשמרה</span><button class="btn ghost sm" onclick="cancelDraft()">מחק טיוטה</button></div>`:''}
     <div class="panel stack">
-      <div class="row" style="justify-content:space-between"><h2 style="margin:0">${editing?'עדכון תכולה':'קליטה מהירה'}</h2>${editing||restored?'':'<span class="muted">⏱ <span class="timer" id="clock">0:00</span> / יעד 60 שנ׳</span>'}</div>
-      <div class="step"><span class="n" id="s1">1</span><div class="stack grow"><b>${ZONES.meta.title}</b>
-        <div class="mediaRow"><button type="button" class="sideBtn" id="phBtn" onclick="addCover()">📷 צלם</button><button type="button" class="sideBtn" onclick="addMedia(null,'video')">🎬 סרטון</button><span class="row" id="rb_meta"></span></div>
-        <div id="cover"></div>${zoneHtml('meta')}<div id="tagEdit"></div></div></div>
-      <div class="step"><span class="n" id="s2">2</span><div class="stack grow"><div class="stepHead"><b>${ZONES.items.title}</b><span class="row" id="rb_items"></span></div>
-        ${zoneHtml('items')}<div id="qsSlot"></div><div id="contEdit"></div>
-        <details class="livebox" id="liveBox" ${draft.transcripts.live.trim()||draft.recs.some(r=>r.zone==='live')||REC?.zone==='live'?'open':''}><summary>🎧 הקראה חיה תוך כדי מיון</summary><div class="stack"><span class="row" id="rb_live"></span>${zoneHtml('live')}<div id="liveSum" class="livesum" aria-live="polite"></div></div></details></div></div>
-      <details class="livebox" id="notesBox" ${draft.notes?'open':''}><summary>📝 הערות</summary><input type="text" id="notes" aria-label="הערות" value="${esc(draft.notes)}" placeholder="למשל: חסר כפתור במעיל הכחול"></details>
+      <h2 style="margin:0">${editing?'עדכון תכולה':'מילוי שקית'}</h2>
+      <div class="stepHead"><b>${ZONES.meta.title}</b><span class="row"><button type="button" class="help" aria-label="דוגמה להקלטה" aria-expanded="false" aria-controls="hp_meta" onclick="const h=$('#hp_meta');h.hidden=!h.hidden;this.setAttribute('aria-expanded',!h.hidden)">?</button><span class="row" id="rb_meta"></span></span></div>
+      ${zoneHtml('meta')}<div id="tagEdit"></div>
+      <button type="button" class="btn big recBig" id="lvBtn" onclick="openLive()">🎙 התחל הקלטה</button><div id="lvLine"></div>
+      <div id="contEdit"></div>${zoneHtml('items')}
+      <details class="livebox" id="notesBox"><summary>📷 תמונה והערות<small id="moreHint"></small></summary><div class="stack"><div><button type="button" class="sideBtn" id="phBtn" onclick="addCover()">📷 צלם</button></div><div id="cover"></div><input type="text" id="notes" aria-label="הערות" value="${esc(draft.notes)}" placeholder="למשל: חסר כפתור במעיל הכחול"></div></details>
       <button class="btn big" id="saveBtn" onclick="saveIntake(${editing})">✅ שמור שקית</button>
       ${editing?`<button class="btn ghost" onclick="cancelDraft()">ביטול</button>`:''}
     </div>`;
-  for(const z in ZONES) $('#tx_'+z).addEventListener('input', e=>{ draft.transcripts[z]=e.target.value; applyZone(draft,z); touch(); });
-  $('#notes').addEventListener('input', e=>{ draft.notes=e.target.value; touch(); });
-  drawCover(); drawTagEdit(); drawContEdit(); markSteps(); drawRecUI(); for(const z in ZONES) drawRecs(z); window.ZiplyScan?.mount();
+  for(const z of ['meta','items']) $('#tx_'+z).addEventListener('input', e=>{ draft.transcripts[z]=e.target.value; applyZone(draft,z); touch(); });
+  $('#notes').addEventListener('input', e=>{ draft.notes=e.target.value; drawMoreHint(); touch(); });
+  drawCover(); drawTagEdit(); drawContEdit(); markSteps(); drawRecUI(); for(const z in ZONES) drawRecs(z); window.ZiplyLive?.line();
 }
 async function cancelDraft(){
   await stopRec(); const d=draft, id=d.bag_id, was=hasDraft(id); dropDraft(d); renderBag(id);
   if(was) undoToast('השינויים בוטלו', ()=>{ d._dead=false; draft=d; touch(); renderIntake(getBag(id), getBag(id).status!==STATUS.EMPTY); }, ()=>purge(idsOf(d)));
 }
-function markSteps(){ const set=(id,ok)=>{ const e=$(id); if(e){ e.classList.toggle('done',ok); e.textContent=ok?'✓':id.slice(2);} };
-  set('#s1', ['sizes','seasons','categories'].some(k=>draft.tags[k].length)); set('#s2', !!draft.contents.length); }
+/* one strong button at a time: recording while the bag is empty, saving once something is in it */
+function markSteps(){ const on=!!draft.contents.length; $('#lvBtn')?.classList.toggle('soft',on); $('#saveBtn')?.classList.toggle('soft',!on); }
 
 /* ---- transcript -> structured fields ---- */
 function applyZone(d, z){
-  if(z!=='meta') applyItems(d);
+  if(z==='live') window.ZiplyLive?.apply(d); else if(z!=='meta') applyItems(d);
   applyMeta(d);
   if(d===draft && $('#tagEdit')){ drawTagEdit(); if(z!=='meta') drawContEdit(); markSteps(); }
 }
@@ -918,8 +904,7 @@ function applyMeta(d){
 }
 const keysOf = c => c.keys && c.keys.length ? c.keys : [rowKey(c.name)];
 function spokenRows(d){
-  const rows=parseItems(d.transcripts.items);
-  parseItems(d.transcripts.live,true).forEach(r=>{ const e=rows.find(x=>x.key===r.key); if(e){ e.qty=(e.qty||0)+(r.qty||0)||null; e.est=e.est||r.est; } else rows.push(r); }); return rows;
+  return parseItems(d.transcripts.items);
 }
 function applyItems(d){
   const rows=spokenRows(d), seen=new Set(), gone=d.gone||[];
@@ -930,7 +915,7 @@ function applyItems(d){
     if(ex.src==='auto' && !ex.manual){ ex.name=r.name; ex.qty=r.qty; ex.est=r.est; ex.check=r.check; ex.heard=r.qty; return; }
     if(r.qty && r.qty!==ex.heard){ if(ex.qty==null){ ex.qty=r.qty; ex.est=r.est; } else if(ex.qty!==r.qty) ex.check=`בהקלטה נשמע ${r.qty}`; ex.heard=r.qty; }
   });
-  if((d.transcripts.items+d.transcripts.live).trim()) d.contents=d.contents.filter(c=>c.src!=='auto' || c.manual || seen.has(c.id) || c.media.length || c.tags.length);
+  if(d.transcripts.items.trim()) d.contents=d.contents.filter(c=>c.src!=='auto' || c.manual || seen.has(c.id) || c.media.length || c.tags.length);
 }
 
 /* ---- structured fields ---- */
@@ -985,7 +970,6 @@ function drawContEdit(){   // only the rows are redrawn: the entry field is neve
 }
 function drawSum(){
   const o=ctxObj(), e=$('#sumBox'); if(!o || !e) return; const s=sumHtml(o); if(e._s!==s){ e._s=s; e.innerHTML=s; } $('#contTot').textContent=totTxt(o);
-  const l=$('#liveSum'); if(l && RC.kind==='draft'){ const r=parseItems(o.transcripts.live,true); l.textContent=r.length?`עד עכשיו: ${r.map(contentsLabel).join(' · ')}`:''; }
 }
 function redraw(){ drawContEdit(); }
 function changeItem(id, fn){ if(!canEdit()) return; const o=ctxObj(), c=o.contents.find(x=>x.id===id); if(!c) return; fn(c,o); ctxCommit(RC,o,'items'); }
@@ -1086,7 +1070,8 @@ function addCover(){
 function galleryHtml(o){
   return `${o.image_url?`<img class="photo" src="${o.image_url}" alt="תכולת ${o.bag_id}" ${o.image_id?`onclick="viewMedia('${o.image_id}')" style="cursor:zoom-in"`:''}>`:''}${o.media.length?`<div class="mstrip">${o.media.map(thumbHtml).join('')}</div>`:''}`;
 }
-function drawCover(){ const e=$('#cover'); if(!e) return; e.innerHTML=galleryHtml(draft); $('#phBtn').textContent=draft.image_url?'📷 שוב':'📷 צלם'; }
+function drawCover(){ const e=$('#cover'); if(!e) return; e.innerHTML=galleryHtml(draft); $('#phBtn').textContent=draft.image_url?'📷 צלם שוב':'📷 צלם'; drawMoreHint(); }
+function drawMoreHint(){ const e=$('#moreHint'); if(e) e.textContent=[(draft.image_url||draft.media.length)&&'יש תמונה', draft.notes.trim()&&'יש הערה'].filter(Boolean).join(' · '); }
 
 function pickLoc(i){
   if(!canEdit()) return; const o=ctxObj(); let l = S.locations[i];
@@ -1099,7 +1084,7 @@ async function saveIntake(editing){
   const d=draft, btn=$('#saveBtn'); if(d._dead || d._saving) return; d._saving=true; btn.disabled=true; btn.textContent='שומר…';
   await stopRec();
   const fail=msg=>{ d._saving=false; if($('#saveBtn')){ $('#saveBtn').disabled=false; $('#saveBtn').textContent='✅ שמור שקית'; } toast(msg); };
-  d.notes=(d.notes||'').trim();
+  d.notes=(d.notes||'').trim(); window.ZiplyLive?.finish(d);
   const has = d.image_url || d.media.length || d.contents.length || d.recs.length || d.tags.sizes.length || d.transcripts.meta.trim() || (d.transcripts.items+d.transcripts.live).trim();
   if(!has) return fail('צלם או תאר את התכולה לפני שמירה');
   if(_undo) _undo.end();
@@ -1113,12 +1098,12 @@ async function saveIntake(editing){
     else if(!picked) n.location_or_holder=old.location_or_holder;
   } else { n.status=STATUS.HOME; n.holder=null; }
   if(old && n.con0!=null && conSig(old)!==n.con0) keepLost(old);   // changed on another device meanwhile
-  delete n.loc0; delete n.con0;
+  delete n.loc0; delete n.con0; delete n.live;
   delete n.sample;
-  const secs = editing ? null : Math.round((d._recMs||0)/1000), left=checksOf(n);
+  const left=checksOf(n);
   if(!putBag(n, editing ? 'תכולה עודכנה' : 'נארזה ותועדה')){ if(old) S.bags[d.bag_id]=old; else delete S.bags[d.bag_id]; return fail('⚠️ לא נשמר, אין מקום בדפדפן. הטיוטה עדיין כאן'); }
   dropDraft(d); if(old) purge(idsOf(old)); purge(idsOf(d));
-  toast('נשמר ✓'+(left?` · נשארו ${left} לבדיקה`:!editing&&secs>0&&secs<=60?` תיעוד ב-${secs} שניות 🎯`:''));
+  toast('נשמר ✓'+(left?` · נשארו ${left} לבדיקה`:''));
   if(location.hash.includes(d.bag_id)){ renderDocumented(getBag(d.bag_id)); window.scrollTo(0,0); }
 }
 
@@ -1140,12 +1125,12 @@ async function startRec(z){
   if(REC || !draft || draft._dead) return;
   if(!SRec && !canAudio()){ toast('הדפדפן לא תומך בהקלטה. אפשר להקליד, או להכתיב מהמקלדת'); showTx(z,true); $('#tx_'+z).focus(); return; }
   const d=draft, mode=S.recMode||'auto';
-  const R=REC={zone:z, d, ms:0, t0:Date.now(), paused:false, seg:0, base:d.transcripts[z], first:true, sess:'', start:d.transcripts[z], pend:[], empties:0, opening:true};
+  const R=REC={zone:z, d, ms:0, t0:Date.now(), paused:false, seg:0, sess:'', start:d.transcripts[z], pend:[], empties:0, opening:true};
   touch(); drawRecUI();
   // phones let only one listener use the microphone, so there the audio joins only when live text fails
   if(canAudio() && (mode!=='auto' || !SRec || !IS_PHONE || !navigator.onLine)) await openAudio(R);
   R.opening=false; if(REC!==R) return;
-  R.t0=Date.now();
+  R.t0=R.heard=Date.now();
   if(SRec && mode!=='audio') listen(R); else R.srDead=true;
   if(R.srDead && !R.mr) return failRec(R);
   recTick=setInterval(drawRecStatus,500); try{ _lock=await navigator.wakeLock?.request('screen'); }catch(e){}
@@ -1172,20 +1157,22 @@ async function openAudio(R){
   st.getAudioTracks()[0].onended=()=>{ if(R.mr===mr){ try{ mr.stop(); }catch(e){} R.mr=null; R.cut=true; drawRecUI(); } };   // phone call, unplugged mic
   mr.start(3000); R.mr=mr; R.cut=false; drawRecUI(); return true;
 }
-function applyText(R){ const d=R.d; if(d._dead) return; d.transcripts[R.zone]=joinTxt(R.start, joinTxt(R.done||'',R.sess), '\n'); const t=$('#tx_'+R.zone); if(t && draft===d){ t.value=d.transcripts[R.zone]; t.scrollTop=t.scrollHeight; } applyZone(d,R.zone); touch(d); }
+const zoneText = (d,z) => z==='live' && window.ZiplyLive ? ZiplyLive.text(d) : d.transcripts[z];
+const sepOf = z => z==='live' ? ', ' : ' ';                    // utterances stay apart, so a number is not glued to the wrong item
+function applyText(R){ const d=R.d; if(d._dead) return; d.transcripts[R.zone]=joinTxt(R.start, joinTxt(R.done||'',R.sess,sepOf(R.zone)), '\n'); const t=$('#tx_'+R.zone); if(t && draft===d){ t.value=zoneText(d,R.zone); t.scrollTop=t.scrollHeight; } applyZone(d,R.zone); touch(d); }
 function sessionText(results){   // Android repeats earlier words inside later results
   const parts=[]; for(const r of results){ const t=r[0].transcript.trim(); if(!t) continue; const p=parts[parts.length-1]; if(p && t.startsWith(p)) parts[parts.length-1]=t; else parts.push(t); } return parts.join(' ');
 }
 function listen(R){
   if(REC!==R || R.paused || R.sr || R.srDead) return;
   const sr=new SRec(); let got=false; R.sr=sr; sr.lang='he-IL'; sr.interimResults=true; sr.continuous=true;
-  sr.onresult=e=>{ got=true; R.empties=0; R.net=false; R.sess=sessionText(e.results); applyText(R); };
+  sr.onresult=e=>{ got=true; R.empties=0; R.net=false; R.heard=Date.now(); R.sess=R.zone==='live' && window.ZiplyLive ? ZiplyLive.compose(R,e.results) : sessionText(e.results); applyText(R); };
   sr.onerror=e=>{
     if(/not-allowed|service-not-allowed|language-not-supported|audio-capture/.test(e.error)){ R.srDead=true; if(e.error==='not-allowed') R.denied=true; }
     if(e.error==='network'){ R.net=R.gap=true; }
   };
   sr.onend=()=>{
-    if(R.sr===sr) R.sr=null; R.done=joinTxt(R.done||'',R.sess); R.sess=''; R.srEnd && R.srEnd();
+    if(R.sr===sr) R.sr=null; R.done=joinTxt(R.done||'',R.sess,sepOf(R.zone)); R.sess=''; R.marks=[]; R.seen=null; R.srEnd && R.srEnd();
     if(REC!==R || R.paused) return;
     if(!got) R.empties++;
     if((R.srDead || R.net) && !R.mr){ if(R.srDead) R.gap=true; openAudio(R).then(ok=>{ if(!ok && R.srDead) failRec(R); }); }
@@ -1195,16 +1182,16 @@ function listen(R){
   try{ sr.start(); }catch(e){ R.sr=null; R.empties++; setTimeout(()=>listen(R),1000); }
 }
 function pauseRec(){ const R=REC; if(!R || R.paused) return; R.ms=recMs(R); R.paused=true; try{ R.sr?.stop(); }catch(e){} try{ if(R.mr?.state==='recording'){ R.mr.requestData(); R.mr.pause(); } }catch(e){} touch(R.d); drawRecUI(); }
-function resumeRec(){ const R=REC; if(!R) return; if(R.paused){ R.paused=false; R.t0=Date.now(); }
+function resumeRec(){ const R=REC; if(!R) return; if(R.paused){ R.paused=false; R.t0=Date.now(); } R.heard=Date.now(); R.empties=0;
   if(R.mr){ try{ R.mr.resume(); }catch(e){} } else if(R.e) openAudio(R);
   R.cut=false; listen(R); drawRecUI(); }
 function stopRec(){
   const R=REC; if(!R) return _stopping||Promise.resolve();
-  R.ms=R.opening?0:recMs(R); R.paused=true; REC=null; R.d._recMs=(R.d._recMs||0)+R.ms; clearInterval(recTick); try{ _lock?.release(); }catch(e){} _lock=null;
+  R.ms=R.opening?0:recMs(R); R.paused=true; REC=null; if(R.zone==='live' && R.d.live) R.d.live.ms+=R.ms; clearInterval(recTick); try{ _lock?.release(); }catch(e){} _lock=null;
   _stopping=(async()=>{
     drawRecUI();
     if(R.sr) await new Promise(r=>{ const t=setTimeout(r,1500); R.srEnd=()=>{clearTimeout(t);r();}; try{ R.sr.stop(); }catch(e){ r(); } });
-    R.done=joinTxt(R.done||'',R.sess); R.sess='';
+    R.done=joinTxt(R.done||'',R.sess,sepOf(R.zone)); R.sess=''; R.marks=[]; R.seen=null;
     if(R.mr && R.mr.state!=='inactive'){ const mr=R.mr; mr.stop(); await Promise.race([mr._done,new Promise(r=>setTimeout(r,3000))]); }
     await Promise.allSettled(R.pend);
     if(R.e){ R.e.secs=Math.round(R.ms/1000); R.e.text=R.done; if(R.gap || !R.done) R.e.gap=true; if(!R.e.n) R.d.recs=R.d.recs.filter(x=>x!==R.e); touch(R.d); }
@@ -1213,17 +1200,14 @@ function stopRec(){
 }
 function drawRecUI(){
   for(const z in ZONES){
-    const el=$('#rb_'+z); if(!el) continue; const on=REC && REC.zone===z && REC.d===draft, tx=$('#tx_'+z);
-    tx.readOnly=!!on || TRX?.zone===z; showTx(z);
+    const el=$('#rb_'+z), on=REC && REC.zone===z && REC.d===draft, tx=$('#tx_'+z);
+    if(tx){ tx.readOnly=!!on || TRX?.zone===z; showTx(z); } if(!el) continue;
     el.innerHTML = on ? `<button type="button" class="sideBtn" onclick="${REC.paused||REC.cut?'resumeRec()':'pauseRec()'}">${REC.paused||REC.cut?'▶ המשך':'⏸ השהה'}</button><button type="button" class="sideBtn rec" onclick="stopRec()">סיום</button>`
-      : `<button type="button" class="sideBtn" ${_stopping||TRX?'disabled':''} title="התחל הקלטה" aria-label="התחל הקלטה: ${ZONES[z].title}" onclick="startRec('${z}')">🎙 ${draft.transcripts[z].trim()||draft.recs.some(r=>r.zone===z)?'המשך':'הקלט'}</button>`;
+      : `<button type="button" class="sideBtn" ${_stopping||TRX?'disabled':''} title="התחל הקלטה" aria-label="התחל הקלטה: ${ZONES[z].title}" onclick="startRec('${z}')">🎙 תיאור בקול</button>`;
   }
   drawRecStatus();
 }
-/* the clock stays at 0:00 until "record" is pressed, runs only while recording, and stops with pause / finish */
-function drawClock(){ const c=$('#clock'); if(!c || !draft) return; const s=Math.floor(((draft._recMs||0)+(REC && REC.d===draft && !REC.opening ? recMs(REC) : 0))/1000); c.textContent=mmss(s); c.style.color=s>60?'var(--bad)':''; }
 function drawRecStatus(){
-  drawClock();
   for(const z in ZONES){
     const el=$('#rs_'+z); if(!el) continue; const R=REC && REC.zone===z && REC.d===draft ? REC : null; let t='';
     if(TRX && TRX.zone===z) t=`<i class="spin"></i> מתמלל ${mmss(TRX.at)} / ${mmss(TRX.secs)} <button type="button" class="btn ghost sm" onclick="TRX.stop()">עצור</button>`;
@@ -1284,8 +1268,8 @@ async function transcribeRec(id){
   try{ ctx?.close(); }catch(e){} TRX=null;
   if(d._dead){ return; }
   if(text && !err && !T.halt){
-    const cur=d.transcripts[r.zone]; d.transcripts[r.zone] = r.text && cur.includes(r.text) ? cur.replace(r.text,()=>text) : joinTxt(cur,text,'\n'); r.text=text; r.gap=false;
-    applyZone(d,r.zone); touch(d); if(draft===d && $('#tx_'+r.zone)) $('#tx_'+r.zone).value=d.transcripts[r.zone]; toast('תומלל ✓');
+    const cur=d.transcripts[r.zone]; if(r.zone==='live' && d.live && r.text && cur.indexOf(r.text)>=0 && cur.indexOf(r.text)<d.live.from) d.live.from+=text.length-r.text.length; d.transcripts[r.zone] = r.text && cur.includes(r.text) ? cur.replace(r.text,()=>text) : joinTxt(cur,text,'\n'); r.text=text; r.gap=false;
+    applyZone(d,r.zone); touch(d); if(draft===d && $('#tx_'+r.zone)) $('#tx_'+r.zone).value=zoneText(d,r.zone); toast('תומלל ✓');
   } else if(!T.halt) toast(err && /[א-ת]/.test(err) ? err : err==='network' ? 'שירות התמלול לא זמין. ההקלטה שמורה, נסו שוב' : 'לא זוהה דיבור. ההקלטה שמורה');
   if(draft===d){ drawRecUI(); drawRecs(r.zone); }
 }
@@ -1305,14 +1289,21 @@ function renderDocumented(b){
   $('#app').innerHTML = `${bagHead(b)}
     <div class="stack">
       ${hasDraft(id)?`<div class="note"><span>📝 יש עדכון שלא נשמר</span><button class="btn sm" onclick="renderIntake(getBag('${id}'),true)">המשך</button></div>`:''}
-      ${galleryHtml(b)||'<div class="panel muted" style="text-align:center">📦 אין תמונה</div>'}
-      <div class="row"><button class="sideBtn" onclick="addMedia(null,'image')">📷 הוסף תמונה</button><button class="sideBtn" onclick="addMedia(null,'video')">🎬 הוסף סרטון</button></div>
+      ${galleryHtml(b)}
       <div class="panel"><div class="secTitle">🏷 תיאור </div><div id="tagEdit">${descHtml(b)}</div></div>
       <div class="panel">${contInner(b)}</div>
+      <button class="btn big" onclick="renderIntake(getBag('${id}'),true);window.scrollTo(0,0)">✏️ עדכן תכולה</button>
+      ${lent ? `<button class="btn big warn" onclick="openReturn('${id}')">↩️ סמן כהוחזרה / הועברה</button>` : `<button class="btn big soft" onclick="openPass('${id}')">🤝 שתף / השאל בקהילה</button>`}
+      <details class="panel" id="moreBox"><summary>⋯ עוד פעולות</summary><div class="stack">
+        <button class="btn ghost" onclick="addMedia(null,'image')">📷 הוסף תמונה</button><button class="btn ghost" onclick="addMedia(null,'video')">🎬 הוסף סרטון</button>
+        ${lent?'':`<button class="btn ghost" onclick="openMove('${id}')">📍 העבר מיקום בבית</button>`}
+        <button class="btn wa" onclick="openShare('${id}')">💬 שתף שקית בוואטסאפ</button>
+        <a class="btn ghost" href="#/qr/${id}">🏷 הדפס מדבקת QR</a>
+        <button class="btn ghost" onclick="openReset('${id}')">🔄 החלף תכולה / רוקן שקית</button></div></details>
       ${transcriptHtml(b)}
       <div class="panel stack">
         <dl class="kv">
-          <dt>${lent?'אצל':'מיקום'}</dt><dd><b>${esc(lent ? (h.name||b.location_or_holder)+(h.relation?` (${h.relation})`:'') : (b.location_or_holder||'—'))}</b></dd>
+          ${lent?`<dt>אצל</dt><dd><b>${esc((h.name||b.location_or_holder)+(h.relation?` (${h.relation})`:''))}</b></dd>`:''}
           ${lent && h.communityId && comm(h.communityId)?`<dt>דרך</dt><dd>${esc(comm(h.communityId).name)}</dd>`:''}
           ${lent && h.date?`<dt>מאז</dt><dd>${fmtDate(h.date)}</dd>`:''}
           ${lent && h.due?`<dt>להחזרה</dt><dd>${fmtDate(h.due)} ${due<0?`<span class="badge bad">באיחור ${-due} ימים</span>`:due<=7?`<span class="badge lent">בעוד ${due} ימים</span>`:''}</dd>`:''}
@@ -1321,13 +1312,6 @@ function renderDocumented(b){
           <dt>עודכן</dt><dd>${fmtDate(b.updated_at)}</dd>
         </dl>
       </div>
-      <button class="btn big" onclick="renderIntake(getBag('${id}'),true);window.scrollTo(0,0)">✏️ עדכן תכולה</button>
-      ${lent ? `<button class="btn big warn" onclick="openReturn('${id}')">↩️ סמן כהוחזרה / הועברה</button>`
-             : `<button class="btn big soft" onclick="openPass('${id}')">🤝 שתף / השאל בקהילה</button>
-                <button class="btn ghost" onclick="openMove('${id}')">📍 העבר מיקום בבית</button>`}
-      <button class="btn wa" onclick="openShare('${id}')">💬 שתף שקית בוואטסאפ</button>
-      <a class="btn ghost" href="#/qr/${id}">🏷 הדפס מדבקת QR</a>
-      <button class="btn ghost" onclick="openReset('${id}')">🔄 החלף תכולה / רוקן שקית</button>
       ${b.history?.length?`<details class="panel"><summary>היסטוריה</summary><ul class="hist">${b.history.map(x=>`<li>${fmtDate(x.at)} – ${esc(x.action)}</li>`).join('')}</ul></details>`:''}
     </div>`;
   if(open && $('#rawBox')) $('#rawBox').open=true;
@@ -2069,7 +2053,7 @@ function renderSettings(){
   $('#app').innerHTML = `<h2>⚙️ הגדרות</h2><div class="stack">
     <div class="panel stack"><h3>💻 תצוגה</h3>
       <div class="lsw">${['auto','mobile','desktop'].map(m=>`<button class="pill ${(S.viewMode||'auto')===m?'on':''}" onclick="setLayout('${m}')">${m==='auto'?'🔄':m==='mobile'?'📱':'💻'} ${LAYOUT_LABEL[m]}</button>`).join('')}</div>
-      <span class="muted">אוטומטי = לפי גודל המסך. מובייל = עמודה צרה וסרגל ניווט תחתון. מחשב = תצוגה רחבה עם ניווט עליון. אפשר להחליף גם מהכפתור בראש המסך.</span></div>
+      <span class="muted">אוטומטי = לפי גודל המסך. מובייל = עמודה צרה וסרגל ניווט תחתון. מחשב = תצוגה רחבה עם ניווט עליון.</span></div>
     <div class="panel stack"><h3>🙋 השם שלי</h3><div class="row"><input type="text" id="myn" value="${esc(S.myName)}" style="flex:1"><button class="btn soft" onclick="S.myName=$('#myn').value.trim()||S.myName;save();toast('נשמר ✓')">שמור</button></div></div>
     <div class="panel stack">
       <h3>👨‍👩‍👧 בני הבית (למידות, הדגשות וחוסרים)</h3>
@@ -2082,7 +2066,7 @@ function renderSettings(){
     <div class="panel stack"><h3>⭐ תגיות לפריטים</h3><div id="tagList" class="locs"></div>
       <div class="row"><input type="text" id="newTag" placeholder="תגית חדשה" style="flex:1"><button class="btn" onclick="addItemTag()">הוסף</button></div></div>
     <div class="panel stack"><h3>🎙 הקלטה</h3><div class="lsw">${Object.entries(REC_LABEL).map(([k,l])=>`<button class="pill ${(S.recMode||'auto')===k?'on':''}" onclick="S.recMode='${k}';save();renderSettings()">${l}</button>`).join('')}</div>
-      <span class="muted">אוטומטי: במחשב נשמר גם אודיו לצד התמלול. בטלפון המיקרופון עובד עם תמלול אחד בכל פעם, ולכן האודיו מצטרף רק כשהתמלול נכשל.</span></div>
+      <span class="muted">אוטומטי: במחשב נשמר גם אודיו לצד התמלול. בטלפון המיקרופון עובד עם תמלול אחד בכל פעם, ולכן האודיו מצטרף רק כשהתמלול נכשל.</span>${window.ZiplyLive?.settingsHtml()||''}</div>
     <div class="panel stack"><h3>${bagIcon()} מספר שקיות</h3>
       <div class="row"><input type="text" inputmode="numeric" id="cnt" value="${S.bagCount}" style="width:90px"><button class="btn soft" onclick="setCount()">עדכן</button><span class="muted">(BAG-01 עד BAG-${pad(S.bagCount)})</span></div></div>
     <div class="panel stack"><h3>🌐 כתובת האפליקציה (לקודי QR ולקישורי שיתוף)</h3>
@@ -2095,9 +2079,9 @@ function renderSettings(){
     </div>
     <details class="panel"><summary>ℹ️ מגבלות מוכרות וטיפים מהשטח</summary><ul class="limits">
       <li><b>קוד QR אחרי שאיבה:</b> ניילון ואקום מתקמט ומבריק, והקוד עלול לא להיסרק. להדביק על תגית חצי-קשיחה או מחוץ לקפל, ולבדוק אחרי השאיבה. גיבוי: מספר השקית בכתב גדול, והקלדה במסך הסריקה.</li>
-      <li><b>המיון הראשון כבד:</b> שקית עונה גדולה לוקחת הרבה יותר מ-60 שניות. לעבוד שקית אחת בכל פעם. הטיוטה נשמרת, ואפשר לעצור באמצע.</li>
-      <li><b>הזנה מייגעת:</b> לא חייבים לספור. מספיק סוג הבגד או "בערך 10". להשתמש בהקראה חיה, ולפרט רק פריטים יקרים או מיוחדים.</li>
-      <li><b>זיהוי קולי:</b> רעש ושיחה ברקע פוגעים בדיוק, ולכן התוצאה היא טיוטה. שמות לא מוכרים מסומנים לבדיקה.</li>
+      <li><b>המיון הראשון כבד:</b> שקית עונה גדולה לוקחת כמה דקות. לעבוד שקית אחת בכל פעם. הטיוטה נשמרת, ואפשר לעצור באמצע.</li>
+      <li><b>הזנה מייגעת:</b> להקליט תוך כדי מיון ולומר כמות וסוג, למשל "3 חולצות קצרות". "אופס" מבטל את האחרון.</li>
+      <li><b>זיהוי קולי:</b> רעש ושיחה ברקע פוגעים בדיוק, ולכן מה שלא ברור לא נספר, ומחכה לבדיקה בסוף ההקלטה.</li>
       <li><b>הצעות העברה:</b> מבוססות על שם הפריט ותיאור השקיות, לכן שקית בלי מידה או עונה לא תוצע.</li></ul></details>
     <div class="panel stack"><h3>🧪 נתוני דוגמה</h3><span class="muted">הקהילות "הקהילה של אילון" (בניהולך) ו"הקהילה של מיכל" (אתה חבר), וכמה שקיות ובני בית – להמחשה.</span>
       <div class="row"><button class="btn ghost" onclick="clearSample()">הסר נתוני דוגמה</button><button class="btn ghost" onclick="seedSample(S);save();toast('נתוני הדוגמה נטענו');route()">טען נתוני דוגמה</button></div></div>
@@ -2162,6 +2146,5 @@ route();
 setTimeout(gcMedia,5000);
 startSync();
 </script>
-<script src="quick-scan.js"></script>   <!-- optional add-on: remove this line to turn Quick Scan off -->
 </body>
 </html>

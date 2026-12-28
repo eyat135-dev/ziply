@@ -6,3 +6,4 @@ desktop.ini
 
 # Local backups exported from the app (contain your household data)
 *-backup-*.json
+ziply-live-log-*.json
