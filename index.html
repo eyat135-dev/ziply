@@ -221,6 +221,7 @@ nav.tabbar a b .bi{width:21px;height:21px;vertical-align:0}
 .mth{width:40px;height:40px;border:0;border-radius:8px;background:#ddd center/cover;cursor:pointer;color:#fff;text-shadow:0 0 5px #000;font-size:15px;flex-shrink:0;padding:0}
 .phHead{display:flex;justify-content:space-between;align-items:center} .phs{display:grid;grid-template-columns:repeat(4,minmax(0,84px));gap:8px} .phs>div{position:relative} .phs .mth{width:100%;height:auto;aspect-ratio:1;border-radius:12px}
 .phx{position:absolute;top:0;inset-inline-end:0;width:32px;height:32px;border:0;padding:0;background:none;color:#fff;font-size:12px;cursor:pointer;display:grid;place-items:center} .phx::before{content:"";position:absolute;inset:5px;border-radius:50%;background:rgba(0,0,0,.62);z-index:-1} .phs>div{isolation:isolate} .phs .mth{position:relative;z-index:-2}
+.locf{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 8px} .locf .f{min-width:0;margin:0} .locf input{width:100%}
 .mstrip{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0} .mstrip .mth{width:76px;height:76px;border-radius:12px;font-size:22px}
 .full{width:100%;max-height:70vh;object-fit:contain;border-radius:12px;background:#000}
 .raw{white-space:pre-wrap;font-size:15px;background:#f6f8f7;border-radius:10px;padding:10px}
@@ -319,7 +320,7 @@ const ME = 'me';
 /* ================= State ================= */
 function defaultState(){
   return { bagCount:20, baseUrl:'', myName:'אילון', viewMode:'auto', locations:['מחסן','ארון עליון','מתחת למיטה','בוידעם'],
-    household:[], bags:{}, communities:[], reminders:[], dismissed:[],
+    household:[], liveCats:[], bags:{}, communities:[], reminders:[], dismissed:[],
     itemTags:['⭐ מיוחד','💎 יקר','❤️ מזכרת'], recMode:'auto', label:null };
 }
 /* ================= Schema v3 (additive: old fields stay readable) ================= */
@@ -573,6 +574,37 @@ function extractTags(text){
   ITEM_WORDS.forEach(w=>{ if(t.includes(w)){ const base=w.replace(/(ים|ות)$/,''); if(!out.items.some(i=>i.startsWith(base.slice(0,3)))) out.items.push(w); } });
   return out;
 }
+/* ---- location: house, room, cabinet, shelf. One readable line is kept in location_or_holder, so lists, search, sharing and older bags work as before ---- */
+const LOC_FIELDS = { house:'בית', room:'חדר', cabinet:'ארון', shelf:'מדף' };
+const locLine = p => ['house','room','cabinet','shelf'].map(k=>{ const v=(p?.[k]||'').trim().replace(/\s+/g,' '); return !v ? '' : k==='shelf' && !/מדף/.test(v) ? 'מדף '+v : k==='cabinet' && /^\d+$/.test(v) ? 'ארון '+v : v; }).filter(Boolean).join(' · ');
+const PL = typeof ZIPLY_DICT==='undefined' ? null : ZIPLY_DICT.places, plw = w => w.replace(/["'׳״`,.;:!?]/g,''), PLS = PL && Object.fromEntries(Object.entries(PL).map(([k,s])=>[k,new Set(s.split(',').map(x=>plw(x.trim())))]));
+/* "בנים מידה 4 בחדר שינה בארון הימני מדף שלישי" -> the place by fields, and the rest of the sentence without it, so "מדף 2" is never read as a size */
+function parseLoc(text){
+  const T=(text||'').split(/\s+/).filter(Boolean), parts={}, rest=[]; if(!PLS) return {parts,rest:text||''};
+  const forms=w=>{ const c=plw(w), a=c.replace(/^ו(?=.{3})/,''), b=a.replace(/^[בל](?=.{2})/,''); return [c,a,b,b.replace(/^ה(?=.{2})/,'')]; };
+  const place=w=>{ for(const f of forms(w||'')) for(const k in LOC_FIELDS) if(PLS[k].has(f)) return {k,w:f}; return null; }, is=(s,w)=>forms(w||'').some(f=>PLS[s].has(f));
+  const cat=w=>/^[לה]?(בנים|בנות|יוניסקס)$/.test(plw(w||'')), cut=w=>/[,.;:!?]$/.test(w);
+  for(let i=0;i<T.length;){
+    const p=place(T[i]); if(!p){ rest.push(T[i++]); continue; }
+    let j=i+1, w=[p.w]; const more=()=>j<T.length && !cut(T[j-1]), named=PLS.named.has(p.w);
+    if(p.k==='shelf' && more() && plw(T[j])==='מספר') j++;
+    if(more() && !place(T[j]) && !is('stop',T[j]) && (p.k==='house' ? !is('notHome',T[j]) : true) && (p.w==='חדר' || !cat(T[j])) && (named || is('sides',T[j]))) w.push(plw(T[j++]));
+    if(j+1<T.length && !cut(T[j-1]) && plw(T[j])==='של' && !is('sides',T[j+1])) w.push('של',plw(T[++j])), j++;
+    if(p.k==='house' && w.length===1){ rest.push(T[i++]); continue; }          // just "home" says nothing
+    parts[p.k]=w.join(' '); i=j; rest.push(',');
+  }
+  return {parts,rest:rest.join(' ')};
+}
+function locParts(b){   // older bags have one free line: it is split only where the words are clear, the rest stays in the room field
+  const s=(b.status===STATUS.LENT ? b.holder?.from : b.location_or_holder)||''; if(b.loc && locLine(b.loc)===s) return {...b.loc}; const out={}, free=[];
+  s.split(' · ').forEach(x=>{ const k=Object.keys(parseLoc(x).parts); if(k.length===1 && !out[k[0]]) out[k[0]]=x; else if(x) free.push(x); }); if(free.length) out.room=[out.room,...free].filter(Boolean).join(' '); return out;
+}
+function locForm(b, act){
+  const p=locParts(b), seen=k=>[...new Set(Object.values(S.bags).map(x=>x.loc?.[k]).filter(Boolean))];
+  return `<div class="locf">${Object.entries(LOC_FIELDS).map(([k,l])=>`<label class="f">${l}<input type="text" id="lo_${k}" value="${esc(p[k]||'')}" maxlength="40" autocomplete="off" list="dl_${k}" onkeydown="if(event.key==='Enter'){event.preventDefault();$('#loSave').click()}"><datalist id="dl_${k}">${seen(k).map(v=>`<option value="${esc(v)}">`).join('')}</datalist></label>`).join('')}</div><button type="button" class="btn soft" id="loSave" onclick="${act}">שמור מיקום</button>`;
+}
+function readLoc(){ const p={}; for(const k in LOC_FIELDS){ const v=$('#lo_'+k).value.trim().replace(/\s+/g,' '); if(v) p[k]=v; } if(!locLine(p)){ toast('צריך למלא לפחות שדה אחד'); return null; } return p; }
+
 /* ---- Zone 1 parser: who / size / season ---- */
 const NUM_WORDS = {'אחד':1,'אחת':1,'שני':2,'שתי':2,'שניים':2,'שתיים':2,'שנים':2,'שתים':2,'שלוש':3,'שלושה':3,'ארבע':4,'ארבעה':4,'חמש':5,'חמישה':5,'שש':6,'שישה':6,'שבע':7,'שבעה':7,'שמונה':8,'תשע':9,'תשעה':9,'עשר':10,'עשרה':10,'עשרים':20,'שלושים':30,'ארבעים':40,'חמישים':50};
 const monthsToSize = m => m<6?'0-6m':m<12?'6-12m':m<=18?'12-18m':'2';
@@ -842,7 +874,7 @@ function bagHead(b){ return `<div class="bagHead"><span class="bid">${b.bag_id}<
 
 /* ================= Packing / editing screen ================= */
 const ZONES = {
-  meta:{ title:'מה זו השקית?', help:'"בנים, מידה 4, חורף, במחסן"' },
+  meta:{ title:'מה זו השקית?', help:'"בנים, מידה 4, חורף, בחדר שינה, ארון ימני, מדף 2"' },
   items:{ title:'מה בפנים?' },                                          // speech from older versions; still shown and searched
   live:{ title:'הקלטה חיה' }
 };
@@ -897,8 +929,10 @@ function applyZone(d, z){
   if(d===draft && $('#tagEdit')){ drawTagEdit(); if(z!=='meta') drawContEdit(); markSteps(); }
 }
 function applyMeta(d){
-  const m=parseMeta(d.transcripts.meta), x=extractTags(d.transcripts.items+' '+d.transcripts.live);
-  if(!d.manual.loc && d.status!==STATUS.LENT && (!d.location_or_holder || d._infLoc)){ const l=[...S.locations].sort((a,b)=>b.length-a.length).find(l=>d.transcripts.meta.includes(l)); if(l){ d.location_or_holder=l; d._infLoc=true; } }
+  const P=parseLoc(d.transcripts.meta), m=parseMeta(P.rest), x=extractTags(d.transcripts.items+' '+d.transcripts.live);
+  if(!d.manual.loc && d.status!==STATUS.LENT && (!d.location_or_holder || d._infLoc)){ const l=[...S.locations].sort((a,b)=>b.length-a.length).find(l=>d.transcripts.meta.includes(l)), lp=l?parseLoc(l).parts:{}, p={...P.parts};
+    if(l && !locLine(lp)) p.room=[p.room,l].filter(Boolean).join(' ');                                    // a saved place such as "מתחת למיטה", next to a spoken room
+    const line=l && locLine(p)===locLine(lp) ? l : locLine(p); if(line){ d.location_or_holder=line; d.loc=p; d._infLoc=true; } }
   ['sizes','seasons','categories'].forEach(k=>{
     if(d.manual[k]) return;                                            // the user already corrected this one
     if(m[k].length){ d.tags[k]=m[k]; d.metaChk[k]=m.chk[k]||''; d._inf={...d._inf,[k]:false}; }
@@ -928,8 +962,8 @@ function descHtml(o){
   const lent=o.status===STATUS.LENT, val=k=>k==='loc' ? (lent?'אצל '+(o.holder?.name||''):o.location_or_holder) : o.tags[k].join(', '), d=DESC.find(x=>x.k===openCat);
   return `<div class="desc">${DESC.map(({k,label})=>`<button type="button" class="dtile ${val(k)?'has':''} ${openCat===k?'open':''} ${o.metaChk[k]?'warn':''}" aria-expanded="${openCat===k}" ${k==='loc'&&lent?'disabled':''} onclick="togCat('${k}')"><small>${label}</small><b>${esc(val(k)||'—')}</b>${o.metaChk[k]?'<i>⚠️ לבדיקה</i>':''}</button>`).join('')}</div>
     ${d?`<div class="dopts">${o.metaChk[d.k]?`<button type="button" class="chk1" onclick="okTag('${d.k}')">⚠️ ${esc(o.metaChk[d.k])} · אשר</button>`:''}<div class="locs">${d.k==='loc'
-      ? S.locations.map((l,i)=>`<button type="button" class="pill ${o.location_or_holder===l?'on':''}" onclick="pickLoc(${i})">${esc(l)}</button>`).join('')+'<button type="button" class="pill" onclick="pickLoc(-1)">+ אחר</button>'
-      : d.opts().map(v=>`<button type="button" class="pill ${o.tags[d.k].includes(v)?'on':''}" aria-pressed="${o.tags[d.k].includes(v)}" onclick="togTag('${d.k}','${v}')">${esc(v)}</button>`).join('')}</div></div>`:''}`;
+      ? S.locations.map((l,i)=>`<button type="button" class="pill ${o.location_or_holder===l?'on':''}" onclick="pickLoc(${i})">${esc(l)}</button>`).join('')+'<button type="button" class="pill" onclick="pickLoc(-1)">+ מיקום קבוע</button>'
+      : d.opts().map(v=>`<button type="button" class="pill ${o.tags[d.k].includes(v)?'on':''}" aria-pressed="${o.tags[d.k].includes(v)}" onclick="togTag('${d.k}','${v}')">${esc(v)}</button>`).join('')}</div>${d.k==='loc'?locForm(o,'saveLoc()')+(RC.kind==='draft'?'<span class="muted">אפשר גם בקול, ב"תיאור בקול": "בחדר שינה, ארון ימני, מדף 2"</span>':''):''}</div>`:''}`;
 }
 function drawTagEdit(){ const el=$('#tagEdit'), o=ctxObj(); if(el && o) el.innerHTML=descHtml(o); }
 function togCat(k){ if(!canEdit()) return; openCat=openCat===k?null:k; drawTagEdit(); }
@@ -1111,8 +1145,12 @@ function drawMoreHint(){ const e=$('#moreHint'); if(e) e.textContent=[`${photosO
 function pickLoc(i){
   if(!canEdit()) return; const o=ctxObj(); let l = S.locations[i];
   if(i<0){ l=(prompt('איפה השקית?')||'').trim(); if(!l) return; if(!S.locations.includes(l)){ S.locations.push(l); save(); } }
+  setLoc(o,l,null);
+}
+function saveLoc(){ if(!canEdit()) return; const p=readLoc(); if(p) setLoc(ctxObj(),locLine(p),p); }
+function setLoc(o,l,p){
   if(o.status===STATUS.LENT) return; const moved=o.location_or_holder!==l;
-  o.location_or_holder=l; o.manual.loc=true; openCat=null;
+  o.location_or_holder=l; if(p) o.loc=p; else delete o.loc; o.manual.loc=true; openCat=null;
   if(RC.kind==='bag'){ if(moved) putBag(o,`הועברה ל${l}`); renderDocumented(o); } else ctxCommit(RC,o,'desc');
 }
 async function saveIntake(editing){
@@ -1130,7 +1168,7 @@ async function saveIntake(editing){
   if(old && old.status!==STATUS.EMPTY){   // the bag may have been moved or lent while this draft waited
     const picked=n.location_or_holder!==n.loc0; ['status','holder','communities','history'].forEach(k=>n[k]=cleanCopy(old)[k]);
     if(old.status===STATUS.LENT){ if(picked && n.holder) n.holder.from=n.location_or_holder; n.location_or_holder=old.location_or_holder; }
-    else if(!picked) n.location_or_holder=old.location_or_holder;
+    else if(!picked){ n.location_or_holder=old.location_or_holder; if(old.loc) n.loc=cleanCopy(old.loc); else delete n.loc; }
   } else { n.status=STATUS.HOME; n.holder=null; }
   if(old && ((n.con0!=null && conSig(old)!==n.con0) || (n.med0!=null && medSig(old)!==n.med0))) keepLost(old);   // changed on another device meanwhile
   delete n.loc0; delete n.con0; delete n.med0; delete n.live;
@@ -1175,9 +1213,15 @@ async function failRec(R){
   if(REC!==R) return; await stopRec();
   toast(R.denied?'אין הרשאה למיקרופון. אפשר לאשר אותה בהגדרות הדפדפן, או להקליד':'המיקרופון לא זמין כרגע. מה שכבר נקלט נשמר');
 }
+/* noise and echo filters only where the browser has them; if the microphone refuses the filters, plain audio is better than none */
+async function openMic(){
+  const md=navigator.mediaDevices, sup=md.getSupportedConstraints?.()||{}, want={}; ['echoCancellation','noiseSuppression'].forEach(k=>{ if(sup[k]) want[k]={ideal:true}; });
+  try{ return await md.getUserMedia({audio:Object.keys(want).length?want:true}); }
+  catch(e){ if(!Object.keys(want).length || /NotAllowed|NotFound|Security/.test(e.name)) throw e; return md.getUserMedia({audio:true}); }
+}
 async function openAudio(R){
   if(R.mr || R.audBusy) return !!R.mr; R.audBusy=true;
-  let st; try{ st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}); }
+  let st; try{ st=await openMic(); }
   catch(e){ R.audBusy=false; if(e.name==='NotAllowedError') R.denied=true; return false; }
   R.audBusy=false;
   if(REC!==R || R.paused){ st.getTracks().forEach(t=>t.stop()); return false; }
@@ -1436,7 +1480,7 @@ function openReset(id){
 }
 async function doReset(id, refill){
   const old=getBag(id), n=blankBag(id), hist=$('#rkHist').value, lent=old.status===STATUS.LENT, dk=localStorage.getItem(DRAFT_PRE+id);
-  if($('#rkLoc')?.checked) n.location_or_holder=lent ? old.holder.from : old.location_or_holder;
+  if($('#rkLoc')?.checked) { n.location_or_holder=lent ? old.holder.from : old.location_or_holder; if(old.loc) n.loc={...old.loc}; }
   if($('#rkCom')?.checked) n.communities=[...old.communities];
   n.history = hist==='all' ? [...old.history] : hist==='loans' ? old.history.filter(isLoanEvent) : [];
   if(lent && hist!=='none') n.history.unshift({at:new Date().toISOString(), action:`הוחזרה מ${old.holder?.name||''} (רוקנה)`, k:'loan'});
@@ -1499,20 +1543,22 @@ function openReturn(id){
   modal(`<h2>↩️ ${id} חזרה הביתה</h2>
     <span class="muted">היא הייתה אצל ${esc(b.holder?.name||b.location_or_holder)}. לאן היא חוזרת?</span>
     <div class="locs">${S.locations.map((l,i)=>`<button class="pill ${(b.holder?.from===l)?'on':''}" onclick="doReturn('${id}',${i})">${esc(l)}</button>`).join('')}</div>
+    ${locForm(b,`doReturn('${id}',-1)`)}
     <hr style="border:0;border-top:1px solid var(--line);width:100%">
     <b>או – עברה למישהו אחר</b>
     <button class="btn soft" onclick="openPass('${id}')">🤝 השאל לאדם אחר</button>
     <button class="btn ghost" onclick="closeModal()">ביטול</button>`);
 }
-function doReturn(id,i){ const b=getBag(id), loc=S.locations[i], who=b.holder?.name||''; b.status=STATUS.HOME; b.location_or_holder=loc; b.holder=null; putBag(b,`הוחזרה מ${who} → ${loc}`,'loan'); closeModal(); toast('הוחזרה ✓'); renderDocumented(b); }
+function doReturn(id,i){ const p=i<0?readLoc():null; if(i<0 && !p) return; const b=getBag(id), loc=p?locLine(p):S.locations[i], who=b.holder?.name||''; if(p) b.loc=p; else delete b.loc; b.status=STATUS.HOME; b.location_or_holder=loc; b.holder=null; putBag(b,`הוחזרה מ${who} → ${loc}`,'loan'); closeModal(); toast('הוחזרה ✓'); renderDocumented(b); }
 function openMove(id){
   const b=getBag(id);
   modal(`<h2>📍 העבר מיקום – ${id}</h2>
-    <div class="locs">${S.locations.map((l,i)=>`<button class="pill ${b.location_or_holder===l?'on':''}" onclick="doMove('${id}',${i})">${esc(l)}</button>`).join('')}<button class="pill" onclick="doMove('${id}',-1)">+ אחר</button></div>
+    <div class="locs">${S.locations.map((l,i)=>`<button class="pill ${b.location_or_holder===l?'on':''}" onclick="doMove('${id}',${i})">${esc(l)}</button>`).join('')}<button class="pill" onclick="doMove('${id}',-1)">+ מיקום קבוע</button></div>
+    ${locForm(b,`doMove('${id}',-2)`)}
     <button class="btn ghost" onclick="closeModal()">ביטול</button>`);
 }
-function doMove(id,i){ let loc=S.locations[i]; if(i<0){ loc=(prompt('מיקום חדש:')||'').trim(); if(!loc) return; if(!S.locations.includes(loc)){ S.locations.push(loc); save(); } }
-  const b=getBag(id); b.location_or_holder=loc; putBag(b,`הועברה ל${loc}`); closeModal(); toast('עודכן ✓'); renderDocumented(b); }
+function doMove(id,i){ const p=i===-2?readLoc():null; if(i===-2 && !p) return; let loc=p?locLine(p):S.locations[i]; if(i===-1){ loc=(prompt('מיקום חדש:')||'').trim(); if(!loc) return; if(!S.locations.includes(loc)){ S.locations.push(loc); save(); } }
+  const b=getBag(id); b.location_or_holder=loc; if(p) b.loc=p; else delete b.loc; putBag(b,`הועברה ל${loc}`); closeModal(); toast('עודכן ✓'); renderDocumented(b); }
 
 /* WhatsApp share */
 function encodeShare(o){ return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
@@ -1954,7 +2000,7 @@ const FIREBASE_CONFIG = {
   appId: "1:405344621326:web:8c3c304f89272c847f7d5f"
 };
 const FB_VER = '13.5.1', SYNC_KEY='ziply.sync', LOST_KEY='ziply.lost', MAX_UNIT=950000;
-const SYNC_LISTS = ['locations','itemTags','household','communities','reminders','dismissed'], SYNC_VALUES = ['bagCount','baseUrl'];
+const SYNC_LISTS = ['locations','itemTags','liveCats','household','communities','reminders','dismissed'], SYNC_VALUES = ['bagCount','baseUrl'];
 let cloud=null, SYNC={state:'off', user:null, err:'', at:null}, _remote=null, _syncT=null, _syncing=false, _again=false, _unwatch=null, _refT=null;
 const syncOn = () => !!SYNC.user;
 function readBase(){ try{ const b=JSON.parse(localStorage.getItem(SYNC_KEY)); if(b && b.u) return b; }catch(e){} return {joined:false,u:{}}; }
