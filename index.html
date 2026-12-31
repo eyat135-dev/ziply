@@ -35,6 +35,7 @@ nav.tabbar a.on{color:var(--brand);font-weight:700;background:var(--brand-soft)}
 .btn{border:0;border-radius:10px;padding:10px 14px;background:var(--brand);color:#fff;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:6px;justify-content:center;text-decoration:none}
 .btn.ghost{background:transparent;color:var(--brand);border:1.5px solid var(--brand)}
 .btn.soft{background:var(--brand-soft);color:var(--brand)}
+.resetBtn{color:var(--bad);border-color:var(--bad)}
 .btn.warn{background:var(--lent)}
 .btn.danger{background:transparent;color:var(--bad);border:1.5px solid var(--bad)}
 .btn.wa{background:#25a35a}
@@ -910,6 +911,7 @@ function renderIntake(b, editing){
       <details class="livebox" id="notesBox"><summary>📷 תמונות והערות<small id="moreHint"></small></summary><div class="stack"><div id="cover" class="stack"></div><input type="text" id="notes" aria-label="הערות" value="${esc(draft.notes)}" placeholder="למשל: חסר כפתור במעיל הכחול"></div></details>
       <button class="btn big" id="saveBtn" onclick="saveIntake(${editing})">✅ שמור שקית</button>
       ${editing?`<button class="btn ghost" onclick="cancelDraft()">ביטול</button>`:''}
+      ${resetBtn(b.bag_id)}
     </div>`;
   for(const z of ['meta','items']) $('#tx_'+z).addEventListener('input', e=>{ draft.transcripts[z]=e.target.value; applyZone(draft,z); touch(); });
   $('#notes').addEventListener('input', e=>{ draft.notes=e.target.value; drawMoreHint(); touch(); });
@@ -1225,7 +1227,7 @@ async function openAudio(R){
   catch(e){ R.audBusy=false; if(e.name==='NotAllowedError') R.denied=true; return false; }
   R.audBusy=false;
   if(REC!==R || R.paused){ st.getTracks().forEach(t=>t.stop()); return false; }
-  if(!R.e){ R.e={id:'a'+uid()+uid(), zone:R.zone, secs:0, n:0, at:new Date().toISOString()}; R.d.recs.push(R.e); }
+  if(!R.e){ R.e0=joinTxt(R.done||'',R.sess,sepOf(R.zone)); R.e={id:'a'+uid()+uid(), zone:R.zone, secs:0, n:0, at:new Date().toISOString()}; R.d.recs.push(R.e); }
   const mime=['audio/webm;codecs=opus','audio/webm','audio/mp4'].find(t=>MediaRecorder.isTypeSupported(t));
   let mr; try{ mr=new MediaRecorder(st, mime?{mimeType:mime,audioBitsPerSecond:32000}:{}); }catch(e){ st.getTracks().forEach(t=>t.stop()); return false; }
   const seg=++R.seg; let n=0;
@@ -1245,13 +1247,14 @@ function sessionText(results){   // Android repeats earlier words inside later r
 function listen(R){
   if(REC!==R || R.paused || R.sr || R.srDead) return;
   const sr=new SRec(); let got=false; R.sr=sr; sr.lang='he-IL'; sr.interimResults=true; sr.continuous=true;
-  sr.onresult=e=>{ got=true; R.empties=0; R.net=false; R.heard=Date.now(); R.sess=R.zone==='live' && window.ZiplyLive ? ZiplyLive.compose(R,e.results) : sessionText(e.results); applyText(R); };
+  sr.onresult=e=>{ if(R.sr!==sr || R.pausedAt && Date.now()-R.pausedAt>PAUSE_GRACE) return; got=true;      // only the last words from before the pause may still arrive
+    R.empties=0; R.net=false; R.heard=Date.now(); R.sess=R.zone==='live' && window.ZiplyLive ? ZiplyLive.compose(R,e.results) : sessionText(e.results); applyText(R); };
   sr.onerror=e=>{
     if(/not-allowed|service-not-allowed|language-not-supported|audio-capture/.test(e.error)){ R.srDead=true; if(e.error==='not-allowed') R.denied=true; }
     if(e.error==='network'){ R.net=R.gap=true; }
   };
   sr.onend=()=>{
-    if(R.sr===sr) R.sr=null; R.done=joinTxt(R.done||'',R.sess,sepOf(R.zone)); R.sess=''; R.marks=[]; R.seen=null; R.srEnd && R.srEnd();
+    if(R.sr!==sr) return; R.sr=null; R.done=joinTxt(R.done||'',R.sess,sepOf(R.zone)); R.sess=''; R.marks=[]; R.seen=null; R.srEnd && R.srEnd();
     if(REC!==R || R.paused) return;
     if(!got) R.empties++;
     if((R.srDead || R.net) && !R.mr){ if(R.srDead) R.gap=true; openAudio(R).then(ok=>{ if(!ok && R.srDead) failRec(R); }); }
@@ -1260,8 +1263,11 @@ function listen(R){
   };
   try{ sr.start(); }catch(e){ R.sr=null; R.empties++; setTimeout(()=>listen(R),1000); }
 }
-function pauseRec(){ const R=REC; if(!R || R.paused) return; R.ms=recMs(R); R.paused=true; try{ R.sr?.stop(); }catch(e){} try{ if(R.mr?.state==='recording'){ R.mr.requestData(); R.mr.pause(); } }catch(e){} touch(R.d); drawRecUI(); }
-function resumeRec(){ const R=REC; if(!R) return; if(R.paused){ R.paused=false; R.t0=Date.now(); } R.heard=Date.now(); R.empties=0;
+const PAUSE_GRACE=1500;
+function pauseRec(){ const R=REC; if(!R || R.paused) return; R.ms=recMs(R); R.paused=true; R.pausedAt=Date.now(); const sr=R.sr; try{ sr?.stop(); }catch(e){}
+  if(sr) setTimeout(()=>{ if(R.sr===sr && R.pausedAt){ try{ sr.abort(); }catch(e){} sr.onend(); } },PAUSE_GRACE);      // a browser that keeps listening is cut off
+  try{ if(R.mr?.state==='recording'){ R.mr.requestData(); R.mr.pause(); } }catch(e){} touch(R.d); drawRecUI(); }
+function resumeRec(){ const R=REC; if(!R) return; if(R.paused){ R.paused=false; R.t0=Date.now(); if(R.pausedAt && R.sr){ const sr=R.sr; try{ sr.abort(); }catch(e){} sr.onend(); } R.pausedAt=0; } R.heard=Date.now(); R.empties=0;
   if(R.mr){ try{ R.mr.resume(); }catch(e){} } else if(R.e) openAudio(R);
   R.cut=false; listen(R); drawRecUI(); }
 function stopRec(){
@@ -1273,7 +1279,7 @@ function stopRec(){
     R.done=joinTxt(R.done||'',R.sess,sepOf(R.zone)); R.sess=''; R.marks=[]; R.seen=null;
     if(R.mr && R.mr.state!=='inactive'){ const mr=R.mr; mr.stop(); await Promise.race([mr._done,new Promise(r=>setTimeout(r,3000))]); }
     await Promise.allSettled(R.pend);
-    if(R.e){ R.e.secs=Math.round(R.ms/1000); R.e.text=R.done; if(R.gap || !R.done) R.e.gap=true; if(!R.e.n) R.d.recs=R.d.recs.filter(x=>x!==R.e); touch(R.d); }
+    if(R.e){ R.e.secs=Math.round(R.ms/1000); R.e.text=R.e0 && R.done.startsWith(R.e0) ? R.done.slice(R.e0.length).replace(/^[\s,]+/,'') : R.done; if(R.gap || !R.done) R.e.gap=true; if(!R.e.n) R.d.recs=R.d.recs.filter(x=>x!==R.e); touch(R.d); }
   })().finally(()=>{ _stopping=null; drawRecUI(); if(draft===R.d) drawRecs(R.zone); });
   return _stopping;
 }
@@ -1346,7 +1352,8 @@ async function transcribeRec(id){
   }catch(e){ err=err||errText(e); }
   try{ ctx?.close(); }catch(e){} TRX=null;
   if(d._dead){ return; }
-  if(text && !err && !T.halt){
+  if(text && !err && !T.halt && r.zone==='live' && r.text && !d.transcripts.live.includes(r.text)) toast('התמלול נערך מאז ההקלטה, ולכן לא הוספנו אותו שוב כדי לא לספור פעמיים');
+  else if(text && !err && !T.halt){
     const cur=d.transcripts[r.zone]; if(r.zone==='live' && d.live && r.text && cur.indexOf(r.text)>=0 && cur.indexOf(r.text)<d.live.from) d.live.from+=text.length-r.text.length; d.transcripts[r.zone] = r.text && cur.includes(r.text) ? cur.replace(r.text,()=>text) : joinTxt(cur,text,'\n'); r.text=text; r.gap=false;
     applyZone(d,r.zone); touch(d); if(draft===d && $('#tx_'+r.zone)) $('#tx_'+r.zone).value=zoneText(d,r.zone); toast('תומלל ✓');
   } else if(!T.halt) toast(err && /[א-ת]/.test(err) ? err : err==='network' ? 'שירות התמלול לא זמין. ההקלטה שמורה, נסו שוב' : 'לא זוהה דיבור. ההקלטה שמורה');
@@ -1377,7 +1384,7 @@ function renderDocumented(b){
         ${lent?'':`<button class="btn ghost" onclick="openMove('${id}')">📍 העבר מיקום בבית</button>`}
         <button class="btn wa" onclick="openShare('${id}')">💬 שתף שקית בוואטסאפ</button>
         <a class="btn ghost" href="#/qr/${id}">🏷 הדפס מדבקת QR</a>
-        <button class="btn ghost" onclick="openReset('${id}')">🔄 החלף תכולה / רוקן שקית</button></div></details>
+</div></details>
       ${transcriptHtml(b)}
       <div class="panel stack">
         <dl class="kv">
@@ -1390,6 +1397,7 @@ function renderDocumented(b){
           <dt>עודכן</dt><dd>${fmtDate(b.updated_at)}</dd>
         </dl>
       </div>
+      ${resetBtn(id)}
       ${b.history?.length?`<details class="panel"><summary>היסטוריה</summary><ul class="hist">${b.history.map(x=>`<li>${fmtDate(x.at)} – ${esc(x.action)}</li>`).join('')}</ul></details>`:''}
     </div>`;
   if(open && $('#rawBox')) $('#rawBox').open=true;
@@ -1462,11 +1470,16 @@ function doTransfer(id, to){
 function showItems(k){ if(RC!==k) return; if(k.kind==='draft'){ drawContEdit(); markSteps(); } else drawContEdit(); }
 
 /* ================= Swap / reset a bag ================= */
+const resetBtn = id => `<button type="button" class="btn ghost resetBtn" onclick="openReset('${id}')">🗑 איפוס / מחיקת שקית</button>`;
+function draftOf(id){ if(liveDraft(id)) return draft; try{ return JSON.parse(localStorage.getItem(DRAFT_PRE+id)); }catch(e){ return null; } }
 function openReset(id){
+  if(REC) pauseRec();
+  const d=draftOf(id), dn=d?totalQty(d):0, dw=d?.live?window.ZiplyLive?.waiting?.(d)||0:0, has=d && (d.contents.length || d.media.length || d.recs.length || d.notes || Object.values(d.transcripts).some(t=>t.trim()));
   const b=getBag(id), loans=b.history.filter(isLoanEvent).length, nm=b.media.length+(b.image_url?1:0)+b.contents.reduce((s,c)=>s+c.media.length,0);
-  const gone=[b.contents.length&&`${b.contents.length} שורות פריטים וכמויות`, nm&&`${nm} תמונות וסרטונים`, (b.voice_note||b.recs.length)&&'תמלול והקלטות', 'תיאור (מידה, עונה, למי)', b.notes&&'הערות', hasDraft(id)&&'עדכון שלא נשמר'].filter(Boolean);
+  const gone=[b.contents.length&&`${b.contents.length} שורות פריטים וכמויות`, nm&&`${nm} תמונות וסרטונים`, (b.voice_note||b.recs.length)&&'תמלול והקלטות', b.status!==STATUS.EMPTY&&'תיאור (מידה, עונה, למי)', b.notes&&'הערות', has&&(dn||dw?`הספירה הפתוחה: ${dn} פריטים${dw?`, ${dw} לבדיקה`:''}, וההקלטה`:'עדכון שלא נשמר')].filter(Boolean);
   const loc=b.status===STATUS.LENT ? b.holder?.from : b.location_or_holder;
-  modal(`<h2>🔄 לרוקן את ${id}?</h2>
+  if(!gone.length) return toast('השקית כבר ריקה');
+  modal(`<h2>🗑 לאפס את ${id}?</h2>
     ${b.status===STATUS.LENT?`<div class="sum warn"><span>⚠️ השקית מסומנת אצל ${esc(b.holder?.name||'')}. הריקון יסגור את ההשאלה.</span></div>`:''}
     <div class="sum bad"><span><b>יימחקו:</b> ${gone.map(esc).join(' · ')}</span></div>
     <div class="secTitle" style="margin:0">מה נשאר</div>
@@ -1474,21 +1487,21 @@ function openReset(id){
     ${loc?`<label class="chk"><input type="checkbox" id="rkLoc" checked> המיקום: ${esc(loc)}</label>`:''}
     ${b.communities.length?`<label class="chk"><input type="checkbox" id="rkCom"> השיתוף בקהילות</label>`:''}
     <label class="f">היסטוריה<select id="rkHist"><option value="loans">רק השאלות והחזרות (${loans})</option><option value="all">כל ההיסטוריה (${b.history.length})</option><option value="none">למחוק הכול</option></select></label>
-    <button class="btn big" onclick="doReset('${id}',true)">רוקן והתחל מילוי חדש</button>
-    <div class="row"><button class="btn soft grow" onclick="doReset('${id}',false)">רוקן בלבד</button><button class="btn ghost grow" onclick="closeModal()">ביטול</button></div>
-    <span class="muted">אחרי הריקון יש 10 שניות לביטול.</span>`);
+    <button class="btn big warn" onclick="doReset('${id}',true)">מחק הכול והתחל מחדש</button>
+    <div class="row"><button class="btn soft grow" onclick="doReset('${id}',false)">מחק והשאר ריקה</button><button class="btn ghost grow" onclick="closeModal()">ביטול</button></div>
+    <span class="muted">שקיות אחרות לא משתנות. אחרי האיפוס יש 10 שניות לביטול.</span>`);
 }
 async function doReset(id, refill){
-  const old=getBag(id), n=blankBag(id), hist=$('#rkHist').value, lent=old.status===STATUS.LENT, dk=localStorage.getItem(DRAFT_PRE+id);
+  const old=getBag(id), n=blankBag(id), hist=$('#rkHist').value, lent=old.status===STATUS.LENT; let dk=localStorage.getItem(DRAFT_PRE+id);
   if($('#rkLoc')?.checked) { n.location_or_holder=lent ? old.holder.from : old.location_or_holder; if(old.loc) n.loc={...old.loc}; }
   if($('#rkCom')?.checked) n.communities=[...old.communities];
   n.history = hist==='all' ? [...old.history] : hist==='loans' ? old.history.filter(isLoanEvent) : [];
   if(lent && hist!=='none') n.history.unshift({at:new Date().toISOString(), action:`הוחזרה מ${old.holder?.name||''} (רוקנה)`, k:'loan'});
-  await stopRec(); if(_undo) _undo.end(); if(liveDraft(id)) draft._dead=true; localStorage.removeItem(DRAFT_PRE+id);
+  if(TRX) TRX.stop(); await stopRec(); if(_undo) _undo.end(); if(liveDraft(id)){ try{ window.ZiplyLive?.logReset?.(draft); }catch(e){} draft._dead=true; dk=localStorage.getItem(DRAFT_PRE+id); } localStorage.removeItem(DRAFT_PRE+id);
   let oldDraft=null; try{ oldDraft=JSON.parse(dk); }catch(e){}
   if(!putBag(n,'רוקנה למחזור חדש')){ S.bags[id]=old; return; }
   closeModal(); if(refill) renderBag(id); else go('#/bags'); window.scrollTo(0,0);
-  undoToast(`${id} רוקנה`, ()=>{ if(liveDraft(id)) dropDraft(draft); S.bags[id]=old; save(); if(dk) try{ localStorage.setItem(DRAFT_PRE+id,dk); }catch(e){} go('#/bag/'+id); }, ()=>purge([...idsOf(old),...idsOf(oldDraft)]));
+  undoToast(`${id} אופסה`, ()=>{ if(liveDraft(id)) dropDraft(draft); S.bags[id]=old; save(); if(dk) try{ localStorage.setItem(DRAFT_PRE+id,dk); }catch(e){} go('#/bag/'+id); }, ()=>purge([...idsOf(old),...idsOf(oldDraft)]));
   _undo.reset=true;
 }
 

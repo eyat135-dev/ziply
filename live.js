@@ -1,12 +1,12 @@
 /* ============================================================
-   Ziply live recording: speech -> counts in 10 categories, plus any the family adds.
+   Ziply live recording: speech -> counts in 11 categories, plus any the family adds.
    The words live in dictionary.js. The recording engine (auto restart, saved audio) lives in index.html.
    Part 1 turns text into counted items. Part 2 keeps them in the bag draft. Part 3 is the screen.
    ============================================================ */
 (() => {
 'use strict';
 const D = typeof ZIPLY_DICT==='undefined' ? null : ZIPLY_DICT;
-const UNDO='[בטל]', FLAG='[לבדיקה]', LOW='[?]';            // marks written into the transcript by the buttons and by low confidence
+const UNDO='[בטל]', FLAG='[לבדיקה]', LOW='[?]', DUP='[כפול?]', VERSION='2026-12-31';            // marks written into the transcript by the buttons and by low confidence
 const RULES = Object.assign({ minConfidence:.55, maxQty:30, chatDistance:3, silenceSeconds:25, targetPercent:10 }, D?.rules);
 
 /* ================= Part 1: text -> events ================= */
@@ -20,12 +20,12 @@ const famOf = ids => Object.keys(FAMILY).find(f=>ids.every(i=>Object.values(FAMI
 const LEX = { stem:new Map(), norm:new Map() };             // first word -> phrases that start with it
 const CATS10 = D ? D.categories : [];
 const own = () => (typeof S!=='undefined' && S.liveCats) || [];                     // categories opened from the review screen: {id,name,words}
-const cats = () => own().length ? [...CATS10.filter(c=>c.id!=='OTHER'), ...own(), ...CATS10.filter(c=>c.id==='OTHER')] : CATS10;
+const cats = () => own().length ? [...CATS10.filter(c=>c.id!=='OTHER' && !own().some(o=>stem(norm(o.name.split(' ')[0]))===stem(norm(c.name.split(' ')[0])) && o.name.split(' ')[1]===c.name.split(' ')[1])), ...own(), ...CATS10.filter(c=>c.id==='OTHER')] : CATS10;
 const catName = id => cats().find(c=>c.id===id)?.name || '';
 const LENGTHS = D?.lengths || {}, lenable = e => !!e && !e.fam && !!LENGTHS[e.cat];  // counted in one category, but long and short get their own row
 const rowName = e => e.cat==='OTHER' ? e.name||catName('OTHER') : (e.len && LENGTHS[e.cat]?.[e.len]) || catName(e.cat);
 const SLEEVED = ['ONESIE_PJ','HOODIE_SWEAT','OUTERWEAR','DRESS_SKIRT'];
-let DUAL=new Set(), IGNORE=new Set(), SOCKS=new Set(), SIZEW=new Set(), NOTCOUNT=new Set(), SIDE=new Set(), MATERIAL=new Set();
+let DUAL=new Set(), IGNORE=new Set(), SOCKS=new Set(), SIZEW=new Set(), NOTCOUNT=new Set(), SIDE=new Set(), ALONE=new Set(), MATERIAL=new Set();
 function add(kind, phrase, t, v, mine){
   const w=phrase.split(/\s+/).map(norm).map(kind==='stem'?stem:x=>x); if(!LEX[kind].has(w[0])) LEX[kind].set(w[0],[]);
   LEX[kind].get(w[0]).push({ w, t, v, text:phrase, mine });
@@ -40,14 +40,14 @@ if(D){
   for(const [k,s] of Object.entries(D.commands)) list(s).forEach(p=>add('norm',p.replace(/\s+ל$/,''),k));
   list(D.chat).forEach(p=>add('norm',p,'chat'));
   const set=(s,f)=>new Set(list(s).map(norm).map(f||(x=>x)));
-  DUAL=set(D.dual,stem); IGNORE=set(D.ignore); SOCKS=set(D.socks.words,stem); SIZEW=set(D.sizeWords); NOTCOUNT=set(D.notCount); SIDE=set(D.sideTalk||''); MATERIAL=set(D.materials,stem);
+  DUAL=set(D.dual,stem); IGNORE=set(D.ignore); SOCKS=set(D.socks.words,stem); SIZEW=set(D.sizeWords); NOTCOUNT=set(D.notCount); SIDE=set(D.sideTalk||''); ALONE=set(D.onlyWithNumber||''); MATERIAL=set(D.materials,stem);
 }
 const PRIORITY = ['undo','change','check','less','item','mod','num','pair','set','more','no','about','some','chat'];
 const starts = (n,ell) => [n, ...['ו','ה','וה',...(ell?['ל','לה']:[])].filter(p=>n.startsWith(p) && n.length-p.length>=2).map(p=>n.slice(p.length))];
 
 function words(text){
   const t=text.replace(/[\u05BE–—]/g,'-').replace(/(^|[\s,.])([ולבכה])-(?=[\dא-ת])/g,'$1$2 ').replace(/(\d)([א-ת])/g,'$1 $2').replace(/([א-ת])(\d)/g,'$1 $2').replace(/([א-ת])-([א-ת])/g,'$1 $2');
-  return (t.match(/\[בטל\]|\[לבדיקה\]|\[\?\]|[,.;:!?\n]+|[^\s,.;:!?\n\[\]]+/g)||[]).map(w=>/^\[/.test(w)?{w,mark:true,n:''}:/^[,.;:!?\n]/.test(w)?{w,brk:true,n:''}:{w,n:norm(w)});
+  return (t.match(/\[בטל\]|\[לבדיקה\]|\[\?\]|\[כפול\?\]|[,.;:!?\n]+|[^\s,.;:!?\n\[\]]+/g)||[]).map(w=>/^\[/.test(w)?{w,mark:true,n:''}:/^[,.;:!?\n]/.test(w)?{w,brk:true,n:''}:{w,n:norm(w)});
 }
 function matches(W, i, ell){
   const out=[]; for(const kind of ['norm','stem']) for(const v of starts(W[i].n,ell)) for(const e of LEX[kind].get(kind==='stem'?stem(v):v)||[]){
@@ -63,7 +63,7 @@ function symbols(W){
   for(let i=0;i<W.length;){
     const w=W[i], prev=S[S.length-1], push=(t,n,x={})=>{ S.push({t,i,j:i+n-1,...x}); i+=n; };
     if(w.brk){ push('brk',1); continue; }
-    if(w.mark){ push(w.w===UNDO?'UNDO':w.w===FLAG?'check':'low',1); ell=false; continue; }
+    if(w.mark){ push(w.w===UNDO?'UNDO':w.w===FLAG?'check':'low',1,{dup:w.w===DUP}); ell=false; continue; }
     if(w.n.length===1 && !/\d/.test(w.n)){ i++; continue; }                       // a stray ו / ל / כ
     if(SIZEW.has(w.n) && numAt(i+1)){ let n=1+numAt(i+1).n; if(W[i+n]?.n==='עד' && numAt(i+n+1)) n+=1+numAt(i+n+1).n; i+=n; continue; }   // "מידה 6", "בן 3 עד 4"
     if(NOTCOUNT.has(w.n) && prev && (prev.t==='num'||prev.t==='some') && prev.j===i-1){ push('not',1); continue; }
@@ -72,6 +72,7 @@ function symbols(W){
     if(!m){ push('x',1,{w:w.w,skip:IGNORE.has(w.n)}); continue; }
     if(m.t==='num'){ const q=numAt(i); push('num',q.n,{v:q.v,word:true}); ell=false; continue; }
     if(m.t==='item'){
+      if(ALONE.has(m.first) && m.w.length===1 && numAt(i+1)?.v!==1){ push('x',1,{w:w.w,skip:true,alone:true}); continue; }                  // "from here", not a tablecloth
       if(m.bare && prev?.t==='item' && prev.j===i-1 && m.w.length===1 && MATERIAL.has(m.w[0])){ push('x',1,{w:w.w,skip:true}); continue; }   // "חולצת ג'ינס": the cloth, not another garment
       const mod=M.find(x=>x.t==='mod' && x.w.length===m.w.length); push('item',m.w.length,{v:m.v,text:m.text,first:m.first,mod:mod?.v}); ell=false; continue;
     }
@@ -109,7 +110,7 @@ function parse(text, opt={}){
           else pend=null;
           { const e=last(); if(e) e.dead=true; } open=null; chg=null; more=less=some=false; break;
         case 'check': { const e=last(); if(e) e.flag='סומן לבדיקה'; break; }
-        case 'low': E.slice(clauseFrom).forEach(e=>{ if(!e.dead) e.flag=e.flag||'לא נשמע ברור'; }); if(pend) pend.low=true; break;
+        case 'low': E.slice(clauseFrom).forEach(e=>{ if(!e.dead) e.flag=e.flag||(s.dup?'אולי נשמע פעמיים':'לא נשמע ברור'); }); if(pend) pend.low=true; break;
         case 'change': if(last()) chg={ e:last(), sure:true }; break;
         case 'no': { const nx=flat.slice(flat.findIndex(z=>z.i===s.i)+1).find(z=>!(z.t==='x'&&z.skip)); if(last() && nx && ['num','item','mod'].includes(nx.t)) chg={ e:last(), sure:nx.t==='num' }; break; }
         case 'more': more=true; break;
@@ -170,7 +171,7 @@ function parse(text, opt={}){
   const SY=S.filter(s=>s.t==='chat' || s.t==='x' && sideWord(s.i)), raw=(a,b)=>W.slice(a,b+1).filter(w=>!w.mark && !w.brk).map(w=>w.w).join(' '), side=[];
   E.forEach(e=>{ if(!e.dead && !e.cat && !e.between && e.flag!=='סומן לבדיקה' && SY.some(s=>s.i>=e.i-RULES.chatDistance && s.i<=e.j+RULES.chatDistance && !W.slice(Math.min(s.i,e.j),Math.max(s.i,e.i)).some(w=>w.brk))) e.side=true; });
   for(const C of clauses){ if(!C.length) continue; const a=C[0].i, b=C[C.length-1].j; if(E.some(e=>!e.side && !e.dead && e.i<=b && e.j>=a && !(talkIn(C) && C.every(s=>['x','chat'].includes(s.t))))) continue;
-    const g=E.filter(e=>e.side && !e.dead && e.i>=a && e.i<=b), words=C.some(s=>s.t==='chat' || s.t==='x' && !s.skip); if(!g.length && (!words || C.some(s=>!['x','chat','not','num','about','some','no','more','less','low'].includes(s.t)) || C.some(s=>s.t==='num') && !C.some(s=>s.t==='not'))) continue;
+    const g=E.filter(e=>e.side && !e.dead && e.i>=a && e.i<=b), words=C.some(s=>s.t==='chat' || s.t==='x' && (!s.skip || s.alone)); if(!g.length && (!words || C.some(s=>!['x','chat','not','num','about','some','no','more','less','low'].includes(s.t)) || C.some(s=>s.t==='num') && !C.some(s=>s.t==='not'))) continue;
     side.push({ i:a, heard:raw(a,b), why:g.length?'שיחה עם מילה או מספר לא ברורים':'אין בגד במשפט', qty:g[0]?.qty??null }); }
   E.filter(e=>e.side && !e.dead && !side.some(x=>x.heard.includes(raw(e.i,e.j)))).forEach(e=>side.push({ i:e.i, heard:raw(e.i,e.j), why:'שיחה עם מילה או מספר לא ברורים', qty:e.qty }));
   side.forEach(x=>x.k='side:'+x.i+':'+x.heard); side.sort((a,b)=>a.i-b.i);
@@ -180,8 +181,8 @@ function parse(text, opt={}){
 }
 const saidIn = t => /ארוכ|ארוך/.test(t)?'long':/קצר/.test(t)?'short':null;
 function ni0(C,s){ return C.slice(0,C.indexOf(s)).some(z=>z.t==='item'); }     // "שרוול ארוך" after a garment describes it
-function count(E){
-  const t=Object.fromEntries(cats().map(c=>[c.id,0])); E.forEach(e=>{ if(!e.check && e.cat in t) t[e.cat]+=e.less?-e.qty:e.qty; });
+function count(E, L=cats()){
+  const t=Object.fromEntries(L.map(c=>[c.id,0])); E.forEach(e=>{ if(!e.check && e.cat in t) t[e.cat]+=e.less?-e.qty:e.qty; });
   for(const k in t) t[k]=Math.max(0,t[k]); return t;
 }
 const sum = t => Object.values(t).reduce((a,b)=>a+b,0);
@@ -191,7 +192,7 @@ function variance(got, man){
   return { manual:m, counted:g, total:Math.round((g-m)/m*1000)/10, byCategory:Math.round(off/m*1000)/10, ok:Math.abs(g-m)/m*100<=RULES.targetPercent };
 }
 function selfTest(){
-  return (D?.examples||[]).map(x=>{ const E=parse(x.say,{socks:'pair',base:true}), t=count(E), w=E.filter(e=>e.check), chk=w.length, len=v=>E.filter(e=>!e.check && e.len===v).reduce((s,e)=>s+e.qty,0);
+  return (D?.examples||[]).map(x=>{ const E=parse(x.say,{socks:'pair',base:true}), t=count(E,CATS10), w=E.filter(e=>e.check), chk=w.length, len=v=>E.filter(e=>!e.check && e.len===v).reduce((s,e)=>s+e.qty,0);
     return { say:x.say, ok:CATS10.every(c=>t[c.id]===(x.get[c.id]||0)) && chk===(x.check||0) && (x.side==null || E.side.length===x.side) && (x.waiting==null || w.reduce((s,e)=>s+(e.qty||0),0)===x.waiting) && (x.long==null || len('long')===x.long) && (x.short==null || len('short')===x.short), got:Object.fromEntries(Object.entries(t).filter(e=>e[1])), check:chk }; });
 }
 
@@ -232,9 +233,15 @@ function compose(R, results){
   R.last=results; R.marks=R.marks||[]; const seen=R.seen=R.seen||[], now=Date.now(), parts=[], phone=/Android/i.test(navigator.userAgent); let i=-1;
   for(const r of results){ i++; const t=r[0].transcript.trim(); if(!t) continue; const s=seen[i]=seen[i]||{ first:now, last:now, t }; if(s.t!==t){ s.t=t; s.last=now; }
     const c=r[0].confidence, x={ i, t, fin:!!r.isFinal, low:!!r.isFinal && c>0 && c<RULES.minConfidence }, p=parts[parts.length-1];
-    if(phone && p && t.startsWith(p.t) && s.first-seen[p.i].last<1000) parts[parts.length-1]=x; else parts.push(x); }     // Android repeats earlier words right away; a real repeat comes later
+    if(phone && p && t.startsWith(p.t)){                    // some Android phones send the earlier words again inside every new result, also after a pause
+      const soon=s.first-seen[p.i].last<1000, longer=t.startsWith(p.t+' ');
+      if(longer && (soon || p.dup)) R.again=true;           // right away, or three in a row: this phone repeats, so only the longest one counts
+      if(soon || longer && R.again){ if(p.dup) x.dup=false; parts[parts.length-1]=x; continue; }
+      if(longer) x.dup=true; }                              // once, later: maybe really said twice. Waits for review
+    parts.push(x); }
+  if(R.again) for(let k=parts.length-1;k>0;k--) if(parts[k].t.startsWith(parts[k-1].t+' ')){ parts[k].dup=false; parts.splice(k-1,1); }
   let n=0, out=[]; const marks=at=>R.marks.filter(m=>m.at===at).forEach(m=>out.push(m.tx)); marks(0);
-  parts.forEach(p=>{ p.t.split(/\s+/).forEach(w=>{ out.push(w); marks(++n); }); if(p.low) out.push(LOW); if(p.fin) out.push(','); });
+  parts.forEach(p=>{ p.t.split(/\s+/).forEach(w=>{ out.push(w); marks(++n); }); if(p.low) out.push(LOW); else if(p.dup) out.push(DUP); if(p.fin) out.push(','); });
   R.words=n; R.marks.filter(m=>m.at>n).forEach(m=>out.push(m.tx)); return out.join(' ').replace(/ ,/g,',').replace(/,\s*$/,'');
 }
 function mark(tx){
@@ -246,13 +253,20 @@ function mark(tx){
 /* ---- field-test log: heard -> parsed -> corrected. Off until switched on in settings, stays on this device ---- */
 const LOG='ziply.livelog', readLog=()=>{ try{ return Object.assign({on:false,rows:[]},JSON.parse(localStorage.getItem(LOG)||'{}')); }catch(e){ return {on:false,rows:[]}; } };
 const keepLog = l => { try{ localStorage.setItem(LOG,JSON.stringify(l)); }catch(e){} };
-function writeLog(d){
+const KINDS={ start:'התחלה', pause:'השהיה', resume:'המשך', end:'סיום', silent:'תזכורת שקט', stop:'ההקלטה נעצרה', cut:'המיקרופון נותק', net:'אין אינטרנט', dead:'אודיו בלבד', back:'חזרה למסך' };
+/* the numbers to put next to a manual count */
+function finalCount(d){
+  const E=events(d), t=count(E), ok=E.filter(e=>!e.check), W=E.filter(e=>e.check), n=L=>L.reduce((s,e)=>s+(e.less?-e.qty:e.qty),0), on=ok.filter(e=>e.cat==='ONESIE_PJ'), others={}; ok.filter(e=>e.cat==='OTHER').forEach(e=>others[e.name]=(others[e.name]||0)+(e.less?-e.qty:e.qty)); const F=Object.values(d.live.fix);
+  return { total:sum(t), byCategory:Object.fromEntries(cats().map(c=>[c.name,t[c.id]])), onesies:{ long:n(on.filter(e=>e.len==='long')), short:n(on.filter(e=>e.len==='short')), noLength:n(on.filter(e=>!e.len)) },
+    other:{ items:t.OTHER, names:others }, review:{ open:W.length, openItems:W.reduce((s,e)=>s+(e.qty||0),0), confirmed:F.filter(f=>f.cat).length, ignored:F.filter(f=>f.drop&&!f.moved).length }, sideTalkFiltered:filtered(d).length };
+}
+function writeLog(d, end='saved'){
   const l=readLog(), t=text(d); if(!l.on || !t || !D) return; const raw=parse(t,{socks:sockMode()}), got=count(events(d));
-  const row={ id:d.live.id, at:new Date().toISOString(), bag:d.bag_id, seconds:Math.round(d.live.ms/1000), socks:sockMode(), transcript:t,
+  const row={ id:d.live.id, version:VERSION, end, final:finalCount(d), at:new Date().toISOString(), bag:d.bag_id, seconds:Math.round(d.live.ms/1000), socks:sockMode(), transcript:t,
     parsed:raw.map(e=>({ heard:e.raw, category:e.cat, length:e.len||undefined, qty:e.less?-e.qty:e.qty, check:e.check||undefined })),
     corrected:raw.flatMap(e=>{ const f=d.live.fix[e.k]; return f ? [{ heard:e.raw, was:e.check, ...(f.moved?{left:'לא נבדק'}:f.drop?{removed:true}:{category:f.cat,qty:f.qty}) }] : e.check ? [{heard:e.raw,was:e.check,left:'לא נבדק'}] : []; }),
-    filtered:(raw.side||[]).map(x=>({ heard:x.heard, why:x.why, qty:x.qty??undefined, restored:!!d.live.fix[x.k]||undefined })), pauses:d.live.stops?.length?d.live.stops:undefined,
-    totals:got, table:d.contents.map(c=>({name:c.name,qty:c.qty})), manual:sum(d.live.man)?d.live.man:undefined, variance:variance(got,d.live.man)||undefined };
+    filtered:(raw.side||[]).map(x=>({ heard:x.heard, why:x.why, qty:x.qty??undefined, restored:!!d.live.fix[x.k]||undefined })), timeline:(d.live.stops||[]).map(x=>({...x, what:KINDS[x.kind]||x.kind})),
+    totals:got, tableTotal:totalQty(d), table:d.contents.map(c=>({name:c.name,qty:c.qty})), manual:sum(d.live.man)?d.live.man:undefined, variance:variance(got,d.live.man)||undefined };
   l.rows=[...l.rows.filter(r=>r.id!==row.id),row].slice(-50); keepLog(l);
 }
 
@@ -261,7 +275,7 @@ let form=null, el=null, mode='', timer=null, busyStart=false, warn=null, snd=nul
 const q = s => el && el.querySelector(s);
 const recOn = () => typeof REC!=='undefined' && REC && REC.zone==='live' && REC.d===draft ? REC : null;
 function chime(){ try{ snd.resume(); const t=snd.currentTime+.05, o=snd.createOscillator(), g=snd.createGain(); o.frequency.value=520; g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(.12,t+.05); g.gain.linearRampToValueAtTime(.0001,t+.35); o.connect(g).connect(snd.destination); o.start(t); o.stop(t+.4); }catch(e){} }
-function note(k){ const L=draft?.live; if(L) L.stops=[...(L.stops||[]),{ kind:k, second:Math.round(((L.ms||0)+(recOn()?recMs(recOn()):0))/1000) }].slice(-40); }      // for the test log
+function note(k){ const L=draft?.live; if(L) L.stops=[...(L.stops||[]),{ kind:k, at:new Date().toISOString(), second:Math.round(((L.ms||0)+(recOn()?recMs(recOn()):0))/1000), items:sum(count(events(draft))) }].slice(-120); }      // for the test log
 function beep(){
   try{ snd=snd||new (window.AudioContext||window.webkitAudioContext)(); snd.resume(); const t=snd.currentTime+.05;
     [880,660,880,660].forEach((f,i)=>{ const o=snd.createOscillator(), g=snd.createGain(); o.type='square'; o.frequency.value=f; g.gain.setValueAtTime(.0001,t+i*.25); g.gain.linearRampToValueAtTime(.4,t+i*.25+.02); g.gain.setValueAtTime(.4,t+i*.25+.18); g.gain.linearRampToValueAtTime(.0001,t+i*.25+.22); o.connect(g).connect(snd.destination); o.start(t+i*.25); o.stop(t+i*.25+.23); }); }catch(e){}
@@ -332,11 +346,12 @@ function near(word){
 function askHtml(name, k){
   if(form && form.name===name && form.k===(k||'')) return `<div class="lvAsk"><label class="f">שם הקטגוריה<input type="text" id="lvNew" value="${esc(name)}" maxlength="30" autocomplete="off"></label><div class="row"><button type="button" class="btn sm" data-a="mkcat">פתח קטגוריה</button><button type="button" class="btn ghost sm" data-a="nocat">ביטול</button></div></div>`;
   const g=k && near(name), d=`data-k="${esc(k||'')}" data-n="${esc(name)}"`;
-  return `<div class="lvAsk"><span>האם התכוונת ל<b>"${esc(g?g.text:name)}"</b>?</span><div class="row">${g?g.cats.map(c=>`<button type="button" class="pill" data-a="near" ${d} data-c="${c}">כן, ${esc(catName(c))}</button>`).join(''):''}<button type="button" class="pill" data-a="asitem" ${d}>${g?`לא, פריט "${esc(name)}"`:'כן, פתח כפריט'}</button><button type="button" class="pill" data-a="newcat" ${d}>+ קטגוריה חדשה</button></div></div>`;
+  return `<div class="lvAsk"><span>האם התכוונת ל<b>"${esc(g?g.text:name)}"</b>?</span><div class="row">${g?g.cats.map(c=>`<button type="button" class="pill" data-a="near" ${d} data-c="${c}">כן, ${esc(catName(c))}</button>`).join(''):''}<button type="button" class="pill" data-a="asitem" ${d}>${g?`לא, פריט "${esc(name)}"`:'כן, פתח כפריט'}</button>${k?'':`<button type="button" class="pill" data-a="newcat" ${d}>+ קטגוריה חדשה</button>`}</div></div>`;      // an unknown word may be plain talk, so a category is offered only once it is an item
 }
+const okd = n => (S.otherOk||[]).includes(n);
 function otherHtml(E){                                      // garments already counted under "אחר"
-  const m=new Map(); E.forEach(e=>{ if(!e.check && e.cat==='OTHER' && e.name && e.name!==catName('OTHER') && !(S.otherOk||[]).includes(e.name)) m.set(e.name,(m.get(e.name)||0)+(e.less?-e.qty:e.qty)); });
-  return m.size ? `<section class="stack"><h3>נספרו תחת "אחר"</h3>${[...m].map(([n,x])=>`<div class="lvRev"><b>${esc(n)} · ${x}</b>${askHtml(n)}</div>`).join('')}</section>` : '';
+  const m=new Map(); E.forEach(e=>{ if(!e.check && e.cat==='OTHER' && e.name && e.name!==catName('OTHER')) m.set(e.name,(m.get(e.name)||0)+(e.less?-e.qty:e.qty)); });
+  return m.size ? `<section class="stack"><h3>נספרו תחת "אחר"</h3>${[...m].map(([n,x])=>`<div class="lvRev"><div class="row"><b class="grow">${esc(n)} · ${x}</b>${okd(n)&&!(form&&!form.k&&form.name===n)?`<button type="button" class="btn ghost sm" data-a="newcat" data-k="" data-n="${esc(n)}">+ קטגוריה חדשה</button>`:''}</div>${okd(n)&&!(form&&!form.k&&form.name===n)?'':askHtml(n)}</div>`).join('')}</section>` : '';
 }
 function openCategory(name, from, k){
   const d=draft, nm=name.trim().replace(/[,\n]+/g,' ').replace(/\s+/g,' '); if(!nm) return toast('צריך שם לקטגוריה'); if(cats().some(c=>norm(c.name)===norm(nm))) return toast('כבר יש קטגוריה בשם הזה. אפשר לבחור אותה ברשימה');
@@ -369,7 +384,7 @@ const confirmRow = k => { const v=tmp[k], e=events(draft).find(x=>x.k===k); if(!
 async function start(){
   try{ snd=snd||new (window.AudioContext||window.webkitAudioContext)(); snd.resume(); }catch(e){}       // sound is allowed only after a tap, so it is prepared here
   if(!SRec && !canAudio()){ mount('sum'); q('#lvTx').open=true; toast('הדפדפן לא תומך בהקלטה. אפשר להקליד או להכתיב לתיבת התמלול'); return; }
-  busyStart=true; if(mode!=='rec' || !el) mount('rec'); else calm(); try{ await startRec('live'); }finally{ busyStart=false; } tickNow();
+  busyStart=true; if(mode!=='rec' || !el) mount('rec'); else calm(); try{ await startRec('live'); }finally{ busyStart=false; } if(recOn()) note('start'); tickNow();
 }
 function openScreen(){
   if(!D){ toast('יש שגיאה בקובץ dictionary.js, או שהוא חסר'); return; } if(!draft || draft._dead || RC?.kind!=='draft') return; init(draft); tmp={}; form=null;
@@ -382,9 +397,9 @@ function line(){                                           // the entry button o
 }
 const ACT = {
   undo:()=>{ calm(); mark(UNDO); }, flag:()=>mark(FLAG),
-  pause:()=>{ const R=recOn(); if(!R) return resume(); if(R.paused) resumeRec(); else { note('pause'); pauseRec(); } tickNow(); },
+  pause:()=>{ const R=recOn(); if(!R) return resume(); if(R.paused){ note('resume'); resumeRec(); } else { note('pause'); pauseRec(); } tickNow(); },
   resume:()=>resume(), again:()=>start(), exit:()=>close(),
-  done:async()=>{ busyStart=true; q('[data-a=done]').disabled=true; await stopRec(); busyStart=false; if(el){ commit(); mount('sum'); } },
+  done:async()=>{ busyStart=true; note('end'); q('[data-a=done]').disabled=true; await stopRec(); busyStart=false; if(el){ commit(); mount('sum'); } },
   rq:b=>{ const v=tmp[b.dataset.k]; v.qty=Math.max(1,Math.min(999,(v.qty||0)+ +b.dataset.d)); drawSummary(); },
   rc:b=>{ const v=tmp[b.dataset.k]; v.cat=b.dataset.c; if(v.qty) confirmRow(b.dataset.k); else drawSummary(); },
   near:b=>{ const v=tmp[b.dataset.k]; v.cat=b.dataset.c; v.qty=v.qty||1; confirmRow(b.dataset.k); },
@@ -397,7 +412,7 @@ const IN = {
   cat:e=>{ tmp[e.dataset.k].cat=e.value; drawSummary(); }, text:e=>{ const d=draft; d.transcripts.live=joinTxt(d.transcripts.live.slice(0,d.live.from),e.value,'\n'); commit(); IN.t=clearTimeout(IN.t)||setTimeout(()=>{ if(el && mode==='sum'){ const a=document.activeElement===e, p=e.selectionStart; drawSummary(); if(a){ const n=q('#tx_live'); n.focus({preventScroll:true}); n.setSelectionRange(p,p); } } },900); },
   man:e=>{ const n=parseInt(e.value.replace(/\D/g,''),10); if(n>=0) draft.live.man[e.dataset.c]=n; else delete draft.live.man[e.dataset.c]; e.value=n>=0?n:''; touch(draft); q('#lvCmp').innerHTML=compareHtml(); }
 };
-function resume(){ calm(); const R=recOn(); if(!R) return start(); snd?.resume?.(); if(!R.paused) try{ R.sr?.abort(); }catch(e){} resumeRec(); tickNow(); }
+function resume(){ calm(); const R=recOn(); if(!R) return start(); if(R.paused) note('resume'); snd?.resume?.(); if(!R.paused) try{ R.sr?.abort(); }catch(e){} resumeRec(); tickNow(); }
 
 /* ---- settings: how to count socks, the test log, the dictionary check ---- */
 function settingsHtml(){
@@ -417,7 +432,7 @@ const css=document.createElement('style'); css.textContent=`
 #lv[data-st=paused] .lvTop{background:#5d6461} #lv[data-st=off] .lvTop{background:var(--bad)} #lv[data-st=paused] .lvGrid,#lv[data-st=paused] .lvHeard{opacity:.55}
 .lvBody{flex:1;overflow:auto;padding:12px 16px;min-height:0} .lvBody h3{margin:0}
 .lvTot{display:flex;align-items:baseline;gap:8px;margin-bottom:8px} .lvTot b{font-size:44px;line-height:1;color:var(--brand);font-variant-numeric:tabular-nums} #lvChk{margin-inline-start:auto;color:#7a4313;font-weight:700}
-.lvGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px} .lvGrid div{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#fff;border:2px solid var(--line);border-radius:12px;padding:7px 10px;font-size:14px;line-height:1.2;min-width:0} .lvGrid b{font-size:24px;font-variant-numeric:tabular-nums} .lvGrid .zero b,.lvList .zero b{color:var(--muted)} .lvGrid .hot{border-color:var(--brand);background:var(--brand-soft)}
+.lvGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px} .lvGrid div:last-child:nth-child(odd){grid-column:1/-1} .lvGrid div{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#fff;border:2px solid var(--line);border-radius:12px;padding:7px 10px;font-size:14px;line-height:1.2;min-width:0} .lvGrid b{font-size:24px;font-variant-numeric:tabular-nums} .lvGrid .zero b,.lvList .zero b{color:var(--muted)} .lvGrid .hot{border-color:var(--brand);background:var(--brand-soft)}
 .lvHeard{display:grid;gap:2px;margin-top:10px;min-height:48px;color:var(--muted);font-size:15px} .lvHeard b{color:#7a4313}
 .lvBar{padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#fff;display:grid;gap:8px} .lvBar .row{flex-wrap:nowrap} .lvBar .row .btn{flex:1;padding:13px 6px}
 .lvUndo{border:0;border-radius:14px;background:var(--hl);color:var(--ink);font-weight:800;font-size:20px;min-height:76px;padding:8px;cursor:pointer;display:grid;place-content:center;text-align:center} .lvUndo small{font-size:14px;font-weight:400} .lvUndo:disabled{opacity:.45}
@@ -429,7 +444,7 @@ const css=document.createElement('style'); css.textContent=`
 @media(max-height:680px){.lvBody{padding-block:8px} .lvTot{margin-bottom:4px} .lvTot b{font-size:30px} .lvGrid{gap:4px} .lvGrid div{padding:3px 8px;font-size:13px} .lvGrid b{font-size:19px} .lvUndo{min-height:58px;font-size:18px} #lvWarn{padding:8px 16px;gap:6px;font-size:15px} #lvWarn .btn{padding:8px} .lvBar{padding-top:8px;gap:6px} .lvBar .row .btn{padding:10px 6px}}
 body:has(#lv) .toast{bottom:92px}`; document.head.appendChild(css);
 
-window.ZiplyLive = { open:openScreen, close, line, init, apply:d=>{ apply(d); if(d===draft){ drawRec(); line(); if(el && mode==='sum' && document.activeElement?.id!=='tx_live') drawSummary(); } }, finish, text, compose, settingsHtml, check,
+window.ZiplyLive = { open:openScreen, close, line, init, apply:d=>{ apply(d); if(d===draft){ drawRec(); line(); if(el && mode==='sum' && document.activeElement?.id!=='tx_live') drawSummary(); } }, finish, text, compose, logReset:d=>{ if(d?.live) writeLog(d,'reset'); }, waiting:d=>D && d?.live?waiting(d).length:0, settingsHtml, check,
   setCat:(i,f,v)=>{ v=v.trim(); const L=own().map(c=>({...c})); if(L[i] && (v || f==='words')){ L[i][f]=v; S.liveCats=L; save(); } renderSettings(); }, delCat:i=>{ const c=own()[i]; S.liveCats=own().filter(x=>x!==c); save(); renderSettings(); undoToast(`הקטגוריה "${c.name}" נמחקה`,()=>{ S.liveCats=[...own(),c]; save(); if(location.hash==='#/settings') renderSettings(); }); },
   logOn:on=>{ const l=readLog(); l.on=on; keepLog(l); }, logClear:()=>{ if(confirm('למחוק את יומן הבדיקות?')){ keepLog({...readLog(),rows:[]}); renderSettings(); } },
   logOut:()=>saveBlob(new Blob([JSON.stringify(readLog().rows,null,2)],{type:'application/json'}),`ziply-live-log-${today()}.json`),
