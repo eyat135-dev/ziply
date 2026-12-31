@@ -258,7 +258,9 @@ html{overflow-anchor:none}
 .sug{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--t2);color:var(--t2i);border-radius:10px;padding:7px 10px;font-size:14px;margin:0 0 8px}
 .moveline{display:flex;gap:12px;align-items:center;font-size:20px}
 .livebox{border:1.5px dashed var(--line);border-radius:12px;padding:10px} .livebox summary small{color:var(--muted);font-weight:400} .livebox .stack{margin-top:8px} .livebox input{margin-top:8px}
-.recBig{min-height:68px;font-size:22px} .livebox summary small{margin-inline-start:6px} #moreBox .stack{margin-top:10px}
+.recBig{min-height:52px;font-size:17px;width:100%;padding:10px} .countBox{border:2px solid var(--brand-soft);border-radius:14px;padding:10px;display:grid;gap:10px;min-width:0} .countBox>*{min-width:0} .countBox>div:empty{display:none} #countBox,#savedCont{scroll-margin-top:76px} #contEdit>.panel{padding:0!important;border:0;box-shadow:none}
+.crow.new{background:var(--brand-soft);border-radius:8px;padding-inline:8px;margin:2px 0} .plus{white-space:nowrap;color:var(--brand);font-weight:800;font-size:13px} .qro{font-weight:800;font-size:18px;min-width:44px;text-align:center;font-variant-numeric:tabular-nums} .nmRo{cursor:default!important}
+.lockLine{color:var(--muted);font-size:14px} .livebox summary small{margin-inline-start:6px} #moreBox .stack{margin-top:10px}
 .help{border:1.5px solid var(--line);background:#fff;color:var(--brand);width:26px;height:26px;border-radius:50%;font-weight:700;font-size:14px;line-height:1;padding:0;cursor:pointer;flex-shrink:0}
 .helpTx{background:#f6f8f7;border-radius:10px;padding:8px 10px;font-size:14px} .txbox summary{font-size:14px;color:var(--muted)} .txbox textarea{margin-top:6px}
 .limits{margin:10px 0 0;padding-inline-start:20px;display:flex;flex-direction:column;gap:8px;font-size:15px}
@@ -436,7 +438,7 @@ async function viewMedia(mid){
   busy('טוען…');
   let blob=null; try{ blob=await mediaBlob(mid); }catch(e){} busy();
   const o=RC && ctxObj(), own=o ? [...photosOf(o),...o.media].find(m=>m.id===mid) : null, it=own || (o ? o.contents.flatMap(c=>c.media).find(m=>m.id===mid) : null);
-  const canDel = own ? RC.kind==='draft' : !!it && !(RC.kind==='bag' && hasDraft(RC.id));      // a saved bag only shows its photos; they change in the edit screen
+  const canDel = !!it && RC.kind==='draft';      // a saved bag only shows its photos; they change in the edit screen
   const del = canDel ? `<button class="btn danger" onclick="delMedia('${mid}')">🗑 מחק</button>${own && own.kind==='image'?`<button class="btn soft" onclick="replacePhoto('${mid}',true)">📷 צלם שוב</button><button class="btn soft" onclick="replacePhoto('${mid}')">🖼 החלף</button>`:''}` : '';
   if(!blob){ modal(`<h2>הקובץ לא נמצא במכשיר הזה</h2><span class="muted">כנראה נוצר במכשיר אחר, או ששוחזר גיבוי ללא מדיה.</span>${it?.thumb?`<img class="full" src="${it.thumb}" alt="">`:''}<div class="row">${del}<button class="btn ghost" onclick="closeModal()">סגור</button></div>`); return; }
   const u=URL.createObjectURL(blob); 
@@ -906,8 +908,9 @@ function renderIntake(b, editing){
       <h2 style="margin:0">${editing?'עדכון תכולה':'מילוי שקית'}</h2>
       <div class="stepHead"><b>${ZONES.meta.title}</b><span class="row"><button type="button" class="help" aria-label="דוגמה להקלטה" aria-expanded="false" aria-controls="hp_meta" onclick="const h=$('#hp_meta');h.hidden=!h.hidden;this.setAttribute('aria-expanded',!h.hidden)">?</button><span class="row" id="rb_meta"></span></span></div>
       ${zoneHtml('meta')}<div id="tagEdit"></div>
-      <button type="button" class="btn big recBig" id="lvBtn" onclick="openLive()">🎙 התחל הקלטה</button><div id="lvLine"></div>
-      <div id="contEdit"></div>${zoneHtml('items')}
+      <section class="countBox" id="countBox" aria-labelledby="countHd"><div class="stepHead"><b id="countHd">👕 ספירת הבגדים</b></div>
+        <button type="button" class="btn recBig" id="lvBtn" onclick="openLive()">🎙 ספור בגדים בקול</button><div id="lvLine"></div><div id="addedBox" role="status"></div>
+        <div id="contEdit"></div>${zoneHtml('items')}</section>
       <details class="livebox" id="notesBox"><summary>📷 תמונות והערות<small id="moreHint"></small></summary><div class="stack"><div id="cover" class="stack"></div><input type="text" id="notes" aria-label="הערות" value="${esc(draft.notes)}" placeholder="למשל: חסר כפתור במעיל הכחול"></div></details>
       <button class="btn big" id="saveBtn" onclick="saveIntake(${editing})">✅ שמור שקית</button>
       ${editing?`<button class="btn ghost" onclick="cancelDraft()">ביטול</button>`:''}
@@ -975,9 +978,13 @@ function okTag(k){ if(!canEdit()) return; const o=ctxObj(); o.manual[k]=true; o.
 /* ---- item table (shared by the packing screen and the bag screen) ---- */
 const itemOf = id => ctxObj().contents.find(c=>c.id===id);
 const thumbHtml = m => `<button type="button" class="mth ${m.thumb?'':'none'}" style="${m.thumb?`background-image:url('${m.thumb}')`:''}" onclick="event.stopPropagation();viewMedia('${m.id}')" aria-label="${m.kind==='video'?'הצג סרטון':'הצג תמונה'}">${m.kind==='video'?'▶':m.thumb?'':'🖼'}</button>`;
+const locked = () => RC?.kind==='bag';                          // a saved table only shows; it changes in the edit screen
 function rowHtml(c){
+  if(locked()) return `<div class="cwrap" id="r_${c.id}"><div class="crow ${c.check?'chk':''}"><div class="nm nmRo"><span>${esc(c.name)}</span>${c.tags.length?`<span class="tags">${c.tags.map(t=>`<span class="tag sp">${esc(t)}</span>`).join('')}</span>`:''}${c.check?`<small>⚠️ ${esc(c.check)}</small>`:''}</div>
+    ${c.media.length?`<span class="mrow">${thumbHtml(c.media[0])}${c.media.length>1?`<small class="muted">+${c.media.length-1}</small>`:''}</span>`:''}<span class="qro">${c.qty?(c.est?'~':'')+c.qty:'–'}</span></div></div>`;
+  const add=ctxObj()?._hi?.[c.id];
   const n=esc(c.name), q=`<input class="qin ${c.est?'est':''}" data-f="q_${c.id}" inputmode="numeric" enterkeyhint="done" maxlength="4" value="${c.qty?(c.est?'~':'')+c.qty:''}" placeholder="–" aria-label="כמות ${n}" onfocus="this.select()" onchange="setQty('${c.id}',this)" onkeydown="if(event.key==='Enter'){event.preventDefault();setQty('${c.id}',this);this.select()}">`;
-  return `<div class="cwrap" id="r_${c.id}"><div class="crow ${c.check?'chk':''}"><button type="button" class="nm" onclick="openItem('${c.id}')" aria-label="עריכת ${n}"><span class="nmt"><i aria-hidden="true">✎</i><span>${n}</span></span>${c.tags.length?`<span class="tags">${c.tags.map(t=>`<span class="tag sp">${esc(t)}</span>`).join('')}</span>`:''}${c.check?`<small>⚠️ ${esc(c.check)}</small>`:''}</button>
+  return `<div class="cwrap" id="r_${c.id}"><div class="crow ${c.check?'chk':add?'new':''}"><button type="button" class="nm" onclick="openItem('${c.id}')" aria-label="עריכת ${n}"><span class="nmt"><i aria-hidden="true">✎</i><span>${n}</span></span>${add?`<span class="plus"><span dir="ltr">${add>0?'+'+add:add}</span> חדש</span>`:''}${c.tags.length?`<span class="tags">${c.tags.map(t=>`<span class="tag sp">${esc(t)}</span>`).join('')}</span>`:''}${c.check?`<small>⚠️ ${esc(c.check)}</small>`:''}</button>
     ${c.media.length?`<span class="mrow">${thumbHtml(c.media[0])}${c.media.length>1?`<small class="muted">+${c.media.length-1}</small>`:''}</span>`:''}
     ${c.check?`<button type="button" class="btn soft sm okb" onclick="okItem('${c.id}')" aria-label="אשר ${n}">✓</button>`:''}
     <span class="qty"><button type="button" data-f="m_${c.id}" onclick="qtyStep('${c.id}',-1)" aria-label="פחות">−</button>${q}<button type="button" data-f="p_${c.id}" onclick="qtyStep('${c.id}',1)" aria-label="עוד">+</button></span>
@@ -986,6 +993,7 @@ function rowHtml(c){
 function sumHtml(o){
   const chk=checksOf(o), auto=o.contents.filter(c=>c.src==='auto' && !c.check).length;
   if(!chk && !auto) return '';
+  if(locked()) return chk ? `<div class="sum warn"><span>⚠️ ${chk} לבדיקה</span><button type="button" class="btn soft sm" onclick="editBag('${o.bag_id}')">בדוק בעדכון תכולה</button></div>` : '';
   return `<div class="sum ${chk?'warn':'ok'}"><span>${auto?`✅ ${auto} זוהו אוטומטית`:''}${auto&&chk?' · ':''}${chk?`⚠️ ${chk} לבדיקה`:' · אין מה לבדוק'}</span>
     ${chk?`<span class="row">${o.contents.some(c=>c.check)&&o.contents.some(c=>!c.check)?`<button type="button" class="btn ghost sm" onclick="onlyChk=!onlyChk;redraw()">${onlyChk?'הצג הכול':'רק לבדיקה'}</button>`:''}<button type="button" class="btn soft sm" onclick="okAll()">אשר הכול</button></span>`:''}</div>`;
 }
@@ -998,8 +1006,15 @@ function contInner(o){
   return `<div class="row" style="justify-content:space-between"><div class="secTitle">📦 תכולה</div><span class="muted" id="contTot">${totTxt(o)}</span></div>
     <div id="sumBox">${sumHtml(o)}</div>
     <div class="contents" id="contList">${listHtml(o)}</div>
-    <form class="row addrow" onsubmit="event.preventDefault();addItem()"><input type="text" id="newItem" enterkeyhint="send" autocomplete="off" placeholder='למשל: חולצות 4' aria-label="פריט וכמות. Enter מוסיף" list="itemList"><button class="btn soft sm" onpointerdown="event.preventDefault()">+ הוסף</button></form>
-    <datalist id="itemList">${ITEM_WORDS.map(w=>`<option value="${esc(w)}">`).join('')}</datalist>`;
+    ${locked()?'<span class="lockLine">🔒 הטבלה שמורה ונעולה. לשינוי: "עדכן תכולה" למטה</span>':`<form class="row addrow" onsubmit="event.preventDefault();addItem()"><input type="text" id="newItem" enterkeyhint="send" autocomplete="off" placeholder='למשל: חולצות 4' aria-label="פריט וכמות. Enter מוסיף" list="itemList"><button class="btn soft sm" onpointerdown="event.preventDefault()">+ הוסף</button></form>
+    <datalist id="itemList">${ITEM_WORDS.map(w=>`<option value="${esc(w)}">`).join('')}</datalist>`}`;
+}
+function editBag(id){ renderIntake(getBag(id),true); $('#countBox')?.scrollIntoView({block:'start'}); }
+/* after the count is confirmed: back to the bag, with the updated table in view and what was added marked */
+function showAdded(d, hi, added, left){
+  if(draft!==d || !$('#countBox')) return; d._hi=hi; onlyChk=false; drawContEdit(); markSteps();
+  $('#addedBox').innerHTML=`<div class="sum ok"><span><b>✓ ${added?`נוספו ${added} פריטים לטבלה`:'הטבלה מעודכנת'}</b> · ${totTxt(d)||'אין פריטים'}${left?` · ${left} קטעים עוד לבדיקה`:''}<br>כדי לסיים: "שמור שקית"</span></div>`;
+  $('#countBox').scrollIntoView({block:'start'});
 }
 function drawContEdit(){   // only the rows are redrawn: the entry field is never replaced, so focus and keyboard stay
   const o=ctxObj(), st=RC?.kind==='draft'; if(!o) return;
@@ -1011,7 +1026,7 @@ function drawSum(){
   const o=ctxObj(), e=$('#sumBox'); if(!o || !e) return; const s=sumHtml(o); if(e._s!==s){ e._s=s; e.innerHTML=s; } $('#contTot').textContent=totTxt(o);
 }
 function redraw(){ drawContEdit(); }
-function changeItem(id, fn){ if(!canEdit()) return; const o=ctxObj(), c=o.contents.find(x=>x.id===id); if(!c) return; fn(c,o); ctxCommit(RC,o,'items'); }
+function changeItem(id, fn){ if(!canEdit()) return; const o=ctxObj(), c=o.contents.find(x=>x.id===id); if(!c) return; fn(c,o); if(o._hi) delete o._hi[id]; ctxCommit(RC,o,'items'); }
 function okItem(id){ changeItem(id,c=>{ c.check=''; c.manual=true; }); }
 function okAll(){ if(!canEdit()) return; const o=ctxObj(); o.contents.forEach(c=>{ if(c.check){ c.check=''; c.manual=true; } }); for(const k in o.metaChk) if(o.metaChk[k]){ o.metaChk[k]=''; o.manual[k]=true; } ctxCommit(RC,o,'items'); drawTagEdit(); }
 function qtyStep(id,d){ changeItem(id,c=>{ c.qty=Math.max(0,(c.qty||0)+d)||null; if(!c.qty) c.est=false; c.manual=true; c.check=''; }); }
@@ -1019,8 +1034,9 @@ function setQty(id, el){   // typed straight into the row; the row is patched in
   if(!canEdit()) return; const o=ctxObj(), c=o.contents.find(x=>x.id===id); if(!c) return;
   const v=el.value.trim(), q=parseInt(v.replace(/\D/g,''),10), qty=q>0?Math.min(q,999):null, est=!!qty && /^~/.test(v); el.value=qty?(est?'~':'')+qty:'';
   if(qty===c.qty && est===!!c.est) return;
+  if(o._hi) delete o._hi[id];
   c.qty=qty; c.est=est; c.manual=true; c.check=''; if(RC.kind==='draft'){ touch(); markSteps(); } else putBag(o);
-  el.classList.toggle('est',est); const r=el.closest('.crow'); r.classList.remove('chk'); r.querySelectorAll('.nm small,.okb').forEach(x=>x.remove()); drawSum();
+  el.classList.toggle('est',est); const r=el.closest('.crow'); r.classList.remove('chk','new'); r.querySelectorAll('.nm small,.okb,.plus').forEach(x=>x.remove()); drawSum();
 }
 /* "חולצות 4", "4 חולצות", "שלוש חולצות", "בערך 10 גרביים", "מעיל מידה 6" (a size, not a quantity); commas split rows */
 function parseTyped(text){
@@ -1179,7 +1195,7 @@ async function saveIntake(editing){
   if(!putBag(n, editing ? 'תכולה עודכנה' : 'נארזה ותועדה')){ if(old) S.bags[d.bag_id]=old; else delete S.bags[d.bag_id]; return fail('⚠️ לא נשמר, אין מקום בדפדפן. הטיוטה עדיין כאן'); }
   dropDraft(d); if(old) purge(idsOf(old)); purge(idsOf(d));
   toast('נשמר ✓'+(left?` · נשארו ${left} לבדיקה`:''));
-  if(location.hash.includes(d.bag_id)){ renderDocumented(getBag(d.bag_id)); window.scrollTo(0,0); }
+  if(location.hash.includes(d.bag_id)){ renderDocumented(getBag(d.bag_id)); $('#savedCont')?.scrollIntoView({block:'start'}); }
 }
 
 /* ================= Resilient recording =================
@@ -1377,8 +1393,8 @@ function renderDocumented(b){
       ${hasDraft(id)?`<div class="note"><span>📝 יש עדכון שלא נשמר</span><button class="btn sm" onclick="renderIntake(getBag('${id}'),true)">המשך</button></div>`:''}
       ${galleryHtml(b)}
       <div class="panel"><div class="secTitle">🏷 תיאור </div><div id="tagEdit">${descHtml(b)}</div></div>
-      <div class="panel">${contInner(b)}</div>
-      <button class="btn big" onclick="renderIntake(getBag('${id}'),true);window.scrollTo(0,0)">✏️ עדכן תכולה</button>
+      <div class="panel" id="savedCont">${contInner(b)}</div>
+      <button class="btn big" onclick="editBag('${id}')">✏️ עדכן תכולה</button>
       ${lent ? `<button class="btn big warn" onclick="openReturn('${id}')">↩️ סמן כהוחזרה / הועברה</button>` : `<button class="btn big soft" onclick="openPass('${id}')">🤝 שתף / השאל בקהילה</button>`}
       <details class="panel" id="moreBox"><summary>⋯ עוד פעולות</summary><div class="stack">
         ${lent?'':`<button class="btn ghost" onclick="openMove('${id}')">📍 העבר מיקום בבית</button>`}

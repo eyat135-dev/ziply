@@ -364,6 +364,10 @@ function compareHtml(){
   const v=variance(count(events(draft)),draft.live.man); if(!v) return `<span class="muted">היעד: סטייה של עד ±${RULES.targetPercent}%</span>`; const s=x=>`<span dir="ltr">${x>0?'+':''}${x}%</span>`;
   return `<div class="sum ${v.ok?'ok':'warn'}"><span><b>${v.ok?'בתוך היעד':'מחוץ ליעד'}</b> · הפרש כולל ${s(v.total)} (${v.counted} מול ${v.manual}) · יעד <span dir="ltr">±${RULES.targetPercent}%</span></span></div><span class="muted">לפי קטגוריות: ${s(v.byCategory).replace('+','')} טעויות. המספר הזה תופס גם טעויות שמתקזזות בסך הכול.</span>`;
 }
+/* rows that changed since the last confirmation */
+const snap = d => Object.fromEntries(d.contents.map(c=>[c.id,c.qty||0]));
+const changes = d => Object.fromEntries(d.contents.map(c=>[c.id,(c.qty||0)-(d.live.base?.[c.id]||0)]).filter(x=>x[1]));
+const fresh = d => Object.values(changes(d)).reduce((a,b)=>a+Math.max(0,b),0);
 function drawSummary(){
   const d=draft, E=events(d), W=E.filter(e=>e.check), t=count(E), F=filtered(d), sd=q('#lvSide')?.open, man=q('#lvMan')?.open, tx=q('#lvTx')?.open, top=q('.lvBody')?.scrollTop||0;
   el.innerHTML=`<div class="lvTop"><b>${esc(d.bag_id)}</b><span>סיכום הקלטה</span><span class="timer">${mmss((d.live.ms||0)/1000)}</span></div>
@@ -375,7 +379,7 @@ function drawSummary(){
       <details class="livebox" id="lvMan" ${man?'open':''}><summary>השוואה לספירה ידנית (רשות)</summary><div class="stack"><div class="lvList">${cats().map(c=>`<label><span>${esc(c.name)}</span><input type="text" inputmode="numeric" maxlength="3" id="mn_${c.id}" data-in="man" data-c="${c.id}" value="${d.live.man[c.id]??''}" placeholder="0"></label>`).join('')}</div><div id="lvCmp" class="stack">${compareHtml()}</div></div></details>
       <details class="livebox" id="lvTx" ${tx?'open':''}><summary>📝 תמלול והקלטות</summary><div class="stack"><div class="recline" id="rs_live" role="status"></div><textarea id="tx_live" rows="5" aria-label="תמלול ההקלטה">${esc(text(d))}</textarea><div id="rl_live"></div></div></details>
     </div>
-    <div class="lvBar"><div class="row"><button type="button" class="btn soft" data-a="again">🎙 המשך להקליט</button><button type="button" class="btn" data-a="exit">לטבלת השקית</button></div></div>`;
+    <div class="lvBar"><div class="row"><button type="button" class="btn soft" data-a="again">🎙 המשך להקליט</button><button type="button" class="btn" data-a="confirm">${fresh(d)?`✓ אשר והוסף לטבלה (${fresh(d)})`:'✓ אשר ועבור לטבלה'}</button></div></div>`;
   q('.lvBody').scrollTop=top; const nw=q('#lvNew'); if(nw){ nw.focus({preventScroll:true}); nw.onkeydown=e=>{ if(e.key==='Enter') ACT.mkcat(); }; } drawRecs('live'); drawRecStatus();
 }
 function commit(){ applyZone(draft,'live'); touch(draft); }
@@ -387,18 +391,19 @@ async function start(){
   busyStart=true; if(mode!=='rec' || !el) mount('rec'); else calm(); try{ await startRec('live'); }finally{ busyStart=false; } if(recOn()) note('start'); tickNow();
 }
 function openScreen(){
-  if(!D){ toast('יש שגיאה בקובץ dictionary.js, או שהוא חסר'); return; } if(!draft || draft._dead || RC?.kind!=='draft') return; init(draft); tmp={}; form=null;
+  if(!D){ toast('יש שגיאה בקובץ dictionary.js, או שהוא חסר'); return; } if(!draft || draft._dead || RC?.kind!=='draft') return; init(draft); tmp={}; form=null; draft.live.base=draft.live.base||(text(draft)?{}:snap(draft));
   if(recOn()) mount('rec'); else if(text(draft) || draft.recs.some(r=>r.zone==='live' && r.gap)) mount('sum'); else start();
 }
 function close(){ if(!el) return; if(recOn()) stopRec(); clearInterval(timer); el.remove(); el=null; mode=''; warn=null; document.body.style.overflow=''; line(); }
 function line(){                                           // the entry button on the bag screen
   const b=document.querySelector('#lvBtn'), n=document.querySelector('#lvLine'); if(!b || !draft?.live) return; const has=!!text(draft), w=D?waiting(draft).length:0;
-  b.textContent=has?'🎙 סיכום והמשך הקלטה':'🎙 התחל הקלטה'; n.innerHTML=w?`<div class="sum warn"><span>⚠️ ${w} קטעים מההקלטה מחכים לבדיקה</span><button type="button" class="btn soft sm" onclick="openLive()">בדוק</button></div>`:'';
+  b.textContent=has?'🎙 סיכום והמשך ספירה':'🎙 ספור בגדים בקול'; const open=has && draft.live.sure!==text(draft) && !recOn(); n.innerHTML=w&&!open?`<div class="sum warn"><span>⚠️ ${w} קטעים מההקלטה מחכים לבדיקה</span><button type="button" class="btn soft sm" onclick="openLive()">בדוק</button></div>`:open?`<div class="sum warn"><span>הספירה עוד לא אושרה${w?` · ⚠️ ${w} לבדיקה`:''}</span><button type="button" class="btn soft sm" onclick="openLive()">בדוק ואשר</button></div>`:'';
 }
 const ACT = {
   undo:()=>{ calm(); mark(UNDO); }, flag:()=>mark(FLAG),
   pause:()=>{ const R=recOn(); if(!R) return resume(); if(R.paused){ note('resume'); resumeRec(); } else { note('pause'); pauseRec(); } tickNow(); },
-  resume:()=>resume(), again:()=>start(), exit:()=>close(),
+  resume:()=>resume(), again:()=>start(),
+  confirm:()=>{ const d=draft; commit(); const hi=changes(d), n=fresh(d); d.live.base=snap(d); d.live.sure=text(d); touch(d); close(); showAdded(d,hi,n,waiting(d).length); },
   done:async()=>{ busyStart=true; note('end'); q('[data-a=done]').disabled=true; await stopRec(); busyStart=false; if(el){ commit(); mount('sum'); } },
   rq:b=>{ const v=tmp[b.dataset.k]; v.qty=Math.max(1,Math.min(999,(v.qty||0)+ +b.dataset.d)); drawSummary(); },
   rc:b=>{ const v=tmp[b.dataset.k]; v.cat=b.dataset.c; if(v.qty) confirmRow(b.dataset.k); else drawSummary(); },
@@ -440,6 +445,7 @@ const css=document.createElement('style'); css.textContent=`
 .lvList .btn{white-space:nowrap;flex:none}
 .lvAsk{display:grid;gap:6px;font-size:15px} .lvAsk .f{margin:0}
 .lvList{background:#fff;border:1px solid var(--line);border-radius:12px;padding:2px 12px} .lvList>*{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)} .lvList>:last-child{border:0} .lvList small{color:var(--muted)} .lvList b{font-variant-numeric:tabular-nums} .lvList input{width:64px!important;text-align:center;margin:0!important;font-size:16px}
+#lv [data-a=confirm]{flex:1.5}
 #lv textarea{width:100%;font-size:16px}
 @media(max-height:680px){.lvBody{padding-block:8px} .lvTot{margin-bottom:4px} .lvTot b{font-size:30px} .lvGrid{gap:4px} .lvGrid div{padding:3px 8px;font-size:13px} .lvGrid b{font-size:19px} .lvUndo{min-height:58px;font-size:18px} #lvWarn{padding:8px 16px;gap:6px;font-size:15px} #lvWarn .btn{padding:8px} .lvBar{padding-top:8px;gap:6px} .lvBar .row .btn{padding:10px 6px}}
 body:has(#lv) .toast{bottom:92px}`; document.head.appendChild(css);
